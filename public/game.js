@@ -145,7 +145,7 @@ function pray(){
  addDraw(game.player,1);$("battleLog").textContent="祈りを捧げ、神器を1枚授かった。";game.turn="enemy";render();cpuTurn();
 }
 function cpuTurn(){
- phase="action";render();cpuTimer=setTimeout(()=>{
+ phase="action";addDraw(game.enemy);render();cpuTimer=setTimeout(()=>{
   if(!game||game.over)return;
   const e=game.enemy,p=game.player;
   const miracle=e.hand.find(c=>c.kind==="miracle"&&e.mp>=c.mpCost&&c.atk>=8);
@@ -155,7 +155,7 @@ function cpuTurn(){
   else if(miracle){e.mp-=miracle.mpCost;e.usedMiracles.push(miracle.name);$("battleLog").textContent="ユニレが"+miracle.name+"を起こした！";beginEnemyAttack({power:miracle.atk,element:miracle.element,source:miracle.name});return;}
   else if(weapon){discard(e,weapon);$("battleLog").textContent="ユニレが"+weapon.name+"で攻撃！";beginEnemyAttack({power:weapon.atk,element:weapon.element,source:weapon.name});return;}
   else{$("battleLog").textContent="ユニレは祈った。";addDraw(e);}
-  addDraw(e);game.turn="player";game.turnNo++;render();
+  addDraw(p);game.turn="player";game.turnNo++;render();
  },650);
 }
 function beginEnemyAttack(attack){
