@@ -88,7 +88,6 @@ body{background:#56b99f;color:#087e68}
 @media(max-width:700px){.gf-action-row{bottom:40%;height:36px}.gf-use-item{width:260px;min-height:0;height:auto;max-height:none;top:-55vh;font-size:15px}}
 
 /* Battle UI cleanup: remove decorative and redundant controls */
-.gf-topline .gf-version{display:none}
 .gf-bottom{justify-content:center;padding:0 12px}
 .gf-bottom .gf-audio{display:none}
 .gf-selection{display:none!important}
