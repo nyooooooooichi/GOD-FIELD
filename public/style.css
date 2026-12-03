@@ -124,3 +124,39 @@ body{background:#56b99f;color:#087e68}
 @keyframes gfPlayedIn{from{opacity:0;transform:translateY(10px) scale(.86)}to{opacity:1;transform:none}}
 @media(max-width:700px){.gf-played-area{top:48%;width:90%;min-height:90px;gap:5px}.gf-played-side{min-height:42px;gap:5px}.gf-played-card{width:61px;height:74px;flex-basis:61px}.gf-played-art{font-size:29px}.gf-played-card b{font-size:8px;height:17px;line-height:17px}.gf-played-card small{font-size:8px}}
 @media(max-height:650px){.gf-played-area{top:46%;min-height:82px;gap:3px}.gf-played-side{min-height:38px}.gf-played-card{height:68px}.gf-played-art{font-size:26px}}
+
+/* Larger, readable hand cards; keep the requested category order */
+.gf-hand-wrap{bottom:5%;height:29%;align-items:flex-end;padding:0 14px}
+.gf-hand{align-items:flex-end;gap:7px;padding:8px 0 3px}
+.gf-card{width:108px;height:136px;flex:0 0 108px;border-width:2px}
+.gf-card:before{inset:0 0 27px;font-size:54px}
+.gf-card strong{height:27px;line-height:27px;font-size:12px;white-space:nowrap}
+.gf-card small{bottom:-18px;font-size:12px}
+.gf-card.selected{transform:translateY(-14px)}
+.gf-played-area{top:47%;width:min(760px,86%);min-height:170px;gap:12px}
+.gf-played-side{min-height:78px;gap:10px}
+.gf-played-card{width:124px;height:154px;flex-basis:124px;border-width:3px}
+.gf-played-art{inset:0 0 30px;font-size:58px}
+.gf-played-card b{height:30px;line-height:30px;font-size:13px}
+.gf-played-card small{font-size:13px;padding:2px 6px}
+@media(max-width:700px){
+ .gf-hand-wrap{bottom:5%;height:27%;padding:0 6px}
+ .gf-hand{gap:5px}
+ .gf-card{width:88px;height:112px;flex-basis:88px}
+ .gf-card:before{inset:0 0 23px;font-size:42px}
+ .gf-card strong{height:23px;line-height:23px;font-size:10px}
+ .gf-card small{font-size:10px}
+ .gf-played-area{top:47%;width:94%;min-height:130px;gap:7px}
+ .gf-played-side{min-height:60px;gap:6px}
+ .gf-played-card{width:94px;height:116px;flex-basis:94px}
+ .gf-played-art{inset:0 0 24px;font-size:43px}
+ .gf-played-card b{height:24px;line-height:24px;font-size:10px}
+ .gf-played-card small{font-size:10px}
+}
+@media(max-height:650px){
+ .gf-hand-wrap{height:25%;bottom:5%}
+ .gf-card{height:105px}
+ .gf-card:before{font-size:39px}
+ .gf-played-area{min-height:112px}
+ .gf-played-card{height:100px}
+}
