@@ -74,3 +74,6 @@ body{background:#56b99f;color:#087e68}
 .result{color:#fff}
 @media(max-width:700px){.gf-topline{margin:0 -12px;gap:8px}.gf-back{width:45px}.gf-guide{width:auto;padding:0 8px}.gf-player{min-width:0;width:88%;right:3%;gap:4px}.gf-player b{min-width:55px;font-size:14px}.gf-player span:not(.gf-dot){font-size:9px}.gf-player strong{font-size:13px}.enemy-player{top:13%}.self-player{top:35%}.gf-status{top:27%;right:4%}.gf-action-row{left:3%;right:3%;bottom:40%}.gf-pray{width:38%;height:36px;font-size:19px}.gf-miracles{font-size:13px}.gf-message{right:0;bottom:31%;font-size:10px}.gf-selection{left:3%;right:3%;bottom:23%;font-size:10px}.gf-hand-wrap{bottom:8%;height:18%;padding:0 5px}.gf-card{width:67px;height:76px}.gf-card:before{font-size:30px}.gf-bottom{padding:0 4%;font-size:10px}}
 @media(max-height:650px){.enemy-player{top:10%}.self-player{top:32%}.gf-status{top:25%}.gf-action-row{bottom:37%}.gf-message{bottom:29%}.gf-selection{bottom:22%}.gf-hand-wrap{bottom:8%;height:19%}.gf-card{height:72px}.gf-card:before{font-size:28px}}
+
+#homeTopbar.hidden{display:none!important}
+.gf-pray:disabled,.gf-miracles:disabled{opacity:.45;cursor:not-allowed}
