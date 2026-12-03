@@ -58,7 +58,14 @@ function render(){
  $("turnLabel").textContent=phase==="defense"?"防御中":"あなたのターン";
  $("enemyStatus").textContent=phase==="defense"?"攻撃を受けています":"待機中";
  $("hand").replaceChildren();
- p.hand.forEach(c=>{let b=document.createElement("button");let k=c.kind==="weapon"||c.kind==="plus"?"weapon":c.kind==="armor"?"armor":c.kind==="miracle"?"miracle":"misc";b.className="gf-card "+k+(selected.has(c.uid)?" selected":"");b.dataset.art=c.art;
+ const handOrder=c=>{
+  const id=String(c.id||"").toLowerCase(),name=String(c.name||"");
+  if(c.kind==="trade"||["sell","buy","exchange","money"].includes(id)||/売る|買う|両替/.test(name))return 0;
+  if(c.kind==="weapon"||c.kind==="plus")return 1;
+  if(c.kind==="armor")return 2;
+  return 3;
+ };
+ [...p.hand].sort((a,b)=>handOrder(a)-handOrder(b)).forEach(c=>{let b=document.createElement("button");let k=c.kind==="weapon"||c.kind==="plus"?"weapon":c.kind==="armor"?"armor":c.kind==="miracle"?"miracle":"misc";b.className="gf-card "+k+(selected.has(c.uid)?" selected":"");b.dataset.art=c.art;
  b.disabled=game.turn!=="player"||game.over||(phase==="defense"&&(c.kind!=="armor"||(incoming&&!canBlock(incoming.a.element,c.element||"none"))))||(phase==="action"&&c.kind==="armor");
  let t=document.createElement("strong");t.textContent=c.name;let v=document.createElement("small");
  v.textContent=c.attack!==undefined?(c.kind==="plus"?"+攻":"攻")+c.attack:c.defense!==undefined?"守"+c.defense:c.mpCost!==undefined?"MP"+c.mpCost:c.heal?"HP+"+c.heal:c.mp?"MP+"+c.mp:c.money?"￥+"+c.money:"雑貨";
