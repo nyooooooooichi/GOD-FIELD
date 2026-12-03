@@ -26,24 +26,20 @@
     </section>
 
     <section class="battle hidden" id="battle">
-      <div class="battle-head"><div><span class="eyebrow">THE ARENA</span><h2>神域決闘</h2></div><div class="battle-head-actions"><div class="turn-chip" id="turnLabel">あなたのターン</div><button class="subtle-btn" id="homeBtn">ホームへ</button></div></div>
-      <div class="arena">
-        <article class="fighter enemy">
-          <div class="fighter-top"><div class="avatar enemy-avatar">☠</div><div class="fighter-name"><span>CPU OPPONENT</span><strong>冥界の使徒</strong><small id="enemyStatus">次の一手をうかがっている。</small></div><b class="hp-number" id="enemyHpText">30</b></div>
-          <div class="hp-track"><div class="hp-fill enemy-fill" id="enemyHpBar"></div></div>
-        </article>
-        <div class="versus"><i></i><span>VS</span><i></i></div>
-        <article class="fighter player">
-          <div class="fighter-top"><div class="avatar player-avatar">♙</div><div class="fighter-name"><span>PLAYER</span><strong id="playerNameDisplay">挑戦者</strong><small id="playerStatus">戦況を見極めよう。</small></div><b class="hp-number" id="playerHpText">30</b></div>
-          <div class="hp-track"><div class="hp-fill player-fill" id="playerHpBar"></div></div>
-        </article>
+      <div class="gf-topline">
+        <button class="gf-back" id="homeBtn">←</button><b>修行</b><span class="gf-version">G.F.1</span><button class="gf-guide" id="rulesBtn">▣　教典</button>
       </div>
-      <div class="log" id="battleLog" aria-live="polite">戦いが始まる。</div>
-      <div class="hand-header"><div><span class="eyebrow">YOUR HAND</span><h3>手札 <small id="handCount">5枚</small></h3></div><span class="hint">カードを選択して使用</span></div>
-      <div class="hand" id="hand"></div>
-      <div class="battle-footer"><span id="actionHint">カードを選択してください</span><button class="end-btn" id="endTurnBtn">ターン終了 ↗</button></div>
+      <div class="gf-field">
+        <div class="gf-player enemy-player" id="enemyPanel"><span class="gf-dot"></span><b id="enemyName">ユニレ</b><span>HP <strong id="enemyHpText">40</strong></span><span>MP <strong id="enemyMpText">10</strong></span><span>￥ <strong id="enemyMoneyText">20</strong></span></div>
+        <div class="gf-status"><span class="gf-turn" id="turnLabel">あなたのターン</span><span id="enemyStatus">相手の状態</span></div>
+        <div class="gf-player self-player"><span class="gf-dot"></span><b id="playerNameDisplay">預言者</b><span>HP <strong id="playerHpText">40</strong></span><span>MP <strong id="playerMpText">10</strong></span><span>￥ <strong id="playerMoneyText">20</strong></span></div>
+        <div class="gf-action-row"><button class="gf-pray" id="prayBtn">祈る</button><button class="gf-miracles" id="miraclesBtn">☼ 起こした奇跡</button></div>
+        <div class="gf-message" id="battleLog" aria-live="polite">神器を授かりました。</div>
+        <div class="gf-selection" id="selectionPanel"><span>選択中：</span><b id="selectionText">なし</b><button id="clearSelectionBtn">解除</button><button id="confirmActionBtn">決定</button></div>
+        <div class="gf-hand-wrap"><div class="gf-hand" id="hand"></div></div>
+        <div class="gf-bottom"><span id="actionHint">武器を選んで攻撃してください</span><span class="gf-audio">◖ ▮▮▮▮▮▯▯</span></div>
+      </div>
     </section>
-
     <section class="result hidden" id="result">
       <div class="result-symbol">✧</div><span class="eyebrow">BATTLE RESULT</span><h2 id="resultTitle">勝利</h2><p id="resultText"></p>
       <div class="result-actions"><button class="primary-btn" id="againBtn">もう一度戦う</button><button class="subtle-btn" id="resultHomeBtn">ホームへ戻る</button></div>
