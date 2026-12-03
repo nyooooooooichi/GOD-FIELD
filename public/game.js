@@ -56,7 +56,7 @@ function render(){
  });
  $("handCount")?.remove();
  $("actionHint").textContent=phase==="defense"?"防具を選択して決定。使わない場合は許す。":game.turn==="player"?"武器・奇跡・雑貨を選択してください":"相手の行動中…";
- $("prayBtn").disabled=game.turn!=="player"||game.over||p.hand.some(c=>c.kind==="weapon"||c.kind==="boost");
+ $("prayBtn").disabled=game.turn!=="player"||game.over||phase==="defense"||p.hand.some(c=>c.kind==="weapon"||c.kind==="boost");
  $("confirmActionBtn").textContent=phase==="defense"?"防御する":"決定";
  $("selectionText").textContent=[...selected].map(id=>p.hand.find(c=>c.uid===id)?.name).filter(Boolean).join("、")||"なし";
  $("selectionPanel").style.display=phase==="defense"?"flex":"flex";
