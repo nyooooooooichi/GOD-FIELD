@@ -38,20 +38,28 @@ function show(which){["home","battle","result"].forEach(id=>$(id).classList.togg
 function startGame(){clearTimeout(timer);let name=$("prophetName").value.trim()||"預言者";game={player:makePlayer(name),enemy:makePlayer("ユニレ"),turn:"player",turnNumber:1,over:false};phase="action";incoming=null;playedCards={player:[],enemy:[]};selected.clear();show("battle");$("battleLog").textContent="神器を9枚授かりました。あなたの番です。";render();}
 function home(){clearTimeout(timer);show("home");}
 function log(s){$("battleLog").textContent="";}
-function showPlayedCards(side,cards){
- playedCards[side]=(cards||[]).map(c=>({...c}));
- const host=$(side==="player"?"playedPlayer":"playedEnemy");if(!host)return;host.replaceChildren();
- playedCards[side].forEach(c=>{
+function paintCardStack(host,cards,selectedCards=false){
+ if(!host)return;host.replaceChildren();
+ (cards||[]).forEach((c,i)=>{
   const card=document.createElement("div"),kind=c.kind==="weapon"||c.kind==="plus"?"weapon":c.kind==="armor"?"armor":c.kind==="miracle"?"miracle":"misc";
-  card.className="gf-played-card "+kind;
-  card.style.setProperty("--stack-index",String(host.children.length));
-  card.style.animationDelay=(host.children.length*130)+"ms";
+  card.className="gf-played-card "+kind+(selectedCards?" gf-card-selected":"");
+  card.style.setProperty("--stack-index",String(i));
+  card.style.animationDelay=(i*115)+"ms";
   const art=document.createElement("span");art.className="gf-played-art";art.textContent=c.art||"✦";
   const name=document.createElement("b");name.textContent=c.name;
   const value=document.createElement("small");value.textContent=c.attack!==undefined?(c.kind==="plus"?"+攻":"攻")+c.attack:c.defense!==undefined?"守"+c.defense:c.mpCost!==undefined?"MP"+c.mpCost:c.heal?"HP+"+c.heal:c.mp?"MP+"+c.mp:"神器";
   card.append(art,name,value);host.append(card);
  });
- host.classList.toggle("has-cards",playedCards[side].length>0);
+ host.classList.toggle("has-cards",(cards||[]).length>0);
+}
+function showPlayedCards(side,cards){
+ playedCards[side]=(cards||[]).map(c=>({...c}));
+ paintCardStack($(side==="player"?"playedPlayer":"playedEnemy"),playedCards[side]);
+}
+function renderSelectedCards(){
+ const cards=[...selected].map(id=>game.player.hand.find(c=>c.uid===id)).filter(Boolean);
+ if(cards.length)paintCardStack($("playedPlayer"),cards,true);
+ else if(game.turn==="player"&&playedCards.player.length===0)paintCardStack($("playedPlayer"),[]);
 }
 function render(){
  if(!game)return;let p=game.player,e=game.enemy;
@@ -72,7 +80,8 @@ function render(){
  let t=document.createElement("strong");t.textContent=c.name;let v=document.createElement("small");
  v.textContent=c.attack!==undefined?(c.kind==="plus"?"+攻":"攻")+c.attack:c.defense!==undefined?"守"+c.defense:c.mpCost!==undefined?"MP"+c.mpCost:c.heal?"HP+"+c.heal:c.mp?"MP+"+c.mp:c.money?"￥+"+c.money:"雑貨";
  b.append(t,v);b.addEventListener("click",()=>toggle(c.uid));$("hand").append(b);});
- $("actionHint").textContent=phase==="defense"?"防具を選んで防御。使わない場合は許す。":"神器を選択。攻撃用カードがなければ祈れます。";
+ renderSelectedCards();
+ $("actionHint").textContent=phase==="defense"?"防具を選んでください。左上の選択神器をクリックして防御。":"神器を選択し、左上の選択神器をクリックして使用。";
  $("prayBtn").disabled=game.turn!=="player"||phase!=="action"||p.hand.some(c=>c.kind==="weapon"||c.kind==="plus");
  $("useItemBtn").disabled=game.turn!=="player"||phase!=="action";
  $("miraclesBtn").disabled=game.turn!=="player";
@@ -88,7 +97,7 @@ function buildAttack(cards){let power=cards.reduce((n,c)=>n+(c.attack||0),0),els
 function act(){if(!game)return;if(phase==="defense"){defend([...selected].map(id=>game.player.hand.find(c=>c.uid===id)).filter(Boolean));return;}
  let chosen=[...selected].map(id=>game.player.hand.find(c=>c.uid===id)).filter(Boolean),main=chosen.find(c=>["weapon","plus","miracle","misc"].includes(c.kind));
  if(!main){log("使う神器を選択してください。");return;}
- if(main.kind==="weapon"||main.kind==="plus"){let used=[...(main.kind==="weapon"?[main]:[]),...chosen.filter(c=>c.kind==="plus")],a=buildAttack(used);consume(game.player,used);selected.clear();render();log(main.name+"で攻撃。攻"+a.power);attack(a,"player",used);}
+ if(main.kind==="weapon"||main.kind==="plus"){let weapon=chosen.find(c=>c.kind==="weapon"),used=[...(weapon?[weapon]:[]),...chosen.filter(c=>c.kind==="plus")],a=buildAttack(used);consume(game.player,used);selected.clear();render();log(main.name+"で攻撃。攻"+a.power);attack(a,"player",used);}
  else if(main.kind==="miracle"){if(game.player.mp<main.mpCost){log("MPが足りません。");return;}game.player.mp-=main.mpCost;learnMiracle(game.player,main.name);let plus=chosen.filter(c=>c.kind==="plus");consume(game.player,plus);selected.clear();render();log(main.name+"を発動。");if(main.heal){game.player.hp+=main.heal;endPlayer();}else attack(buildAttack([main,...plus]),"player",[main,...plus]);}
  else{showPlayedCards("player",[main]);consume(game.player,[main]);if(main.heal)game.player.hp=Math.min(MAX_STAT,game.player.hp+main.heal);if(main.mp)game.player.mp=Math.min(MAX_STAT,game.player.mp+main.mp);if(main.money)game.player.money=Math.min(MAX_STAT,game.player.money+main.money);selected.clear();log(main.name+"を使用。");endPlayer();}}
 function attack(a,attacker,cards=[]){showPlayedCards(attacker,cards);let target=attacker==="player"?"enemy":"player";incoming={a,attacker,target};phase="defense";game.turn=target;selected.clear();render();log((attacker==="player"?"あなた":"ユニレ")+"の攻撃。"+(target==="player"?"防具を選択してください。":"相手が防御中…"));if(target==="enemy")timer=setTimeout(cpuDefend,700);}
@@ -135,7 +144,7 @@ function cpuDefend(){
 }
 function learnMiracle(p,name){if(!p.miracles.includes(name)){if(p.miracles.length>=6)p.miracles.shift();p.miracles.push(name);}}
 function endPlayer(){if(ended())return;game.turn="enemy";phase="action";selected.clear();draw(game.enemy,1);render();timer=setTimeout(cpuAction,700);}
-function endEnemy(){if(ended())return;game.turn="player";game.turnNumber++;phase="action";selected.clear();draw(game.player,1);render();}
+function endEnemy(){if(ended())return;game.turn="player";game.turnNumber++;phase="action";selected.clear();playedCards={player:[],enemy:[]};paintCardStack($("playedPlayer"),[]);paintCardStack($("playedEnemy"),[]);draw(game.player,1);render();}
 function cpuAction(){if(!game||game.over||game.turn!=="enemy")return;let e=game.enemy,heal=e.hand.find(c=>c.kind==="misc"&&c.heal&&e.hp<=28),mir=e.hand.find(c=>c.kind==="miracle"&&e.mp>=c.mpCost),weapon=e.hand.find(c=>c.kind==="weapon"),misc=e.hand.find(c=>c.kind==="misc"&&((c.mp&&e.mp<=4)||(c.money&&e.money<5)));
  if(heal||misc){let c=heal||misc;showPlayedCards("enemy",[c]);consume(e,[c]);if(c.heal)e.hp=Math.min(MAX_STAT,e.hp+c.heal);if(c.mp)e.mp=Math.min(MAX_STAT,e.mp+c.mp);if(c.money)e.money=Math.min(MAX_STAT,e.money+c.money);log("ユニレは"+c.name+"を使用。");endEnemy();return;}
  if(mir){e.mp-=mir.mpCost;learnMiracle(e,mir.name);draw(e);log("ユニレが"+mir.name+"を発動。");if(mir.heal){e.hp+=mir.heal;endEnemy();}else attack(buildAttack([mir]),"enemy",[mir]);return;}
@@ -149,5 +158,5 @@ function rules(){$("modalTitle").textContent="教典 — 基本ルール";$("mod
 $("startBtn").addEventListener("click",startGame);$("homeBtn").addEventListener("click",home);$("againBtn").addEventListener("click",startGame);$("resultHomeBtn").addEventListener("click",home);
 $("brandHome").addEventListener("click",e=>{e.preventDefault();home();});$("rulesBtn").addEventListener("click",rules);$("battleRulesBtn").addEventListener("click",rules);$("rulesHomeBtn").addEventListener("click",rules);
 $("closeModal").addEventListener("click",()=>$("modal").classList.add("hidden"));$("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").classList.add("hidden");});
-$("prayBtn").addEventListener("click",pray);$("useItemBtn").addEventListener("click",act);$("miraclesBtn").addEventListener("click",miracles);
+$("prayBtn").addEventListener("click",pray);$("useItemBtn").addEventListener("click",act);$("playedPlayer").addEventListener("click",()=>{if(game&&game.turn==="player"&&selected.size)act();});$("miraclesBtn").addEventListener("click",miracles);
 $("prophetName").addEventListener("keydown",e=>{if(e.key==="Enter")startGame();});
