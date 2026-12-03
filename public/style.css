@@ -326,3 +326,23 @@ body{background:#56b99f;color:#087e68}
 @media(max-height:650px){
  .gf-action-display{bottom:calc(37% + 58px)}
 }
+
+/* GOD FIELD card hover reference panel */
+.gf-card-info{
+ position:absolute;z-index:12;right:18px;bottom:31%;
+ width:min(290px,34%);min-height:92px;padding:12px 15px;
+ background:rgba(250,255,239,.97);border:2px solid #729f8e;
+ border-radius:4px;box-shadow:0 5px 18px #285f5544;color:#456b60;
+ opacity:0;visibility:hidden;transform:translateY(8px);
+ transition:opacity .12s ease,transform .12s ease,visibility .12s;
+ pointer-events:none;
+}
+.gf-card-info.visible{opacity:1;visibility:visible;transform:translateY(0)}
+.gf-card-info-title{display:block;font-size:18px;font-weight:900;line-height:1.35}
+.gf-card-info-type{display:inline-block;margin-top:4px;padding:1px 7px;background:#dcefe0;border-radius:3px;font-size:11px;font-weight:800}
+.gf-card-info-detail{margin:8px 0 0;font-size:12px;line-height:1.65;white-space:pre-line}
+@media(max-width:700px){
+ .gf-card-info{right:8px;bottom:31%;width:min(240px,58%);padding:8px 10px}
+ .gf-card-info-title{font-size:15px}.gf-card-info-detail{font-size:10px}
+}
+@media(max-height:650px){.gf-card-info{bottom:29%;padding:7px 10px}.gf-card-info-detail{font-size:10px}}
