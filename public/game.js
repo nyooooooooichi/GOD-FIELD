@@ -20,7 +20,8 @@ const TYPES=[
 {id:"al",name:"きらきらドレス",kind:"armor",defense:10,element:"light",art:"☼"},
 {id:"heal",name:"スマイルのしずく",kind:"misc",heal:5,art:"💧"},
 {id:"mp",name:"スマイルの花",kind:"misc",mp:5,art:"🌼"},
-{id:"cash",name:"ハートのしずく",kind:"misc",heal:10,art:"💧"},
+{id:"cash",name:"ロマンスウォーター",kind:"misc",heal:15,art:"💧"},
+{id:"mp10",name:"ハートの花",kind:"misc",mp:10,art:"🌸"},
 {id:"mf",name:"＜火の玉＞",kind:"miracle",mpCost:2,attack:2,element:"fire",art:"🔥"},
 {id:"mw",name:"＜氷＞",kind:"miracle",mpCost:2,attack:4,element:"water",art:"❄"},
 {id:"mt",name:"＜大木＞",kind:"miracle",mpCost:3,attack:6,element:"wood",art:"🌳"},
@@ -121,7 +122,7 @@ function pray(){if($("prayBtn").disabled)return;if(game.player.hand.length>=MAX_
 function toggleItemMode(){if(!game||$("useItemBtn").disabled)return;itemMode=!itemMode;selected.clear();log(itemMode?"使用する道具を選んでください。":"道具の選択を解除しました。");render();}
 function ended(){if(game.player.hp<=0||game.enemy.hp<=0){game.over=true;show("result");$("resultTitle").textContent=game.enemy.hp<=0?"勝利":"敗北";$("resultText").textContent=game.enemy.hp<=0?"ユニレを昇天させました。":"あなたは昇天しました。";return true;}return false;}
 function miracles(){let a=game?.player.miracles||[];log(a.length?"起こした奇跡："+a.join("・"):"まだ奇跡を起こしていません。");}
-function rules(){$("modalTitle").textContent="教典 — 基本ルール";$("modalBody").innerHTML="<p><b>初期状態</b>：HP40・MP10・￥20・手札9枚。手札上限18枚。</p><ul><li>自分の番に武器攻撃・奇跡・雑貨・祈るのいずれかを行います。</li><li>武器は基本1枚。＋攻撃カードを追加できます。</li><li>奇跡はMPを消費して使用し、手札に残ります。使用時に1枚補充します。</li><li>攻撃を受けたら防具を複数枚使用できます。防具を使わない場合は許す。</li><li>祈るは攻撃用神器がない時に1枚引いてターン終了。</li><li>属性攻撃の防御可否は属性ごとの相性表で決まります。光属性は防具で防げず、闇属性は防御できなければ1ダメージでも昇天します。</li><li>武器・防具・雑貨は使用した枚数分を補充。手札上限は18枚です。</li></ul><p>※1対1 CPU戦の基本部分を実装した版です。全神器・取引・複数人戦などは未実装です。</p>";$("modal").classList.remove("hidden");}
+function rules(){$("modalTitle").textContent="教典 — 基本ルール";$("modalBody").innerHTML="<p><b>初期状態</b>：HP40・MP10・￥20・手札9枚。手札上限18枚。</p><ul><li>自分の番に武器攻撃・奇跡・雑貨・祈るのいずれかを行います。</li><li>通常武器は1枚。追加武器（＋攻）は何枚でも組み合わせられ、追加武器だけでも攻撃できます。</li><li>奇跡はMPを消費して使用し、習得後は手札に残って何度でも使えます。使用時に神器を1枚補充し、習得枠は最大6個です。</li><li>攻撃を受けたら防具を複数枚使用できます。防具を使わない場合は許す。</li><li>祈るは武器・追加武器を持っていない時だけ使用でき、神器を1枚引いてターン終了。手札18枚の時はランダムに1枚失います。</li><li>属性攻撃の防御可否は属性ごとの相性表で決まります。光属性は防具で防げず、闇属性は防御できなければ1ダメージでも昇天します。</li><li>使用した武器・防具・雑貨は使用枚数分の神器を補充。手札上限は18枚です。</li></ul><p>※1対1 CPU戦の基本部分を実装した版です。全神器・取引・複数人戦などは未実装です。</p>";$("modal").classList.remove("hidden");}
 $("startBtn").addEventListener("click",startGame);$("homeBtn").addEventListener("click",home);$("againBtn").addEventListener("click",startGame);$("resultHomeBtn").addEventListener("click",home);
 $("brandHome").addEventListener("click",e=>{e.preventDefault();home();});$("rulesBtn").addEventListener("click",rules);$("battleRulesBtn").addEventListener("click",rules);$("rulesHomeBtn").addEventListener("click",rules);
 $("closeModal").addEventListener("click",()=>$("modal").classList.add("hidden"));$("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").classList.add("hidden");});
