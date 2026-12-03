@@ -1,32 +1,32 @@
 const $ = id => document.getElementById(id);
 const MAX_HAND=18, MAX_STAT=99;
 const TYPES=[
-{id:"w1",name:"剣",kind:"weapon",attack:4,element:"none",art:"⚔"},
-{id:"w2",name:"斧",kind:"weapon",attack:8,element:"none",art:"🪓"},
-{id:"wf",name:"火の武器",kind:"weapon",attack:12,element:"fire",art:"🔥"},
-{id:"ww",name:"水の武器",kind:"weapon",attack:10,element:"water",art:"💧"},
-{id:"wt",name:"木の武器",kind:"weapon",attack:11,element:"wood",art:"🍃"},
-{id:"we",name:"土の武器",kind:"weapon",attack:13,element:"earth",art:"⛰"},
-{id:"wl",name:"光の武器",kind:"weapon",attack:9,element:"light",art:"☼"},
-{id:"wd",name:"闇の武器",kind:"weapon",attack:7,element:"dark",art:"☾"},
-{id:"p5",name:"攻撃強化",kind:"plus",attack:5,element:"none",art:"✚"},
-{id:"p8",name:"攻撃強化",kind:"plus",attack:8,element:"none",art:"✚"},
-{id:"a4",name:"防具",kind:"armor",defense:4,element:"none",art:"🛡"},
-{id:"a7",name:"強い防具",kind:"armor",defense:7,element:"none",art:"⛨"},
-{id:"af",name:"火の防具",kind:"armor",defense:10,element:"fire",art:"🔥"},
-{id:"aw",name:"水の防具",kind:"armor",defense:10,element:"water",art:"💧"},
-{id:"at",name:"木の防具",kind:"armor",defense:10,element:"wood",art:"🍃"},
-{id:"ae",name:"土の防具",kind:"armor",defense:10,element:"earth",art:"⛰"},
-{id:"al",name:"光の防具",kind:"armor",defense:10,element:"light",art:"☼"},
-{id:"heal",name:"回復の雑貨",kind:"misc",heal:8,art:"✚"},
-{id:"mp",name:"MP回復の雑貨",kind:"misc",mp:5,art:"✧"},
-{id:"cash",name:"金貨の雑貨",kind:"misc",money:10,art:"￥"},
-{id:"mf",name:"火の奇跡",kind:"miracle",mpCost:3,attack:8,element:"fire",art:"🔥"},
-{id:"mw",name:"水の奇跡",kind:"miracle",mpCost:4,attack:10,element:"water",art:"💧"},
-{id:"mt",name:"木の奇跡",kind:"miracle",mpCost:4,attack:9,element:"wood",art:"🍃"},
-{id:"me",name:"土の奇跡",kind:"miracle",mpCost:5,attack:11,element:"earth",art:"⛰"},
-{id:"ml",name:"光の奇跡",kind:"miracle",mpCost:5,attack:9,element:"light",art:"☼"},
-{id:"md",name:"闇の奇跡",kind:"miracle",mpCost:6,attack:8,element:"dark",art:"☾"}
+{id:"w1",name:"ハチェット",kind:"weapon",attack:4,element:"none",art:"🪓"},
+{id:"w2",name:"ワンダーソード",kind:"weapon",attack:10,element:"none",art:"⚔"},
+{id:"wf",name:"ブレイズブレイド",kind:"weapon",attack:5,element:"fire",art:"🔥"},
+{id:"ww",name:"氷結ハンマー",kind:"weapon",attack:4,element:"water",art:"❄"},
+{id:"wt",name:"夢の木づち",kind:"weapon",attack:4,element:"wood",art:"🍃"},
+{id:"we",name:"ダイヤモンドソード",kind:"weapon",attack:13,element:"earth",art:"💎"},
+{id:"wl",name:"聖剣",kind:"weapon",attack:9,element:"light",art:"☼"},
+{id:"wd",name:"死神のカマ",kind:"weapon",attack:10,element:"dark",art:"☾"},
+{id:"p5",name:"戦士の弓",kind:"plus",attack:5,element:"none",art:"🏹"},
+{id:"p8",name:"サイキックカード",kind:"plus",attack:8,element:"none",art:"✧"},
+{id:"a4",name:"アイアンシールド",kind:"armor",defense:4,element:"none",art:"🛡"},
+{id:"a7",name:"はがねのかぶと",kind:"armor",defense:7,element:"none",art:"⛨"},
+{id:"af",name:"フレイムシールド",kind:"armor",defense:5,element:"fire",art:"🔥"},
+{id:"aw",name:"アイスシールド",kind:"armor",defense:5,element:"water",art:"❄"},
+{id:"at",name:"森の盾",kind:"armor",defense:6,element:"wood",art:"🍃"},
+{id:"ae",name:"大地のよろい",kind:"armor",defense:8,element:"earth",art:"⛰"},
+{id:"al",name:"きらきらドレス",kind:"armor",defense:10,element:"light",art:"☼"},
+{id:"heal",name:"スマイルのしずく",kind:"misc",heal:5,art:"💧"},
+{id:"mp",name:"スマイルの花",kind:"misc",mp:5,art:"🌼"},
+{id:"cash",name:"ハートのしずく",kind:"misc",heal:10,art:"💧"},
+{id:"mf",name:"＜火の玉＞",kind:"miracle",mpCost:2,attack:2,element:"fire",art:"🔥"},
+{id:"mw",name:"＜氷＞",kind:"miracle",mpCost:2,attack:4,element:"water",art:"❄"},
+{id:"mt",name:"＜大木＞",kind:"miracle",mpCost:3,attack:6,element:"wood",art:"🌳"},
+{id:"me",name:"＜岩＞",kind:"miracle",mpCost:4,attack:8,element:"earth",art:"⛰"},
+{id:"ml",name:"＜泉＞",kind:"miracle",mpCost:7,heal:10,art:"💧"},
+{id:"md",name:"＜闇＞",kind:"miracle",mpCost:5,attack:5,element:"dark",art:"☾"}
 ];
 let game=null,timer=null,selected=new Set(),phase="action",incoming=null,itemMode=false;
 function makeCard(t){return {...t,uid:String(Date.now())+Math.random()};}
@@ -50,7 +50,7 @@ function render(){
  v.textContent=c.attack!==undefined?(c.kind==="plus"?"+攻":"攻")+c.attack:c.defense!==undefined?"守"+c.defense:c.mpCost!==undefined?"MP"+c.mpCost:c.heal?"HP+"+c.heal:c.mp?"MP+"+c.mp:c.money?"￥+"+c.money:"雑貨";
  b.append(t,v);b.addEventListener("click",()=>toggle(c.uid));$("hand").append(b);});
  $("actionHint").textContent=phase==="defense"?"防具を選んで防御。使わない場合は許す。":"神器を選択。攻撃用カードがなければ祈れます。";
- $("prayBtn").disabled=game.turn!=="player"||phase!=="action"||p.hand.some(c=>c.kind==="weapon");
+ $("prayBtn").disabled=game.turn!=="player"||phase!=="action"||p.hand.some(c=>c.kind==="weapon"||c.kind==="plus");
  $("useItemBtn").disabled=game.turn!=="player"||phase!=="action"||!p.hand.some(c=>c.kind==="misc");
  $("useItemBtn").classList.toggle("active",itemMode);
  $("useItemBtn").textContent=itemMode?"道具を選択中（もう一度押すと解除）":"道具を使う";
@@ -69,10 +69,10 @@ function buildAttack(cards){let power=cards.reduce((n,c)=>n+(c.attack||0),0),els
  if(els.includes("light")&&els.every(x=>["light","fire","water","wood","earth"].includes(x)))element=els.find(x=>x!=="light")||"light";
  return {power,element,source:cards.map(c=>c.name).join("＋")};}
 function act(){if(!game)return;if(phase==="defense"){defend([...selected].map(id=>game.player.hand.find(c=>c.uid===id)).filter(Boolean));return;}
- let chosen=[...selected].map(id=>game.player.hand.find(c=>c.uid===id)).filter(Boolean),main=chosen.find(c=>itemMode?c.kind==="misc":["weapon","miracle"].includes(c.kind));
+ let chosen=[...selected].map(id=>game.player.hand.find(c=>c.uid===id)).filter(Boolean),main=chosen.find(c=>itemMode?c.kind==="misc":["weapon","plus","miracle"].includes(c.kind));
  if(!main){log("使う神器を選択してください。");return;}
- if(main.kind==="weapon"){let used=[main,...chosen.filter(c=>c.kind==="plus")],a=buildAttack(used);consume(game.player,used);selected.clear();render();log(main.name+"で攻撃。攻"+a.power);attack(a,"player");}
- else if(main.kind==="miracle"){if(game.player.mp<main.mpCost){log("MPが足りません。");return;}game.player.mp-=main.mpCost;game.player.miracles.push(main.name);let plus=chosen.filter(c=>c.kind==="plus");consume(game.player,plus);draw(game.player);selected.clear();render();log(main.name+"を発動。");attack(buildAttack([main,...plus]),"player");}
+ if(main.kind==="weapon"||main.kind==="plus"){let used=[...(main.kind==="weapon"?[main]:[]),...chosen.filter(c=>c.kind==="plus")],a=buildAttack(used);consume(game.player,used);selected.clear();render();log(main.name+"で攻撃。攻"+a.power);attack(a,"player");}
+ else if(main.kind==="miracle"){if(game.player.mp<main.mpCost){log("MPが足りません。");return;}game.player.mp-=main.mpCost;learnMiracle(game.player,main.name);let plus=chosen.filter(c=>c.kind==="plus");consume(game.player,plus);draw(game.player);selected.clear();render();log(main.name+"を発動。");if(main.heal){game.player.hp+=main.heal;endPlayer();}else attack(buildAttack([main,...plus]),"player");}
  else{consume(game.player,[main]);if(main.heal)game.player.hp=Math.min(MAX_STAT,game.player.hp+main.heal);if(main.mp)game.player.mp=Math.min(MAX_STAT,game.player.mp+main.mp);if(main.money)game.player.money=Math.min(MAX_STAT,game.player.money+main.money);selected.clear();itemMode=false;log(main.name+"を使用。");endPlayer();}}
 function attack(a,attacker){let target=attacker==="player"?"enemy":"player";incoming={a,attacker,target};phase="defense";game.turn=target;selected.clear();render();log((attacker==="player"?"あなた":"ユニレ")+"の攻撃。"+(target==="player"?"防具を選択してください。":"相手が防御中…"));if(target==="enemy")timer=setTimeout(cpuDefend,700);}
 function matches(a,c){return canBlock(a.element,c.element||"none");}
@@ -97,18 +97,27 @@ function damage(a,armors){
 }
 function apply(target,a,armors){let d=damage(a,armors);if(d==="instant")target.hp=0;else target.hp=Math.max(0,target.hp-d);return d==="instant"?"即死":d;}
 function defend(armors){if(!incoming||incoming.target!=="player")return;consume(game.player,armors);let d=apply(game.player,incoming.a,armors);log(armors.length?"防具を使用。ダメージ："+d:"許すを選択。ダメージ："+d);let attacker=incoming.attacker;incoming=null;phase="action";selected.clear();render();if(!ended()){if(attacker==="enemy")endEnemy();else endPlayer();}}
-function cpuDefend(){if(!game||!incoming||incoming.target!=="enemy")return;let e=game.enemy,a=incoming.a,armor=e.hand.filter(c=>c.kind==="armor"),chosen=[];
- if(["fire","water","wood","earth"].includes(a.element))chosen=armor.filter(c=>matches(a,c)).slice(0,1);
- else if(a.element==="none"){armor.sort((x,y)=>(y.defense||0)-(x.defense||0));let total=0;for(let c of armor){if(total>=a.power)break;chosen.push(c);total+=c.defense||0;}}
- consume(e,chosen);let d=apply(e,a,chosen);log("ユニレは"+(chosen.length?"防具で防御。":"攻撃を許した。")+" ダメージ："+d);incoming=null;phase="action";game.turn="enemy";render();if(!ended())endPlayer();}
+function cpuDefend(){
+ if(!game||!incoming||incoming.target!=="enemy")return;
+ const e=game.enemy,a=incoming.a,armor=e.hand.filter(c=>c.kind==="armor"),chosen=[];
+ if(a.element!=="light"){
+  const usable=armor.filter(c=>canBlock(a.element,c.element||"none")).sort((x,y)=>(y.defense||0)-(x.defense||0));
+  let total=0;
+  for(const c of usable){chosen.push(c);total+=c.defense||0;if(total>=a.power)break;}
+ }
+ consume(e,chosen);const d=apply(e,a,chosen);
+ log("ユニレは"+(chosen.length?"防具で防御。":"攻撃を許した。")+" ダメージ："+d);
+ incoming=null;phase="action";game.turn="enemy";render();if(!ended())endPlayer();
+}
+function learnMiracle(p,name){if(!p.miracles.includes(name)){if(p.miracles.length>=6)p.miracles.shift();p.miracles.push(name);}}
 function endPlayer(){if(ended())return;game.turn="enemy";phase="action";selected.clear();itemMode=false;draw(game.enemy,1);render();timer=setTimeout(cpuAction,700);}
 function endEnemy(){if(ended())return;game.turn="player";phase="action";selected.clear();itemMode=false;draw(game.player,1);render();}
 function cpuAction(){if(!game||game.over||game.turn!=="enemy")return;let e=game.enemy,heal=e.hand.find(c=>c.kind==="misc"&&c.heal&&e.hp<=28),mir=e.hand.find(c=>c.kind==="miracle"&&e.mp>=c.mpCost),weapon=e.hand.find(c=>c.kind==="weapon"),misc=e.hand.find(c=>c.kind==="misc"&&((c.mp&&e.mp<=4)||(c.money&&e.money<5)));
  if(heal||misc){let c=heal||misc;consume(e,[c]);if(c.heal)e.hp=Math.min(MAX_STAT,e.hp+c.heal);if(c.mp)e.mp=Math.min(MAX_STAT,e.mp+c.mp);if(c.money)e.money=Math.min(MAX_STAT,e.money+c.money);log("ユニレは"+c.name+"を使用。");endEnemy();return;}
- if(mir){e.mp-=mir.mpCost;e.miracles.push(mir.name);draw(e);log("ユニレが"+mir.name+"を発動。");attack(buildAttack([mir]),"enemy");return;}
- if(weapon){let plus=e.hand.filter(c=>c.kind==="plus").slice(0,1),used=[weapon,...plus],a=buildAttack(used);consume(e,used);log("ユニレが"+weapon.name+"で攻撃。");attack(a,"enemy");return;}
- draw(e);log("ユニレは祈った。");endEnemy();}
-function pray(){if($("prayBtn").disabled)return;draw(game.player);log("祈りを捧げ、神器を1枚授かりました。");endPlayer();}\nfunction toggleItemMode(){if(!game||$("useItemBtn").disabled)return;itemMode=!itemMode;selected.clear();log(itemMode?"使用する道具を選んでください。":"道具の選択を解除しました。");render();}
+ if(mir){e.mp-=mir.mpCost;learnMiracle(e,mir.name);draw(e);log("ユニレが"+mir.name+"を発動。");if(mir.heal){e.hp+=mir.heal;endEnemy();}else attack(buildAttack([mir]),"enemy");return;}
+ if(weapon||e.hand.some(c=>c.kind==="plus")){let plus=e.hand.filter(c=>c.kind==="plus").slice(0,1),used=[...(weapon?[weapon]:[]),...plus],a=buildAttack(used);consume(e,used);log("ユニレが"+(weapon?weapon.name:"追加武器")+"で攻撃。");attack(a,"enemy");return;}
+ if(e.hand.length>=MAX_HAND)e.hand.splice(Math.floor(Math.random()*e.hand.length),1);draw(e);log("ユニレは祈った。");endEnemy();}
+function pray(){if($("prayBtn").disabled)return;if(game.player.hand.length>=MAX_HAND)game.player.hand.splice(Math.floor(Math.random()*game.player.hand.length),1);draw(game.player);log("祈りを捧げ、神器を1枚授かりました。");endPlayer();}\nfunction toggleItemMode(){if(!game||$("useItemBtn").disabled)return;itemMode=!itemMode;selected.clear();log(itemMode?"使用する道具を選んでください。":"道具の選択を解除しました。");render();}
 function ended(){if(game.player.hp<=0||game.enemy.hp<=0){game.over=true;show("result");$("resultTitle").textContent=game.enemy.hp<=0?"勝利":"敗北";$("resultText").textContent=game.enemy.hp<=0?"ユニレを昇天させました。":"あなたは昇天しました。";return true;}return false;}
 function miracles(){let a=game?.player.miracles||[];log(a.length?"起こした奇跡："+a.join("・"):"まだ奇跡を起こしていません。");}
 function rules(){$("modalTitle").textContent="教典 — 基本ルール";$("modalBody").innerHTML="<p><b>初期状態</b>：HP40・MP10・￥20・手札9枚。手札上限18枚。</p><ul><li>自分の番に武器攻撃・奇跡・雑貨・祈るのいずれかを行います。</li><li>武器は基本1枚。＋攻撃カードを追加できます。</li><li>奇跡はMPを消費して使用し、手札に残ります。使用時に1枚補充します。</li><li>攻撃を受けたら防具を複数枚使用できます。防具を使わない場合は許す。</li><li>祈るは攻撃用神器がない時に1枚引いてターン終了。</li><li>属性攻撃の防御可否は属性ごとの相性表で決まります。光属性は防具で防げず、闇属性は防御できなければ1ダメージでも昇天します。</li><li>武器・防具・雑貨は使用した枚数分を補充。手札上限は18枚です。</li></ul><p>※1対1 CPU戦の基本部分を実装した版です。全神器・取引・複数人戦などは未実装です。</p>";$("modal").classList.remove("hidden");}
