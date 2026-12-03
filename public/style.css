@@ -302,3 +302,18 @@ body{background:#56b99f;color:#087e68}
  .gf-played-side{height:158px}
  .gf-played-card{height:146px;flex-basis:146px;margin-top:-110px}
 }
+
+/* Stack from top to bottom; the selected-card area itself is the confirm target */
+.gf-played-side{justify-content:flex-start;align-items:flex-start;pointer-events:auto}
+.gf-played-card{margin-top:0;margin-bottom:-164px}
+.gf-played-card:last-child{margin-bottom:0}
+.gf-use-item{display:none!important}
+@media(max-width:700px){
+ .gf-played-side{justify-content:flex-start}
+ .gf-played-card{margin-top:0;margin-bottom:-112px}
+ .gf-played-card:last-child{margin-bottom:0}
+}
+@media(max-height:650px){
+ .gf-played-card{margin-top:0;margin-bottom:-110px}
+ .gf-played-card:last-child{margin-bottom:0}
+}
