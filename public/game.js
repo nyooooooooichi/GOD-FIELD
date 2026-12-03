@@ -60,8 +60,6 @@ function render(){
 }
 function toggle(id){if(!game||game.turn!=="player"||game.over)return;let c=game.player.hand.find(x=>x.uid===id);if(!c)return;
  if(phase==="defense"&&(c.kind!=="armor"||(incoming&&!canBlock(incoming.a.element,c.element||"none"))))return;if(phase==="action"&&c.kind==="armor")return;
- if(phase==="action"&&c.kind==="misc"&&!itemMode)return;
- if(phase==="action"&&itemMode&&c.kind!=="misc")return;
  if(c.kind==="miracle"&&game.player.mp<c.mpCost){log("MPが足りません。");return;}
  if(selected.has(id))selected.delete(id);else if(phase==="action"&&["weapon","miracle","misc"].includes(c.kind)){selected.clear();selected.add(id);}else selected.add(id);render();}
 function consume(p,cards,refill=true){cards.forEach(c=>{let i=p.hand.findIndex(x=>x.uid===c.uid);if(i>=0)p.hand.splice(i,1);});if(refill)draw(p,cards.length);}
@@ -110,7 +108,7 @@ function cpuDefend(){
  incoming=null;phase="action";game.turn="enemy";render();if(!ended())endPlayer();
 }
 function learnMiracle(p,name){if(!p.miracles.includes(name)){if(p.miracles.length>=6)p.miracles.shift();p.miracles.push(name);}}
-function endPlayer(){if(ended())return;game.turn="enemy";phase="action";selected.clear();itemMode=false;draw(game.enemy,1);render();timer=setTimeout(cpuAction,700);}
+function endPlayer(){if(ended())return;game.turn="enemy";phase="action";selected.clear();draw(game.enemy,1);render();timer=setTimeout(cpuAction,700);}
 function endEnemy(){if(ended())return;game.turn="player";phase="action";selected.clear();itemMode=false;draw(game.player,1);render();}
 function cpuAction(){if(!game||game.over||game.turn!=="enemy")return;let e=game.enemy,heal=e.hand.find(c=>c.kind==="misc"&&c.heal&&e.hp<=28),mir=e.hand.find(c=>c.kind==="miracle"&&e.mp>=c.mpCost),weapon=e.hand.find(c=>c.kind==="weapon"),misc=e.hand.find(c=>c.kind==="misc"&&((c.mp&&e.mp<=4)||(c.money&&e.money<5)));
  if(heal||misc){let c=heal||misc;consume(e,[c]);if(c.heal)e.hp=Math.min(MAX_STAT,e.hp+c.heal);if(c.mp)e.mp=Math.min(MAX_STAT,e.mp+c.mp);if(c.money)e.money=Math.min(MAX_STAT,e.money+c.money);log("ユニレは"+c.name+"を使用。");endEnemy();return;}
