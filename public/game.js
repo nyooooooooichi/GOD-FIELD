@@ -50,7 +50,7 @@ function render(){
  v.textContent=c.attack!==undefined?(c.kind==="plus"?"+攻":"攻")+c.attack:c.defense!==undefined?"守"+c.defense:c.mpCost!==undefined?"MP"+c.mpCost:c.heal?"HP+"+c.heal:c.mp?"MP+"+c.mp:c.money?"￥+"+c.money:"雑貨";
  b.append(t,v);b.addEventListener("click",()=>toggle(c.uid));$("hand").append(b);});
  $("actionHint").textContent=phase==="defense"?"防具を選んで防御。使わない場合は許す。":"神器を選択。攻撃用カードがなければ祈れます。";
- $("prayBtn").disabled=game.turn!=="player"||phase!=="action"||p.hand.some(c=>c.kind==="weapon"||c.kind==="miracle"||c.kind==="plus");
+ $("prayBtn").disabled=game.turn!=="player"||phase!=="action"||p.hand.some(c=>c.kind==="weapon");
  $("confirmActionBtn").textContent=phase==="defense"?"防御する":"使用する";
  $("selectionText").textContent=[...selected].map(id=>p.hand.find(c=>c.uid===id)?.name).filter(Boolean).join("、")||"なし";
  $("miraclesBtn").disabled=game.turn!=="player";
@@ -73,11 +73,11 @@ function attack(a,attacker){let target=attacker==="player"?"enemy":"player";inco
 function matches(a,c){return ["fire","water","wood","earth"].includes(a.element)&&c.element===a.element;}
 function damage(a,armors){if(a.element==="dark")return a.power>0?"instant":0;if(a.element==="light")return a.power;if(["fire","water","wood","earth"].includes(a.element))return armors.some(c=>matches(a,c))?0:a.power;return Math.max(0,a.power-armors.reduce((n,c)=>n+(c.defense||0),0));}
 function apply(target,a,armors){let d=damage(a,armors);if(d==="instant")target.hp=0;else target.hp=Math.max(0,target.hp-d);return d==="instant"?"即死":d;}
-function defend(armors){if(!incoming||incoming.target!=="player")return;consume(game.player,armors);let d=apply(game.player,incoming.a,armors);log(armors.length?"防具を使用。ダメージ："+d:"許すを選択。ダメージ："+d);incoming=null;phase="action";selected.clear();render();if(!ended())endPlayer();}
+function defend(armors){if(!incoming||incoming.target!=="player")return;consume(game.player,armors);let d=apply(game.player,incoming.a,armors);log(armors.length?"防具を使用。ダメージ："+d:"許すを選択。ダメージ："+d);let attacker=incoming.attacker;incoming=null;phase="action";selected.clear();render();if(!ended()){if(attacker==="enemy")endEnemy();else endPlayer();}}
 function cpuDefend(){if(!game||!incoming||incoming.target!=="enemy")return;let e=game.enemy,a=incoming.a,armor=e.hand.filter(c=>c.kind==="armor"),chosen=[];
  if(["fire","water","wood","earth"].includes(a.element))chosen=armor.filter(c=>matches(a,c)).slice(0,1);
  else if(a.element==="none"){armor.sort((x,y)=>(y.defense||0)-(x.defense||0));let total=0;for(let c of armor){if(total>=a.power)break;chosen.push(c);total+=c.defense||0;}}
- consume(e,chosen);let d=apply(e,a,chosen);log("ユニレは"+(chosen.length?"防具で防御。":"攻撃を許した。")+" ダメージ："+d);incoming=null;phase="action";game.turn="enemy";render();if(!ended())endEnemy();}
+ consume(e,chosen);let d=apply(e,a,chosen);log("ユニレは"+(chosen.length?"防具で防御。":"攻撃を許した。")+" ダメージ："+d);incoming=null;phase="action";game.turn="enemy";render();if(!ended())endPlayer();}
 function endPlayer(){if(ended())return;game.turn="enemy";phase="action";selected.clear();render();timer=setTimeout(cpuAction,700);}
 function endEnemy(){if(ended())return;game.turn="player";phase="action";selected.clear();render();}
 function cpuAction(){if(!game||game.over||game.turn!=="enemy")return;let e=game.enemy,heal=e.hand.find(c=>c.kind==="misc"&&c.heal&&e.hp<=28),mir=e.hand.find(c=>c.kind==="miracle"&&e.mp>=c.mpCost),weapon=e.hand.find(c=>c.kind==="weapon"),misc=e.hand.find(c=>c.kind==="misc"&&((c.mp&&e.mp<=4)||(c.money&&e.money<5)));
