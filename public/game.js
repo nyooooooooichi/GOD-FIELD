@@ -112,7 +112,7 @@ function render(){
  b.append(t,v);b.addEventListener("mouseenter",()=>showCardInfo(c));b.addEventListener("mouseleave",hideCardInfo);b.addEventListener("focus",()=>showCardInfo(c));b.addEventListener("blur",hideCardInfo);b.addEventListener("click",()=>toggle(c.uid));$("hand").append(b);});
  renderSelectedCards();
  $("actionHint").textContent=phase==="defense"?"防具を選んでください。左上の選択神器をクリックして防御。":"神器を選択し、左上の選択神器をクリックして使用。";
- $("prayBtn").disabled=game.turn!=="player"||phase!=="action"||p.hand.some(c=>c.kind==="weapon"||c.kind==="plus");
+ $("prayBtn").disabled=game.turn!=="player"||phase!=="action"||p.hand.some(c=>c.kind==="weapon")||p.hand.length>=MAX_HAND;
  $("useItemBtn").disabled=game.turn!=="player"||phase!=="action";
  $("miraclesBtn").disabled=game.turn!=="player";
 }
@@ -180,11 +180,11 @@ function cpuAction(){if(!game||game.over||game.turn!=="enemy")return;let e=game.
  if(mir){e.mp-=mir.mpCost;learnMiracle(e,mir.name);draw(e);log("ユニレが"+mir.name+"を発動。");if(mir.heal){e.hp+=mir.heal;endEnemy();}else attack(buildAttack([mir]),"enemy",[mir]);return;}
  if(weapon||e.hand.some(c=>c.kind==="plus")){let plus=e.hand.filter(c=>c.kind==="plus"),used=[...(weapon?[weapon]:[]),...plus],a=buildAttack(used);consume(e,used);log("ユニレが"+(weapon?weapon.name:"追加武器")+"で攻撃。");attack(a,"enemy",used);return;}
  if(e.hand.length>=MAX_HAND)e.hand.splice(Math.floor(Math.random()*e.hand.length),1);draw(e);log("ユニレは祈った。");endEnemy();}
-function pray(){if($("prayBtn").disabled)return;if(game.player.hand.length>=MAX_HAND)game.player.hand.splice(Math.floor(Math.random()*game.player.hand.length),1);draw(game.player);log("祈りを捧げ、神器を1枚授かりました。");endPlayer();}
+function pray(){if($("prayBtn").disabled||!game||game.turn!=="player"||phase!=="action")return;if(game.player.hand.some(c=>c.kind==="weapon"))return;if(game.player.hand.length>=MAX_HAND)return;draw(game.player,1);selected.clear();log("祈りを捧げ、神器を1枚授かりました。ターン終了。");endPlayer();}
 
 function ended(){if(game.player.hp<=0||game.enemy.hp<=0){game.over=true;show("result");$("resultTitle").textContent=game.enemy.hp<=0?"勝利":"敗北";$("resultText").textContent=game.enemy.hp<=0?"ユニレを昇天させました。":"あなたは昇天しました。";return true;}return false;}
 function miracles(){let a=game?.player.miracles||[];$("modalTitle").textContent="起こした奇跡";$("modalBody").innerHTML=a.length?"<ul>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"<p>まだ奇跡を起こしていません。</p>";$("modal").classList.remove("hidden");}
-function rules(){$("modalTitle").textContent="教典 — 基本ルール";$("modalBody").innerHTML="<p><b>初期状態</b>：HP40・MP10・￥20・手札9枚。手札上限18枚。</p><ul><li>自分の番の開始時に神器を1枚授かります。</li><li>武器は1枚、追加攻撃（＋攻）は複数枚を組み合わせられます。追加攻撃だけでも攻撃できます。</li><li>奇跡はMPを消費しますが、使用しても手札からなくならず、MPがあれば繰り返し使えます。</li><li>攻撃を受けたら防具を複数枚使用できます。防具を使わない場合は許します。</li><li>祈ると神器を1枚授かり、そのターンは終了します。</li><li>属性攻撃の防御可否は属性相性で決まります。光属性は通常の防具では防げず、闇属性はダメージが残ると昇天します。</li><li>手札上限は18枚です。</li></ul><p>※現在は1対1 CPU戦の試作版です。全神器・取引・複数人戦などは未実装です。</p>";$("modal").classList.remove("hidden");}
+function rules(){$("modalTitle").textContent="教典 — 基本ルール";$("modalBody").innerHTML="<p><b>初期状態</b>：HP40・MP10・￥20・手札9枚。手札上限18枚。</p><ul><li>自分の番の開始時に神器を1枚授かります。</li><li>武器は1枚、追加攻撃（＋攻）は複数枚を組み合わせられます。追加攻撃だけでも攻撃できます。</li><li>奇跡はMPを消費しますが、使用しても手札からなくならず、MPがあれば繰り返し使えます。</li><li>攻撃を受けたら防具を複数枚使用できます。防具を使わない場合は許します。</li><li>武器を持っていないときに「祈る」を押すと、神器を1枚授かってターン終了します。</li><li>属性攻撃の防御可否は属性相性で決まります。光属性は通常の防具では防げず、闇属性はダメージが残ると昇天します。</li><li>手札上限は18枚です。</li></ul><p>※現在は1対1 CPU戦の試作版です。全神器・取引・複数人戦などは未実装です。</p>";$("modal").classList.remove("hidden");}
 $("startBtn").addEventListener("click",startGame);$("homeBtn").addEventListener("click",home);$("againBtn").addEventListener("click",startGame);$("resultHomeBtn").addEventListener("click",home);
 $("brandHome").addEventListener("click",e=>{e.preventDefault();home();});$("rulesBtn").addEventListener("click",rules);$("battleRulesBtn").addEventListener("click",rules);$("rulesHomeBtn").addEventListener("click",rules);
 $("closeModal").addEventListener("click",()=>$("modal").classList.add("hidden"));$("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").classList.add("hidden");});
