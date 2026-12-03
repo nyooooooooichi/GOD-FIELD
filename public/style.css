@@ -463,3 +463,31 @@ body{background:#56b99f;color:#087e68}
   .gf-hand-wrap{height:20%;bottom:6%}
   .gf-card-info{padding:5px}
 }
+
+
+/* Move the hand-card artwork into the separate hover detail panel */
+.gf-card:before{display:none!important}
+.gf-card-info{
+ display:flex;
+ flex-direction:row;
+ align-items:flex-start;
+ gap:10px;
+}
+.gf-card-info-art{
+ flex:0 0 54px;
+ width:54px;
+ height:54px;
+ display:grid;
+ place-items:center;
+ border:1px solid #8caf9c;
+ border-radius:3px;
+ background:linear-gradient(145deg,#e8d8bb,#8acbbb);
+ font-size:34px;
+ line-height:1;
+}
+.gf-card-info-copy{min-width:0;flex:1}
+.gf-card-info-title{display:block}
+@media(max-width:700px){
+ .gf-card-info{gap:4px}
+ .gf-card-info-art{flex-basis:25px;width:25px;height:25px;font-size:17px}
+}
