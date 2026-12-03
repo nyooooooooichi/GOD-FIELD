@@ -465,8 +465,8 @@ body{background:#56b99f;color:#087e68}
 }
 
 
-/* Move the hand-card artwork into the separate hover detail panel */
-.gf-card:before{display:none!important}
+/* Keep the original artwork visible on each hand card; also show it in the detail panel */
+.gf-card:before{display:grid!important}
 .gf-card-info{
  display:flex;
  flex-direction:row;
