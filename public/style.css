@@ -30,3 +30,47 @@ body{background:#56b99f;color:#087e68}
 @keyframes homeGlow{from{transform:translate(-2%,0) scale(.96)}to{transform:translate(3%,2%) scale(1.06)}}
 @media(max-width:650px){.shell{width:calc(100% - 10px);height:calc(100dvh - 10px);margin:5px;border-width:5px;padding:0 12px}.topbar{margin:0 -12px}.home-screen{margin:0 -12px}.home-logo{font-size:clamp(40px,11vw,68px);margin-bottom:28px}.prophet-form label{font-size:20px}.birth-button{height:76px}.icon-btn{min-width:130px}}
 @media(max-height:620px){.home-logo{font-size:48px;margin-bottom:8px}.prophet-form{gap:5px}.prophet-form label{font-size:17px}.birth-button{height:60px;margin-top:6px}.guide-link{margin-top:8px}.home-footer{display:none}}
+
+/* Reference-matched GOD FIELD battle screen */
+:root{--gf-green:#008d72;--gf-aqua:#9de9df;--gf-ink:#557c76}
+.battle{position:relative;width:100%;max-width:none;margin:0;justify-content:flex-start;overflow:hidden;background:#a5eee5;color:#557c76}
+.gf-topline{height:30px;flex:0 0 30px;margin:0 -26px;padding:0 10px;display:flex;align-items:center;gap:18px;background:#008d72;color:#fff;font-size:17px}
+.gf-back,.gf-guide{height:24px;border:0;border-radius:5px;background:#efffe8;color:#008d72;font-weight:900}
+.gf-back{width:100px;font-size:25px;line-height:18px}
+.gf-version{position:absolute;left:50%;transform:translateX(-50%);background:#efffe8;color:#b56c50;border-radius:16px;padding:1px 32px;font-size:15px}
+.gf-guide{margin-left:auto;width:180px;font-size:15px}
+.gf-field{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#d7fff5 0,#a6eee4 48%,#8ce1d9 100%)}
+.gf-field:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%,#ffffff44,transparent 38%),radial-gradient(ellipse at 80% 80%,#67d5ca33,transparent 50%);pointer-events:none}
+.gf-player{position:absolute;z-index:1;display:flex;align-items:center;gap:7px;height:40px;padding:3px 9px;background:#f1f1f1;border:1px solid #aaa;border-radius:24px 0 0 24px;color:#607e79;box-shadow:0 1px 2px #477d7533;font-size:12px;white-space:nowrap}
+.gf-player b{font-size:18px;min-width:90px;text-align:center;color:#008d72}
+.gf-player span:not(.gf-dot){font-size:11px}
+.gf-player strong{font-size:16px;color:#536b67}
+.gf-dot{width:17px;height:17px;flex:0 0 17px;background:#b6b6b6;border-radius:50%}
+.enemy-player{right:5.5%;top:15%;min-width:340px;justify-content:space-between}
+.self-player{right:5.5%;top:39%;min-width:340px;justify-content:space-between}
+.gf-status{position:absolute;right:5.5%;top:30%;font-size:10px;color:#5d8e85}
+.gf-action-row{position:absolute;left:3.8%;right:5.5%;bottom:39%;display:flex;align-items:center;justify-content:space-between}
+.gf-pray{width:260px;height:40px;border:0;border-radius:12px;background:#008e85;color:#fff;font-size:24px;font-weight:900}
+.gf-miracles{border:1px solid #7eaaa3;border-radius:10px;background:#f3f5f2;color:#718f89;font-size:21px;padding:4px 12px}
+.gf-message{position:absolute;left:0;right:38%;bottom:33%;min-height:28px;padding:5px 14px;background:#008d72;color:white;font-size:12px;display:flex;align-items:center}
+.gf-selection{position:absolute;left:3.8%;right:5.5%;bottom:25%;display:flex;align-items:center;gap:8px;font-size:12px;color:#507c74}
+.gf-selection button{border:1px solid #8ebbb3;border-radius:5px;background:#f5fff6;color:#008d72;padding:4px 12px}
+.gf-selection #confirmActionBtn{margin-left:auto;background:#008d72;color:#fff;border:0}
+.gf-hand-wrap{position:absolute;left:0;right:0;bottom:9%;height:18%;display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;padding:0 10px}
+.gf-hand{display:flex;align-items:flex-start;gap:4px;min-width:max-content}
+.gf-card{position:relative;width:78px;height:86px;padding:0;border:1px solid #8bb7a8;border-radius:0;background:linear-gradient(145deg,#e7f4cf,#d3edbd);color:#476d62;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;overflow:visible;transition:transform .16s,border-color .16s;box-shadow:0 1px 3px #427f6b55}
+.gf-card:before{content:attr(data-art);position:absolute;inset:0 0 18px;display:grid;place-items:center;font-size:38px;background:linear-gradient(145deg,#e9d9bc,#80cbbd);color:#f5fff0;text-shadow:0 2px 5px #356b5b99}
+.gf-card.weapon:before{background:linear-gradient(145deg,#e8d0b4,#7bb8a4)}
+.gf-card.armor:before{background:linear-gradient(145deg,#b2c98a,#52866e)}
+.gf-card.miracle:before{background:radial-gradient(circle,#c8f5c0,#36bb7c 70%,#137d55)}
+.gf-card.misc:before{background:linear-gradient(145deg,#e7c1d2,#d18aa9)}
+.gf-card.selected{transform:translateY(-12px);outline:3px solid #078d72;z-index:2}
+.gf-card:disabled{opacity:.55}
+.gf-card strong{position:relative;z-index:1;height:18px;text-align:center;font-size:10px;line-height:18px;background:#e6f7d4}
+.gf-card small{position:absolute;bottom:-17px;left:0;right:0;text-align:center;color:#55766d;font-size:11px;font-weight:900}
+.gf-bottom{position:absolute;bottom:0;left:0;right:0;height:30px;background:#008d72;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 10%;font-size:12px}
+.gf-audio{letter-spacing:-2px}
+#battle .gf-hand-wrap::-webkit-scrollbar{height:5px}#battle .gf-hand-wrap::-webkit-scrollbar-thumb{background:#6cb7a3;border-radius:8px}
+.result{color:#fff}
+@media(max-width:700px){.gf-topline{margin:0 -12px;gap:8px}.gf-back{width:45px}.gf-guide{width:auto;padding:0 8px}.gf-player{min-width:0;width:88%;right:3%;gap:4px}.gf-player b{min-width:55px;font-size:14px}.gf-player span:not(.gf-dot){font-size:9px}.gf-player strong{font-size:13px}.enemy-player{top:13%}.self-player{top:35%}.gf-status{top:27%;right:4%}.gf-action-row{left:3%;right:3%;bottom:40%}.gf-pray{width:38%;height:36px;font-size:19px}.gf-miracles{font-size:13px}.gf-message{right:0;bottom:31%;font-size:10px}.gf-selection{left:3%;right:3%;bottom:23%;font-size:10px}.gf-hand-wrap{bottom:8%;height:18%;padding:0 5px}.gf-card{width:67px;height:76px}.gf-card:before{font-size:30px}.gf-bottom{padding:0 4%;font-size:10px}}
+@media(max-height:650px){.enemy-player{top:10%}.self-player{top:32%}.gf-status{top:25%}.gf-action-row{bottom:37%}.gf-message{bottom:29%}.gf-selection{bottom:22%}.gf-hand-wrap{bottom:8%;height:19%}.gf-card{height:72px}.gf-card:before{font-size:28px}}
