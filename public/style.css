@@ -86,3 +86,11 @@ body{background:#56b99f;color:#087e68}
 .gf-use-item:hover:not(:disabled),.gf-use-item:focus-visible:not(:disabled),.gf-use-item:active:not(:disabled){background:rgba(110,110,110,.24);outline:none}
 .gf-use-item:disabled{opacity:0;cursor:default;pointer-events:none}
 @media(max-width:700px){.gf-action-row{bottom:40%;height:36px}.gf-use-item{width:260px;min-height:0;height:auto;max-height:none;top:-55vh;font-size:15px}}
+
+/* Battle UI cleanup: remove decorative and redundant controls */
+.gf-topline .gf-version{display:none}
+.gf-bottom{justify-content:center;padding:0 12px}
+.gf-bottom .gf-audio{display:none}
+.gf-selection{display:none!important}
+.gf-message{right:5.5%;border-radius:4px}
+@media(max-width:700px){.gf-message{right:3%}}
