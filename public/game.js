@@ -23,6 +23,9 @@ function openHome() {
   document.body.classList.remove("battle-mode");
 }
 function newGame() {
+  const enteredName = $("prophetName")?.value.trim();
+  const playerName = enteredName || "預言者";
+  if ($("playerNameDisplay")) $("playerNameDisplay").textContent = playerName;
   clearTimeout(cpuTimer);
   state = { playerHp:30, enemyHp:30, hand:Array.from({length:5},drawCard), shield:0, enemyShield:0, turn:"player", over:false, selected:null };
   showScreen("battle");
@@ -135,6 +138,7 @@ $("endTurnBtn").addEventListener("click",endTurn);
 $("againBtn").addEventListener("click",newGame);
 $("resultHomeBtn").addEventListener("click",openHome);
 $("rulesHomeBtn").addEventListener("click",()=>$("rulesBtn").click());
+$("prophetName")?.addEventListener("keydown",e=>{if(e.key==="Enter")newGame();});
 $("brandHome").addEventListener("click",e=>{e.preventDefault();openHome();});
 $("rulesBtn").addEventListener("click",()=>{
   $("modalTitle").textContent="基本ルール";
