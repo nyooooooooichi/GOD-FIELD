@@ -53,8 +53,6 @@ function render(){
  $("actionHint").textContent=phase==="defense"?"防具を選んで防御。使わない場合は許す。":"神器を選択。攻撃用カードがなければ祈れます。";
  $("prayBtn").disabled=game.turn!=="player"||phase!=="action"||p.hand.some(c=>c.kind==="weapon"||c.kind==="plus");
  $("useItemBtn").disabled=game.turn!=="player"||phase!=="action";
- $("confirmActionBtn").textContent=phase==="defense"?"防御する":"使用する";
- $("selectionText").textContent=[...selected].map(id=>p.hand.find(c=>c.uid===id)?.name).filter(Boolean).join("、")||"なし";
  $("miraclesBtn").disabled=game.turn!=="player";
 }
 function toggle(id){if(!game||game.turn!=="player"||game.over)return;let c=game.player.hand.find(x=>x.uid===id);if(!c)return;
@@ -122,5 +120,5 @@ function rules(){$("modalTitle").textContent="教典 — 基本ルール";$("mod
 $("startBtn").addEventListener("click",startGame);$("homeBtn").addEventListener("click",home);$("againBtn").addEventListener("click",startGame);$("resultHomeBtn").addEventListener("click",home);
 $("brandHome").addEventListener("click",e=>{e.preventDefault();home();});$("rulesBtn").addEventListener("click",rules);$("battleRulesBtn").addEventListener("click",rules);$("rulesHomeBtn").addEventListener("click",rules);
 $("closeModal").addEventListener("click",()=>$("modal").classList.add("hidden"));$("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").classList.add("hidden");});
-$("clearSelectionBtn").addEventListener("click",()=>{selected.clear();render();});$("confirmActionBtn").addEventListener("click",act);$("prayBtn").addEventListener("click",pray);$("useItemBtn").addEventListener("click",act);$("miraclesBtn").addEventListener("click",miracles);
+$("prayBtn").addEventListener("click",pray);$("useItemBtn").addEventListener("click",act);$("miraclesBtn").addEventListener("click",miracles);
 $("prophetName").addEventListener("keydown",e=>{if(e.key==="Enter")startGame();});
