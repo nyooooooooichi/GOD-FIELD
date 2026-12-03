@@ -53,7 +53,6 @@ function render(){
  $("actionHint").textContent=phase==="defense"?"防具を選んで防御。使わない場合は許す。":"神器を選択。攻撃用カードがなければ祈れます。";
  $("prayBtn").disabled=game.turn!=="player"||phase!=="action"||p.hand.some(c=>c.kind==="weapon"||c.kind==="plus");
  $("useItemBtn").disabled=game.turn!=="player"||phase!=="action";
- $("useItemBtn").textContent="使う";
  $("confirmActionBtn").textContent=phase==="defense"?"防御する":"使用する";
  $("selectionText").textContent=[...selected].map(id=>p.hand.find(c=>c.uid===id)?.name).filter(Boolean).join("、")||"なし";
  $("miraclesBtn").disabled=game.turn!=="player";
