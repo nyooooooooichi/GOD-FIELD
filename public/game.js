@@ -1,150 +1,191 @@
-const $ = (id) => document.getElementById(id);
-const CARD_LIBRARY = [
-  { id:"strike", name:"剣撃", type:"attack", label:"ATTACK", icon:"⚔", desc:"相手に6ダメージ。", power:6 },
-  { id:"heavy", name:"重撃", type:"attack", label:"ATTACK", icon:"🗡", desc:"相手に9ダメージ。", power:9 },
-  { id:"guard", name:"守護", type:"defense", label:"DEFENSE", icon:"🛡", desc:"次に受けるダメージを5軽減。", power:5 },
-  { id:"heal", name:"生命の雫", type:"heal", label:"RECOVERY", icon:"✚", desc:"自分のHPを7回復。", power:7 },
-  { id:"flare", name:"神火", type:"special", label:"DIVINE", icon:"✧", desc:"相手に12ダメージ。", power:12 },
-  { id:"drain", name:"魂吸収", type:"special", label:"DIVINE", icon:"☼", desc:"相手に5ダメージ、自分を5回復。", power:5 }
+const $ = id => document.getElementById(id);
+const MAX_HAND=18;
+const CARD_TYPES=[
+ {id:"bronze-sword",name:"青銅の剣",kind:"weapon",atk:4,price:3,art:"⚔",element:"none"},
+ {id:"battle-axe",name:"戦斧",kind:"weapon",atk:8,price:8,art:"🪓",element:"none"},
+ {id:"flame-spear",name:"炎の槍",kind:"weapon",atk:12,price:12,art:"🔱",element:"fire"},
+ {id:"wind-blade",name:"風切り",kind:"weapon",atk:14,price:16,art:"🗡",element:"wood"},
+ {id:"heavy-sword",name:"大剣",kind:"weapon",atk:16,price:18,art:"⚔️",element:"none"},
+ {id:"plus-attack",name:"攻撃強化",kind:"boost",atk:5,price:8,art:"✚",element:"none"},
+ {id:"wood-shield",name:"木の盾",kind:"armor",def:4,price:4,art:"🛡",element:"none"},
+ {id:"iron-shield",name:"鉄の盾",kind:"armor",def:7,price:8,art:"⛨",element:"none"},
+ {id:"fire-ward",name:"火除け",kind:"armor",def:12,price:9,art:"🔥",element:"fire"},
+ {id:"water-ward",name:"水鏡",kind:"armor",def:12,price:9,art:"💧",element:"water"},
+ {id:"wood-ward",name:"木守り",kind:"armor",def:12,price:9,art:"🍃",element:"wood"},
+ {id:"earth-ward",name:"土壁",kind:"armor",def:12,price:9,art:"⛰",element:"earth"},
+ {id:"heal",name:"生命の泉",kind:"misc",heal:8,price:8,art:"✚"},
+ {id:"mana",name:"魔力の雫",kind:"misc",mp:5,price:6,art:"✧"},
+ {id:"coin",name:"金貨袋",kind:"misc",money:10,price:0,art:"￥"},
+ {id:"flame-miracle",name:"火の玉",kind:"miracle",mpCost:3,atk:8,price:0,art:"🔥",element:"fire"},
+ {id:"ice-miracle",name:"氷結",kind:"miracle",mpCost:4,atk:10,price:0,art:"❄",element:"water"},
+ {id:"dark-miracle",name:"闇の呪い",kind:"miracle",mpCost:6,atk:8,price:0,art:"☾",element:"dark"},
+ {id:"light-miracle",name:"光の矢",kind:"miracle",mpCost:5,atk:9,price:0,art:"☼",element:"light"}
 ];
-let state = null;
-let cpuTimer = null;
-
-function drawCard() {
-  const card = CARD_LIBRARY[Math.floor(Math.random() * CARD_LIBRARY.length)];
-  return { ...card, uid: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()) };
+let game=null, cpuTimer=null, selected=new Set(), phase="action", pendingAttack=null;
+function copyCard(base){return {...base,uid:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()};}
+function randomCard(){return copyCard(CARD_TYPES[Math.floor(Math.random()*CARD_TYPES.length)]);}
+function guaranteedHand(){
+ const hand=[copyCard(CARD_TYPES[1]),copyCard(CARD_TYPES[6])];
+ while(hand.length<9) hand.push(randomCard());
+ return hand;
 }
-function showScreen(screen) {
-  ["home","battle","result"].forEach(id => $(id).classList.toggle("hidden", id !== screen));
+function showScreen(which){["home","battle","result"].forEach(id=>$(id).classList.toggle("hidden",id!==which));}
+function home(){clearTimeout(cpuTimer);showScreen("home");}
+function startGame(){
+ clearTimeout(cpuTimer);const name=$("prophetName").value.trim()||"預言者";
+ game={player:{name,hp:40,mp:10,money:20,hand:guaranteedHand(),alive:true,usedMiracles:[]},enemy:{name:"ユニレ",hp:40,mp:10,money:20,hand:guaranteedHand(),alive:true,usedMiracles:[]},turn:"player",over:false,turnNo:1};
+ $("playerNameDisplay").textContent=name;$("enemyName").textContent="ユニレ";selected.clear();phase="action";showScreen("battle");$("battleLog").textContent="9枚の神器を授かりました。あなたのターンです。";render();banner("G.F.1");
 }
-function openHome() {
-  clearTimeout(cpuTimer);
-  showScreen("home");
-  document.body.classList.remove("battle-mode");
+function banner(text){const el=$("battleBanner");el.textContent=text;el.classList.remove("show");void el.offsetWidth;el.classList.add("show");}
+function me(){return game[game.turn];}function foe(){return game[game.turn==="player"?"enemy":"player"];}
+function addDraw(p,n=1){for(let i=0;i<n;i++){if(p.hand.length<MAX_HAND)p.hand.push(randomCard());else p.hand.splice(Math.floor(Math.random()*p.hand.length),1,randomCard());}}
+function render(){
+ if(!game)return;
+ const p=game.player,e=game.enemy;
+ $("playerHpText").textContent=p.hp;$("playerMpText").textContent=p.mp;$("playerMoneyText").textContent=p.money;
+ $("enemyHpText").textContent=e.hp;$("enemyMpText").textContent=e.mp;$("enemyMoneyText").textContent=e.money;
+ $("turnLabel").textContent=game.over?"昇天":game.turn==="player"?"あなたのターン":"相手のターン";
+ $("enemyStatus").textContent=phase==="defense"?"攻撃を受けています":"神器を構えている";
+ $("hand").replaceChildren();
+ p.hand.forEach(c=>{
+  const b=document.createElement("button");b.className="gf-card "+(c.kind==="weapon"||c.kind==="boost"?"weapon":c.kind==="armor"?"armor":c.kind==="miracle"?"miracle":"misc")+(selected.has(c.uid)?" selected":"");
+  b.dataset.art=c.art;b.disabled=game.turn!=="player"||game.over;
+  const title=document.createElement("strong");title.textContent=c.name;
+  const val=document.createElement("small");val.textContent=c.atk?((c.kind==="boost"?"+攻":"攻")+c.atk):c.def?"守"+c.def:c.mpCost?"MP"+c.mpCost:c.heal?"HP+"+c.heal:c.mp?"MP+"+c.mp:c.money?"￥+"+c.money:"神器";
+  b.append(title,val);b.addEventListener("click",()=>selectCard(c.uid));$("hand").append(b);
+ });
+ $("handCount")?.remove();
+ $("actionHint").textContent=phase==="defense"?"防具を選択して決定。使わない場合は許す。":game.turn==="player"?"武器・奇跡・雑貨を選択してください":"相手の行動中…";
+ $("prayBtn").disabled=game.turn!=="player"||game.over||p.hand.some(c=>c.kind==="weapon"||c.kind==="boost");
+ $("confirmActionBtn").textContent=phase==="defense"?"防御する":"決定";
+ $("selectionText").textContent=[...selected].map(id=>p.hand.find(c=>c.uid===id)?.name).filter(Boolean).join("、")||"なし";
+ $("selectionPanel").style.display=phase==="defense"?"flex":"flex";
 }
-function newGame() {
-  const enteredName = $("prophetName")?.value.trim();
-  const playerName = enteredName || "預言者";
-  if ($("playerNameDisplay")) $("playerNameDisplay").textContent = playerName;
-  clearTimeout(cpuTimer);
-  state = { playerHp:30, enemyHp:30, hand:Array.from({length:5},drawCard), shield:0, enemyShield:0, turn:"player", over:false, selected:null };
-  showScreen("battle");
-  document.body.classList.add("battle-mode");
-  $("result").classList.add("hidden");
-  $("battleLog").textContent = "冥界の使徒が立ちはだかった。";
-  render();
-  animateBanner("BATTLE START");
+function selectCard(uid){
+ if(game.turn!=="player"||game.over)return;
+ const c=game.player.hand.find(x=>x.uid===uid);if(!c)return;
+ if(phase==="defense"&&c.kind!=="armor")return;
+ if(phase==="action"&&c.kind==="armor")return;
+ if(c.kind==="miracle"&&game.player.mp<c.mpCost){$("battleLog").textContent="MPが足りません。";return;}
+ if(c.kind==="boost"&&!game.player.hand.some(x=>x.kind==="weapon")){$("battleLog").textContent="攻撃強化は武器と一緒に使用します。";return;}
+ if(selected.has(uid))selected.delete(uid);else{
+  if((c.kind==="weapon"||c.kind==="miracle"||c.kind==="misc")&&phase==="action"){
+   selected.clear();selected.add(uid);
+  }else selected.add(uid);
+ }
+ render();
 }
-function animateBanner(message) {
-  const banner = $("battleBanner");
-  banner.textContent = message;
-  banner.classList.remove("show");
-  void banner.offsetWidth;
-  banner.classList.add("show");
-  setTimeout(() => banner.classList.remove("show"), 1000);
+function removeSelected(){selected.clear();render();}
+function confirmAction(){
+ if(phase==="defense"){resolveDefense([...selected]);return;}
+ if(!selected.size){$("battleLog").textContent="使用する神器を選んでください。";return;}
+ const cards=[...selected].map(id=>game.player.hand.find(c=>c.uid===id)).filter(Boolean);
+ const main=cards.find(c=>["weapon","miracle","misc"].includes(c.kind));
+ if(!main){$("battleLog").textContent="武器を1枚選び、必要なら攻撃強化を追加してください。";return;}
+ if(main.kind==="weapon"){
+  const boosts=cards.filter(c=>c.kind==="boost");const power=main.atk+boosts.reduce((s,c)=>s+c.atk,0);
+  const element=boosts.length&&boosts.some(c=>c.element!==main.element)?"none":main.element;
+  cards.forEach(c=>discard(game.player,c));selected.clear();$("battleLog").textContent=main.name+"で攻撃！";
+  beginAttack({power,element,source:main.name,attacker:"player"});
+ }else if(main.kind==="miracle"){
+  game.player.mp-=main.mpCost;game.player.usedMiracles.push(main.name);selected.clear();
+  $("battleLog").textContent=main.name+"の奇跡を起こした。MPを"+main.mpCost+"消費。";
+  beginAttack({power:main.atk,element:main.element,source:main.name,attacker:"player",miracle:true});
+ }else useMisc(main);
 }
-function render() {
-  if (!state) return;
-  $("playerHpText").textContent = state.playerHp;
-  $("enemyHpText").textContent = state.enemyHp;
-  $("playerHpBar").style.width = Math.max(0,state.playerHp/30*100)+"%";
-  $("enemyHpBar").style.width = Math.max(0,state.enemyHp/30*100)+"%";
-  $("playerStatus").textContent = state.shield ? "守護 "+state.shield : "挑戦者";
-  $("enemyStatus").textContent = state.enemyShield ? "防御 "+state.enemyShield : "冥界の使徒";
-  $("turnLabel").textContent = state.over ? "BATTLE END" : state.turn === "player" ? "あなたのターン" : "相手のターン";
-  $("handCount").textContent = state.hand.length+"枚";
-  $("endTurnBtn").disabled = state.turn !== "player" || state.over;
-  $("actionHint").textContent = state.over ? "対戦終了" : state.turn === "player" ? "カードを選択してください" : "相手の行動中…";
-  $("hand").replaceChildren();
-  state.hand.forEach(card => {
-    const button = document.createElement("button");
-    button.className = "card "+card.type;
-    button.disabled = state.turn !== "player" || state.over;
-    const type = document.createElement("span"); type.className="card-type"; type.textContent=card.label;
-    const icon = document.createElement("span"); icon.className="card-icon"; icon.textContent=card.icon;
-    const name = document.createElement("strong"); name.textContent=card.name;
-    const desc = document.createElement("small"); desc.textContent=card.desc;
-    button.append(type,icon,name,desc);
-    button.addEventListener("click", () => playCard(card.uid));
-    $("hand").appendChild(button);
-  });
+function discard(p,c){const i=p.hand.findIndex(x=>x.uid===c.uid);if(i>=0)p.hand.splice(i,1);}
+function beginAttack(attack){
+ pendingAttack=attack;phase="defense";game.turn="enemy";render();
+ $("battleLog").textContent="攻撃「"+attack.source+"」 "+attack.power+"！相手が防御を選択中…";
+ cpuTimer=setTimeout(()=>cpuDefense(),750);
 }
-function takeDamage(target, amount) {
-  const shieldKey = target === "player" ? "shield" : "enemyShield";
-  const hpKey = target === "player" ? "playerHp" : "enemyHp";
-  const blocked = Math.min(state[shieldKey], amount);
-  state[shieldKey] -= blocked;
-  state[hpKey] = Math.max(0, state[hpKey] - (amount - blocked));
-  return amount - blocked;
+function elementBlocked(attack,armor){
+ if(attack.element==="none")return true;
+ if(attack.element==="dark"||attack.element==="light")return false;
+ return armor.element===attack.element;
 }
-function playCard(uid) {
-  if (!state || state.turn !== "player" || state.over) return;
-  const index = state.hand.findIndex(card => card.uid === uid);
-  if (index < 0) return;
-  const card = state.hand.splice(index,1)[0];
-  $("battle").classList.remove("hit-flash");
-  void $("battle").offsetWidth;
-  $("battle").classList.add("hit-flash");
-  let message = "あなたは「"+card.name+"」を使用。";
-  if (card.type === "attack" || card.id === "flare") message += " "+takeDamage("enemy",card.power)+"ダメージ！";
-  if (card.type === "defense") { state.shield += card.power; message += " 防御力が上昇。"; }
-  if (card.type === "heal") { const before=state.playerHp; state.playerHp=Math.min(30,state.playerHp+card.power); message += " HP "+(state.playerHp-before)+"回復。"; }
-  if (card.id === "drain") { message += " "+takeDamage("enemy",card.power)+"ダメージ！"; const before=state.playerHp; state.playerHp=Math.min(30,state.playerHp+5); message += " HP "+(state.playerHp-before)+"回復。"; }
-  $("battleLog").textContent = message;
-  if (checkEnd()) return;
-  state.hand.push(drawCard());
-  render();
+function resolveDefense(armorCards){
+ clearTimeout(cpuTimer);
+ const target=game.player,attack=pendingAttack;if(!attack)return;
+ let defense=0,blockedByElement=false;
+ armorCards.forEach(c=>{defense+=c.def||0;if(elementBlocked(attack,c))blockedByElement=true;discard(target,c);});
+ let damage=blockedByElement?0:Math.max(0,attack.power-defense);
+ if(attack.element==="dark"&&damage>0)damage=target.hp;
+ target.hp=Math.max(0,target.hp-damage);
+ $("battleLog").textContent=armorCards.length?("防具"+armorCards.length+"枚で防御。"+damage+"ダメージを受けた。"):("許すを選択。"+damage+"ダメージを受けた。");
+ pendingAttack=null;phase="action";afterAttack();
 }
-function finishGame(won) {
-  state.over = true;
-  render();
-  $("resultTitle").textContent = won ? "勝利" : "敗北";
-  $("resultText").textContent = won ? "冥界の使徒を打ち破った。" : "あなたは力尽きた。";
-  $("result").classList.remove("hidden");
-  animateBanner(won ? "VICTORY" : "DEFEAT");
+function cpuDefense(){
+ if(!game||game.over)return;
+ const p=game.enemy,attack=pendingAttack;let armor=p.hand.filter(c=>c.kind==="armor");
+ const suitable=armor.filter(c=>elementBlocked(attack,c));
+ let chosen=[];
+ if(suitable.length)chosen=[suitable[0]];
+ else if(armor.length&&armor[0].def>=attack.power)chosen=[armor[0]];
+ let defense=chosen.reduce((s,c)=>s+c.def,0);
+ chosen.forEach(c=>discard(p,c));
+ let damage=chosen.some(c=>elementBlocked(attack,c))?0:Math.max(0,attack.power-defense);
+ if(attack.element==="dark"&&damage>0)damage=p.hp;
+ p.hp=Math.max(0,p.hp-damage);
+ $("battleLog").textContent="ユニレは"+(chosen.length?"防具を使用。":"攻撃を許した。")+" "+damage+"ダメージ。";
+ pendingAttack=null;phase="action";if(checkWinner())return;
+ enemyTurnEnd();
 }
-function checkEnd() {
-  if (state.playerHp <= 0 || state.enemyHp <= 0) {
-    finishGame(state.enemyHp <= 0);
-    return true;
-  }
-  return false;
+function afterAttack(){if(checkWinner())return;addDraw(game.player);game.turn="player";game.turnNo++;render();}
+function enemyTurnEnd(){if(checkWinner())return;addDraw(game.player);game.turn="player";game.turnNo++;render();}
+function useMisc(c){
+ const p=game.player;discard(p,c);selected.clear();
+ if(c.heal)p.hp=Math.min(40,p.hp+c.heal);
+ if(c.mp)p.mp=Math.min(40,p.mp+c.mp);
+ if(c.money)p.money+=c.money;
+ $("battleLog").textContent=c.name+"を使用。";addDraw(p);game.turn="enemy";render();cpuTurn();
 }
-function endTurn() {
-  if (!state || state.turn !== "player" || state.over) return;
-  state.turn="enemy"; render();
-  cpuTimer = setTimeout(() => {
-    if (!state || state.over) return;
-    const choices = [
-      { kind:"attack", power:Math.random()<.35?9:6 },
-      { kind:"defense", power:5 },
-      { kind:"heal", power:7 }
-    ];
-    const action=choices[Math.floor(Math.random()*choices.length)];
-    let message="冥界の使徒は";
-    if(action.kind==="attack") message+="攻撃。 "+takeDamage("player",action.power)+"ダメージ！";
-    if(action.kind==="defense"){state.enemyShield+=action.power;message+="守りを固めた。";}
-    if(action.kind==="heal"){const before=state.enemyHp;state.enemyHp=Math.min(30,state.enemyHp+action.power);message+="HPを"+(state.enemyHp-before)+"回復。";}
-    $("battleLog").textContent=message;
-    if(checkEnd()) return;
-    state.hand.push(drawCard());
-    if(state.hand.length>7) state.hand.shift();
-    state.turn="player"; render();
-  },700);
+function pray(){
+ if($("prayBtn").disabled)return;
+ addDraw(game.player,1);$("battleLog").textContent="祈りを捧げ、神器を1枚授かった。";game.turn="enemy";render();cpuTurn();
 }
-$("startBtn").addEventListener("click",newGame);
-$("homeBtn").addEventListener("click",openHome);
-$("endTurnBtn").addEventListener("click",endTurn);
-$("againBtn").addEventListener("click",newGame);
-$("resultHomeBtn").addEventListener("click",openHome);
-$("rulesHomeBtn").addEventListener("click",()=>$("rulesBtn").click());
-$("prophetName")?.addEventListener("keydown",e=>{if(e.key==="Enter")newGame();});
-$("brandHome").addEventListener("click",e=>{e.preventDefault();openHome();});
-$("rulesBtn").addEventListener("click",()=>{
-  $("modalTitle").textContent="基本ルール";
-  $("modalBody").innerHTML="<p>このバージョンは操作・画面演出を整えた開発版です。カードを使用し、ターン終了で相手の行動に移ります。</p><ul><li>HPが0になると勝敗が決まります。</li><li>防御カードは次に受けるダメージを軽減します。</li><li>回復カードでHPを回復できます。</li></ul><p>※原作の全カード・数値・イベントはまだ再現されていません。</p>";
-  $("modal").classList.remove("hidden");
-});
+function cpuTurn(){
+ phase="action";render();cpuTimer=setTimeout(()=>{
+  if(!game||game.over)return;
+  const e=game.enemy,p=game.player;
+  const miracle=e.hand.find(c=>c.kind==="miracle"&&e.mp>=c.mpCost&&c.atk>=8);
+  const weapon=e.hand.find(c=>c.kind==="weapon");
+  const heal=e.hand.find(c=>c.heal&&e.hp<=28);
+  if(heal){e.hp=Math.min(40,e.hp+heal.heal);discard(e,heal);$("battleLog").textContent="ユニレは"+heal.name+"を使用。";}
+  else if(miracle){e.mp-=miracle.mpCost;e.usedMiracles.push(miracle.name);$("battleLog").textContent="ユニレが"+miracle.name+"を起こした！";beginEnemyAttack({power:miracle.atk,element:miracle.element,source:miracle.name});return;}
+  else if(weapon){discard(e,weapon);$("battleLog").textContent="ユニレが"+weapon.name+"で攻撃！";beginEnemyAttack({power:weapon.atk,element:weapon.element,source:weapon.name});return;}
+  else{$("battleLog").textContent="ユニレは祈った。";addDraw(e);}
+  addDraw(e);game.turn="player";game.turnNo++;render();
+ },650);
+}
+function beginEnemyAttack(attack){
+ pendingAttack=attack;phase="defense";game.turn="player";selected.clear();render();
+ $("battleLog").textContent="ユニレの攻撃！防具を選ぶか、何も選ばず許してください。";
+ $("confirmActionBtn").textContent="防御する";
+}
+function useMiracles(){const names=game.player.usedMiracles;if(!names.length){$("battleLog").textContent="まだ起こした奇跡はありません。";return;}$("battleLog").textContent="起こした奇跡："+names.join("・");}
+function checkWinner(){
+ if(game.player.hp<=0||game.enemy.hp<=0){
+  game.over=true;showScreen("result");$("resultTitle").textContent=game.enemy.hp<=0?"勝利":"敗北";$("resultText").textContent=game.enemy.hp<=0?"相手を昇天させました。":"あなたは昇天しました。";return true;
+ }return false;
+}
+function renderDefenseConfirm(){phase="defense";render();}
+function openRules(){
+ $("modalTitle").textContent="教典 — 基本の掟";
+ $("modalBody").innerHTML="<p>初期状態：HP40・MP10・￥20・手札9枚。手札の上限は18枚です。</p><ul><li>自分の番は神器を授かり、攻撃・奇跡・雑貨・祈るのいずれかを行います。</li><li>武器は1枚、攻撃強化は武器に追加できます。</li><li>攻撃されたら防具を複数枚選択できます。何も使わなければ「許す」です。</li><li>奇跡はMPを消費し、使用後も手札に残ります。</li><li>HPが0になると昇天。相手を昇天させれば勝利です。</li></ul><p>※現在は基本ルールを実装した開発版です。全神器・全属性効果・取引・複数人戦は順次実装対象です。</p>";
+ $("modal").classList.remove("hidden");
+}
+$("startBtn").addEventListener("click",startGame);
+$("homeBtn").addEventListener("click",home);
+$("againBtn").addEventListener("click",startGame);
+$("resultHomeBtn").addEventListener("click",home);
+$("brandHome").addEventListener("click",e=>{e.preventDefault();home();});
+$("rulesBtn").addEventListener("click",openRules);
+$("rulesHomeBtn").addEventListener("click",openRules);
 $("closeModal").addEventListener("click",()=>$("modal").classList.add("hidden"));
 $("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").classList.add("hidden");});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")$("modal").classList.add("hidden");});
+$("clearSelectionBtn").addEventListener("click",removeSelected);
+$("confirmActionBtn").addEventListener("click",confirmAction);
+$("prayBtn").addEventListener("click",pray);
+$("miraclesBtn").addEventListener("click",useMiracles);
+$("prophetName").addEventListener("keydown",e=>{if(e.key==="Enter")startGame();});
