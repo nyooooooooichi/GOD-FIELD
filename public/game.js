@@ -44,6 +44,8 @@ function showPlayedCards(side,cards){
  playedCards[side].forEach(c=>{
   const card=document.createElement("div"),kind=c.kind==="weapon"||c.kind==="plus"?"weapon":c.kind==="armor"?"armor":c.kind==="miracle"?"miracle":"misc";
   card.className="gf-played-card "+kind;
+  card.style.setProperty("--stack-index",String(host.children.length));
+  card.style.animationDelay=(host.children.length*130)+"ms";
   const art=document.createElement("span");art.className="gf-played-art";art.textContent=c.art||"✦";
   const name=document.createElement("b");name.textContent=c.name;
   const value=document.createElement("small");value.textContent=c.attack!==undefined?(c.kind==="plus"?"+攻":"攻")+c.attack:c.defense!==undefined?"守"+c.defense:c.mpCost!==undefined?"MP"+c.mpCost:c.heal?"HP+"+c.heal:c.mp?"MP+"+c.mp:"神器";
