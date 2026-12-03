@@ -160,3 +160,36 @@ body{background:#56b99f;color:#087e68}
  .gf-played-area{min-height:112px}
  .gf-played-card{height:100px}
 }
+
+/* Action staging: large played cards above Pray; opponent response to the right */
+.gf-action-display{position:absolute;z-index:3;left:3.8%;bottom:calc(39% + 54px);width:min(760px,72%);height:230px;display:flex;align-items:flex-end;gap:26px;pointer-events:none}
+.gf-action-column{position:relative;flex:0 0 48%;height:100%;display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.gf-opponent-column{flex:1}
+.gf-action-label{font-size:12px;font-weight:900;color:#367f71;text-shadow:0 1px #eafff5;margin:0 0 5px 4px}
+.gf-played-side{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0;min-height:0;height:200px;overflow:visible}
+.gf-played-card{position:relative;width:150px;height:190px;flex:0 0 190px;margin-top:-145px;transform:translateY(calc(var(--stack-index,0)*0px));border:3px solid #659c8d;border-radius:5px;box-shadow:0 4px 12px #285f5555;background:linear-gradient(155deg,#f4f8df,#d7edc8);color:#456b60;overflow:hidden;animation:gfStackDrop .34s cubic-bezier(.2,.8,.25,1) both}
+.gf-played-card:first-child{margin-top:0}
+.gf-played-card.weapon{border-color:#c58c69}.gf-played-card.armor{border-color:#7d9eaf}.gf-played-card.miracle{border-color:#6ba987}
+.gf-played-art{position:absolute;inset:0 0 38px;display:grid;place-items:center;font-size:76px;background:linear-gradient(145deg,#e8d8bb,#8acbbb)}
+.gf-played-card.armor .gf-played-art{background:linear-gradient(145deg,#c9d8a9,#74a98b)}
+.gf-played-card.miracle .gf-played-art{background:radial-gradient(circle,#d5f7c5,#50c58b 72%,#19805e)}
+.gf-played-card.misc .gf-played-art{background:linear-gradient(145deg,#f1d5df,#d59ab0)}
+.gf-played-card b{position:absolute;bottom:0;left:0;right:0;height:38px;line-height:38px;text-align:center;background:#f1f7df;font-size:15px;white-space:nowrap}
+.gf-played-card small{position:absolute;right:5px;top:5px;padding:3px 7px;background:#fffde0ed;border-radius:3px;color:#426b60;font-size:14px;font-weight:900}
+@keyframes gfStackDrop{0%{opacity:0;transform:translateY(-75px) scale(.92)}70%{opacity:1;transform:translateY(5px) scale(1.02)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.gf-action-display:empty{display:none}
+@media(max-width:700px){
+ .gf-action-display{left:3%;bottom:calc(40% + 44px);width:94%;height:164px;gap:10px}
+ .gf-action-column{flex:0 0 48%}.gf-opponent-column{flex:1}
+ .gf-action-label{font-size:9px;margin-bottom:3px}
+ .gf-played-side{height:140px}
+ .gf-played-card{width:104px;height:132px;flex-basis:132px;margin-top:-103px}
+ .gf-played-art{inset:0 0 27px;font-size:53px}
+ .gf-played-card b{height:27px;line-height:27px;font-size:10px}
+ .gf-played-card small{font-size:10px;padding:2px 4px}
+}
+@media(max-height:650px){
+ .gf-action-display{height:160px;bottom:calc(37% + 45px)}
+ .gf-played-side{height:140px}
+ .gf-played-card{height:130px;flex-basis:130px;margin-top:-100px}
+}
