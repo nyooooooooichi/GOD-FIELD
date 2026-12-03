@@ -30,6 +30,34 @@ const TYPES=[
 {id:"md",name:"＜闇＞",kind:"miracle",mpCost:5,attack:5,element:"dark",art:"☾"}
 ];
 let game=null,timer=null,selected=new Set(),phase="action",incoming=null,playedCards={player:[],enemy:[]};
+
+function cardInfoText(c){
+ const elements={none:"無属性",fire:"火属性",water:"水属性",wood:"木属性",earth:"土属性",light:"光属性",dark:"闇属性"};
+ const kinds={weapon:"武器",plus:"追加攻撃",armor:"防具",miracle:"奇跡",misc:"その他"};
+ const lines=[];
+ if(c.attack!==undefined)lines.push((c.kind==="plus"?"追加攻撃力":"攻撃力")+"："+c.attack);
+ if(c.defense!==undefined)lines.push("防御力："+c.defense);
+ if(c.mpCost!==undefined)lines.push("消費MP："+c.mpCost);
+ if(c.heal)lines.push("効果：HPを"+c.heal+"回復");
+ if(c.mp)lines.push("効果：MPを"+c.mp+"回復");
+ if(c.money)lines.push("効果：所持金を"+c.money+"増加");
+ if(c.kind==="weapon")lines.push("効果：攻撃時に使用する。追加攻撃と組み合わせ可能。");
+ if(c.kind==="plus")lines.push("効果：武器と同時に使うと攻撃力を加算。複数枚使用可能。");
+ if(c.kind==="armor")lines.push("効果：攻撃を受けた時に使用し、防御力分のダメージを軽減。");
+ if(c.kind==="miracle")lines.push("効果：MPを消費して発動。習得後はMPがあれば再使用可能。");
+ if(c.kind==="misc"&&!c.heal&&!c.mp&&!c.money)lines.push("効果：特殊な効果を持つ神器。");
+ if(c.element)lines.push("属性："+(elements[c.element]||c.element));
+ return {kind:kinds[c.kind]||"神器",detail:lines.join("\n")};
+}
+function showCardInfo(c){
+ const box=$("cardInfo");if(!box)return;
+ const meta=cardInfoText(c);box.replaceChildren();
+ const title=document.createElement("b");title.className="gf-card-info-title";title.textContent=c.name;
+ const type=document.createElement("span");type.className="gf-card-info-type";type.textContent=meta.kind;
+ const detail=document.createElement("p");detail.className="gf-card-info-detail";detail.textContent=meta.detail;
+ box.append(title,type,detail);box.classList.add("visible");
+}
+function hideCardInfo(){$("cardInfo")?.classList.remove("visible");}
 function makeCard(t){return {...t,uid:String(Date.now())+Math.random()};}
 function draw(p,n=1){for(let i=0;i<n;i++)if(p.hand.length<MAX_HAND)p.hand.push(makeCard(TYPES[Math.floor(Math.random()*TYPES.length)]));}
 function initialHand(){let h=[makeCard(TYPES[1]),makeCard(TYPES[10])];while(h.length<9)h.push(makeCard(TYPES[Math.floor(Math.random()*TYPES.length)]));return h;}
@@ -79,7 +107,7 @@ function render(){
  b.disabled=game.turn!=="player"||game.over||(phase==="defense"&&(c.kind!=="armor"||(incoming&&!canBlock(incoming.a.element,c.element||"none"))))||(phase==="action"&&c.kind==="armor");
  let t=document.createElement("strong");t.textContent=c.name;let v=document.createElement("small");
  v.textContent=c.attack!==undefined?(c.kind==="plus"?"+攻":"攻")+c.attack:c.defense!==undefined?"守"+c.defense:c.mpCost!==undefined?"MP"+c.mpCost:c.heal?"HP+"+c.heal:c.mp?"MP+"+c.mp:c.money?"￥+"+c.money:"雑貨";
- b.append(t,v);b.addEventListener("click",()=>toggle(c.uid));$("hand").append(b);});
+ b.append(t,v);b.addEventListener("mouseenter",()=>showCardInfo(c));b.addEventListener("mouseleave",hideCardInfo);b.addEventListener("focus",()=>showCardInfo(c));b.addEventListener("blur",hideCardInfo);b.addEventListener("click",()=>toggle(c.uid));$("hand").append(b);});
  renderSelectedCards();
  $("actionHint").textContent=phase==="defense"?"防具を選んでください。左上の選択神器をクリックして防御。":"神器を選択し、左上の選択神器をクリックして使用。";
  $("prayBtn").disabled=game.turn!=="player"||phase!=="action"||p.hand.some(c=>c.kind==="weapon"||c.kind==="plus");
