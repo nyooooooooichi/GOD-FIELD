@@ -52,10 +52,12 @@ function cardInfoText(c){
 function showCardInfo(c){
  const box=$("cardInfo");if(!box)return;
  const meta=cardInfoText(c);box.replaceChildren();
+ const art=document.createElement("span");art.className="gf-card-info-art";art.textContent=c.art||"✦";
+ const textWrap=document.createElement("div");textWrap.className="gf-card-info-copy";
  const title=document.createElement("b");title.className="gf-card-info-title";title.textContent=c.name;
  const type=document.createElement("span");type.className="gf-card-info-type";type.textContent=meta.kind;
  const detail=document.createElement("p");detail.className="gf-card-info-detail";detail.textContent=meta.detail;
- box.append(title,type,detail);box.classList.add("visible");
+ textWrap.append(title,type,detail);box.append(art,textWrap);box.classList.add("visible");
 }
 function hideCardInfo(){$("cardInfo")?.classList.remove("visible");}
 function makeCard(t){return {...t,uid:String(Date.now())+Math.random()};}
