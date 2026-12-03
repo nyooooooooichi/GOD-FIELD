@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#10130f">
-  <title>GOD-FIELD — 神々の戦場</title>
+  <meta name="theme-color" content="#079477">
+  <title>GOD FIELD</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -15,20 +15,14 @@
   <main class="shell">
     <header class="topbar">
       <a class="brand" href="#" id="brandHome"><span class="brand-mark">✦</span><span>GOD-FIELD<small>THE DIVINE BATTLEFIELD</small></span></a>
-      <div class="top-actions"><span class="connection"><i></i> DIVINE ARENA</span><button class="icon-btn" id="rulesBtn" aria-label="ルール">?</button></div>
+      <div class="top-actions"><span class="connection"><i></i> DIVINE ARENA</span><button class="icon-btn" id="rulesBtn" aria-label="教典">▣ <span>教典</span></button></div>
     </header>
 
     <section class="home-screen" id="home">
-      <div class="home-ornament">✧</div>
-      <div class="eyebrow">THE BATTLE OF THE GODS</div>
-      <h1>神々の戦場</h1>
-      <p class="home-subtitle">運命をその手に。神々の戦いが、いま始まる。</p>
-      <div class="home-menu">
-        <button class="menu-button main-menu" id="startBtn"><span class="menu-index">01</span><span><b>ひとりで遊ぶ</b><small>CPUとの対戦を開始</small></span><i>›</i></button>
-        <button class="menu-button" id="onlineBtn" disabled><span class="menu-index">02</span><span><b>みんなで遊ぶ</b><small>オンライン対戦 — 準備中</small></span><i>›</i></button>
-        <button class="menu-button" id="rulesHomeBtn"><span class="menu-index">03</span><span><b>遊び方</b><small>基本ルールを確認</small></span><i>›</i></button>
-      </div>
-      <div class="home-footer">GOD-FIELD <span>◆</span> THE DIVINE BATTLEFIELD</div>
+      <div class="home-logo" aria-label="GOD FIELD"><span class="logo-g">G</span><span>OD</span><span class="logo-sword">⚔</span><span>FIELD</span></div>
+      <div class="prophet-form"><label for="prophetName">預言者の名前</label><input id="prophetName" maxlength="16" autocomplete="nickname" aria-label="預言者の名前"><button class="birth-button" id="startBtn">生誕する</button></div>
+      <button class="guide-link" id="rulesHomeBtn">✧　遊び方</button>
+      <div class="home-footer">GOD FIELD <span>◆</span> THE DIVINE BATTLEFIELD</div>
     </section>
 
     <section class="battle hidden" id="battle">
@@ -40,7 +34,7 @@
         </article>
         <div class="versus"><i></i><span>VS</span><i></i></div>
         <article class="fighter player">
-          <div class="fighter-top"><div class="avatar player-avatar">♙</div><div class="fighter-name"><span>PLAYER</span><strong>挑戦者</strong><small id="playerStatus">戦況を見極めよう。</small></div><b class="hp-number" id="playerHpText">30</b></div>
+          <div class="fighter-top"><div class="avatar player-avatar">♙</div><div class="fighter-name"><span>PLAYER</span><strong id="playerNameDisplay">挑戦者</strong><small id="playerStatus">戦況を見極めよう。</small></div><b class="hp-number" id="playerHpText">30</b></div>
           <div class="hp-track"><div class="hp-fill player-fill" id="playerHpBar"></div></div>
         </article>
       </div>
