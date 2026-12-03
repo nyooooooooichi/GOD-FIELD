@@ -134,6 +134,8 @@ $("homeBtn").addEventListener("click",openHome);
 $("endTurnBtn").addEventListener("click",endTurn);
 $("againBtn").addEventListener("click",newGame);
 $("resultHomeBtn").addEventListener("click",openHome);
+$("rulesHomeBtn").addEventListener("click",()=>$("rulesBtn").click());
+$("brandHome").addEventListener("click",e=>{e.preventDefault();openHome();});
 $("rulesBtn").addEventListener("click",()=>{
   $("modalTitle").textContent="基本ルール";
   $("modalBody").innerHTML="<p>このバージョンは操作・画面演出を整えた開発版です。カードを使用し、ターン終了で相手の行動に移ります。</p><ul><li>HPが0になると勝敗が決まります。</li><li>防御カードは次に受けるダメージを軽減します。</li><li>回復カードでHPを回復できます。</li></ul><p>※原作の全カード・数値・イベントはまだ再現されていません。</p>";
