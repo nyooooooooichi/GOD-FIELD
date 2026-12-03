@@ -93,3 +93,7 @@ body{background:#56b99f;color:#087e68}
 .gf-selection{display:none!important}
 .gf-message{right:5.5%;border-radius:4px}
 @media(max-width:700px){.gf-message{right:3%}}
+
+/* Remove the pale side rails around the battle field */
+.battle{width:calc(100% + 52px);margin-left:-26px;margin-right:-26px}
+@media(max-width:700px){.battle{width:calc(100% + 24px);margin-left:-12px;margin-right:-12px}}
