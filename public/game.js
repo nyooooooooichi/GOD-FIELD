@@ -59,7 +59,7 @@ function toggle(id){if(!game||game.turn!=="player"||game.over)return;let c=game.
  if(phase==="defense"&&(c.kind!=="armor"||(incoming&&!canBlock(incoming.a.element,c.element||"none"))))return;if(phase==="action"&&c.kind==="armor")return;
  if(c.kind==="miracle"&&game.player.mp<c.mpCost){log("MPが足りません。");return;}
  if(selected.has(id))selected.delete(id);else if(phase==="action"&&["weapon","miracle","misc"].includes(c.kind)){selected.clear();selected.add(id);}else selected.add(id);render();}
-function consume(p,cards,refill=true){cards.forEach(c=>{let i=p.hand.findIndex(x=>x.uid===c.uid);if(i>=0)p.hand.splice(i,1);});if(refill)draw(p,cards.length);}
+function consume(p,cards,refill=false){cards.forEach(c=>{let i=p.hand.findIndex(x=>x.uid===c.uid);if(i>=0)p.hand.splice(i,1);});if(refill)draw(p,cards.length);}
 function buildAttack(cards){let power=cards.reduce((n,c)=>n+(c.attack||0),0),els=[...new Set(cards.map(c=>c.element||"none"))],element=els.length===1?els[0]:"none";
  if(els.includes("light")&&els.every(x=>["light","fire","water","wood","earth"].includes(x)))element=els.find(x=>x!=="light")||"light";
  return {power,element,source:cards.map(c=>c.name).join("＋")};}
@@ -87,7 +87,7 @@ function showDamageEffect(targetId,amount){
  const field=document.querySelector(".gf-field"),panel=$(targetId);if(!field||!panel)return;
  field.classList.remove("gf-screen-hit");panel.classList.remove("gf-hit");
  void panel.offsetWidth;field.classList.add("gf-screen-hit");panel.classList.add("gf-hit");
- const number=document.createElement("div");number.className="gf-impact-number"+(amount==="即死"?" gf-fatal":"");number.textContent=amount==="即死"?"昇天":("-"+amount);
+ const number=document.createElement("div");number.className="gf-impact-number"+(amount==="即死"?" gf-fatal":amount===0?" gf-safe":"");number.textContent=amount==="即死"?"昇天":amount===0?"無事":("-"+amount);
  panel.append(number);setTimeout(()=>{number.remove();panel.classList.remove("gf-hit");field.classList.remove("gf-screen-hit");},950);
 }
 function damage(a,armors){
@@ -123,7 +123,7 @@ function pray(){if($("prayBtn").disabled)return;if(game.player.hand.length>=MAX_
 
 function ended(){if(game.player.hp<=0||game.enemy.hp<=0){game.over=true;show("result");$("resultTitle").textContent=game.enemy.hp<=0?"勝利":"敗北";$("resultText").textContent=game.enemy.hp<=0?"ユニレを昇天させました。":"あなたは昇天しました。";return true;}return false;}
 function miracles(){let a=game?.player.miracles||[];$("modalTitle").textContent="起こした奇跡";$("modalBody").innerHTML=a.length?"<ul>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"<p>まだ奇跡を起こしていません。</p>";$("modal").classList.remove("hidden");}
-function rules(){$("modalTitle").textContent="教典 — 基本ルール";$("modalBody").innerHTML="<p><b>初期状態</b>：HP40・MP10・￥20・手札9枚。手札上限18枚。</p><ul><li>自分の番に武器攻撃・奇跡・雑貨・祈るのいずれかを行います。</li><li>通常武器は1枚。追加武器（＋攻）は何枚でも組み合わせられ、追加武器だけでも攻撃できます。</li><li>奇跡はMPを消費して使用し、習得後は手札に残って何度でも使えます。使用時に神器を1枚補充し、習得枠は最大6個です。</li><li>攻撃を受けたら防具を複数枚使用できます。防具を使わない場合は許す。</li><li>祈るは武器・追加武器を持っていない時だけ使用でき、神器を1枚引いてターン終了。手札18枚の時はランダムに1枚失います。</li><li>属性攻撃の防御可否は属性ごとの相性表で決まります。光属性は防具で防げず、闇属性は防御できなければ1ダメージでも昇天します。</li><li>使用した武器・防具・雑貨は使用枚数分の神器を補充。手札上限は18枚です。</li></ul><p>※1対1 CPU戦の基本部分を実装した版です。全神器・取引・複数人戦などは未実装です。</p>";$("modal").classList.remove("hidden");}
+function rules(){$("modalTitle").textContent="教典 — 基本ルール";$("modalBody").innerHTML="<p><b>初期状態</b>：HP40・MP10・￥20・手札9枚。手札上限18枚。</p><ul><li>自分の番の開始時に神器を1枚授かります。</li><li>武器は1枚、追加攻撃（＋攻）は複数枚を組み合わせられます。追加攻撃だけでも攻撃できます。</li><li>奇跡はMPを消費しますが、使用しても手札からなくならず、MPがあれば繰り返し使えます。</li><li>攻撃を受けたら防具を複数枚使用できます。防具を使わない場合は許します。</li><li>祈ると神器を1枚授かり、そのターンは終了します。</li><li>属性攻撃の防御可否は属性相性で決まります。光属性は通常の防具では防げず、闇属性はダメージが残ると昇天します。</li><li>手札上限は18枚です。</li></ul><p>※現在は1対1 CPU戦の試作版です。全神器・取引・複数人戦などは未実装です。</p>";$("modal").classList.remove("hidden");}
 $("startBtn").addEventListener("click",startGame);$("homeBtn").addEventListener("click",home);$("againBtn").addEventListener("click",startGame);$("resultHomeBtn").addEventListener("click",home);
 $("brandHome").addEventListener("click",e=>{e.preventDefault();home();});$("rulesBtn").addEventListener("click",rules);$("battleRulesBtn").addEventListener("click",rules);$("rulesHomeBtn").addEventListener("click",rules);
 $("closeModal").addEventListener("click",()=>$("modal").classList.add("hidden"));$("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").classList.add("hidden");});
