@@ -77,3 +77,12 @@ body{background:#56b99f;color:#087e68}
 
 #homeTopbar.hidden{display:none!important}
 .gf-pray:disabled,.gf-miracles:disabled{opacity:.45;cursor:not-allowed}
+
+/* Transparent wide item-use control above Pray */
+.gf-action-row{display:block;bottom:39%;height:86px}
+.gf-use-item{position:absolute;left:0;right:0;top:-48px;width:100%;height:40px;border:1px solid #ffffff88;border-radius:8px;background:transparent;color:#ffffff;font-size:18px;font-weight:700;letter-spacing:.08em;text-shadow:0 1px 3px #357d73;backdrop-filter:blur(1px);transition:background .16s,border-color .16s}
+.gf-use-item:hover:not(:disabled),.gf-use-item.active{background:#ffffff22;border-color:#ffffff;color:#fff}
+.gf-use-item:disabled{opacity:.35;cursor:not-allowed}
+.gf-pray{position:absolute;left:0;bottom:0}
+.gf-miracles{position:absolute;right:0;bottom:0}
+@media(max-width:700px){.gf-action-row{bottom:40%;height:78px}.gf-use-item{top:-44px;height:36px;font-size:15px}.gf-pray{left:0}.gf-miracles{right:0}}
