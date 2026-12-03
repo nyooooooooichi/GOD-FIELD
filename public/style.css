@@ -491,3 +491,70 @@ body{background:#56b99f;color:#087e68}
  .gf-card-info{gap:4px}
  .gf-card-info-art{flex-basis:25px;width:25px;height:25px;font-size:17px}
 }
+
+
+/* Battle layout refinement: square cards, larger hand area, compact Pray button */
+.gf-hand-wrap{
+  display:grid;
+  grid-template-columns:minmax(0,4.4fr) minmax(180px,1fr);
+  align-items:stretch;
+  bottom:5%;
+  height:25%;
+  gap:10px;
+  padding:5px 10px;
+  overflow:hidden;
+}
+.gf-hand{
+  display:grid;
+  width:100%;
+  min-width:0;
+  height:100%;
+  grid-template-columns:repeat(9,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(0,1fr));
+  align-content:center;
+  align-items:center;
+  justify-items:center;
+  gap:5px;
+  overflow:hidden;
+}
+.gf-card{
+  width:100%;
+  max-width:100%;
+  height:auto;
+  aspect-ratio:1 / 1;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+}
+.gf-card:before{inset:0 0 22px;font-size:clamp(15px,1.8vw,30px)}
+.gf-card strong{
+  height:22px;
+  line-height:22px;
+  font-size:clamp(7px,.75vw,10px);
+  overflow:hidden;
+  white-space:nowrap;
+}
+.gf-card small{bottom:1px;font-size:clamp(7px,.7vw,9px)}
+.gf-card.selected{transform:translateY(-3px)}
+.gf-card-info{min-width:0;min-height:0;padding:10px}
+.gf-card-info-art{flex-basis:60px;width:60px;height:60px;font-size:38px}
+.gf-pray{width:150px;height:40px;font-size:22px}
+.gf-action-row{left:3.8%;right:5.5%}
+@media(max-width:900px){
+ .gf-hand-wrap{grid-template-columns:minmax(0,4fr) minmax(130px,1fr);gap:6px;padding:4px}
+ .gf-hand{gap:3px}
+ .gf-card:before{inset:0 0 18px;font-size:clamp(12px,2.5vw,23px)}
+ .gf-card strong{height:18px;line-height:18px}
+ .gf-card-info-art{flex-basis:42px;width:42px;height:42px;font-size:27px}
+ .gf-pray{width:125px}
+}
+@media(max-width:700px){
+ .gf-hand-wrap{height:25%;bottom:5%;grid-template-columns:minmax(0,3.6fr) minmax(100px,1fr);gap:4px}
+ .gf-hand{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+ .gf-card:before{inset:0 0 14px;font-size:clamp(10px,3vw,18px)}
+ .gf-card strong{height:14px;line-height:14px;font-size:6px}
+ .gf-card small{font-size:6px}
+ .gf-card-info{gap:4px;padding:5px}
+ .gf-card-info-art{flex-basis:28px;width:28px;height:28px;font-size:18px}
+ .gf-pray{width:100px;height:36px;font-size:18px}
+}
