@@ -317,3 +317,12 @@ body{background:#56b99f;color:#087e68}
  .gf-played-card{margin-top:0;margin-bottom:-110px}
  .gf-played-card:last-child{margin-bottom:0}
 }
+
+/* Keep the selected artifact stack clear of the Pray / miracle controls */
+.gf-action-display{bottom:calc(39% + 62px)}
+@media(max-width:700px){
+ .gf-action-display{bottom:calc(40% + 52px)}
+}
+@media(max-height:650px){
+ .gf-action-display{bottom:calc(37% + 58px)}
+}
