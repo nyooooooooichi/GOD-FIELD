@@ -346,3 +346,56 @@ body{background:#56b99f;color:#087e68}
  .gf-card-info-title{font-size:15px}.gf-card-info-detail{font-size:10px}
 }
 @media(max-height:650px){.gf-card-info{bottom:29%;padding:7px 10px}.gf-card-info-detail{font-size:10px}}
+
+/* Hand layout: 18 cards maximum, 9 columns x 2 rows, details in the right-side space */
+.gf-hand-wrap{
+ left:0;right:0;bottom:5%;height:29%;
+ display:grid;grid-template-columns:minmax(0,3.7fr) minmax(180px,1.15fr);
+ gap:12px;align-items:stretch;overflow:visible;padding:6px 12px;
+}
+.gf-hand{
+ width:100%;min-width:0;height:100%;display:grid;
+ grid-template-columns:repeat(9,minmax(0,1fr));
+ grid-template-rows:repeat(2,minmax(0,1fr));
+ grid-auto-flow:row;gap:5px;padding:0;align-items:stretch;
+}
+.gf-card{
+ width:100%;min-width:0;height:100%;min-height:0;
+ flex:none;padding:0;border-radius:3px;
+}
+.gf-card:before{inset:0 0 22px;font-size:clamp(14px,2.8vw,36px)}
+.gf-card strong{
+ height:22px;line-height:22px;font-size:clamp(7px,.85vw,11px);
+ overflow:hidden;text-overflow:ellipsis;padding:0 2px;
+}
+.gf-card small{bottom:-14px;font-size:clamp(7px,.8vw,10px)}
+.gf-card.selected{transform:translateY(-3px);outline-width:2px}
+.gf-card-info{
+ position:relative;inset:auto;width:100%;height:100%;min-width:0;
+ min-height:0;align-self:stretch;padding:12px;
+ opacity:0;visibility:hidden;transform:translateY(5px);
+ overflow:auto;pointer-events:none;
+}
+.gf-card-info.visible{opacity:1;visibility:visible;transform:translateY(0)}
+.gf-card-info-title{font-size:clamp(13px,1.4vw,19px)}
+.gf-card-info-type{font-size:11px}
+.gf-card-info-detail{font-size:clamp(9px,1vw,13px);line-height:1.55}
+@media(max-width:700px){
+ .gf-hand-wrap{
+  bottom:5%;height:29%;grid-template-columns:minmax(0,3.4fr) minmax(84px,1.1fr);
+  gap:5px;padding:4px;
+ }
+ .gf-hand{gap:3px}
+ .gf-card{border-width:1px}
+ .gf-card:before{inset:0 0 14px;font-size:clamp(9px,4vw,19px)}
+ .gf-card strong{height:14px;line-height:14px;font-size:6px;letter-spacing:-.4px}
+ .gf-card small{bottom:-10px;font-size:6px}
+ .gf-card-info{padding:6px;border-width:1px}
+ .gf-card-info-title{font-size:11px;overflow-wrap:anywhere}
+ .gf-card-info-type{font-size:8px;padding:1px 3px}
+ .gf-card-info-detail{font-size:8px;line-height:1.35;margin-top:4px}
+}
+@media(max-height:650px){
+ .gf-hand-wrap{height:27%;bottom:5%}
+ .gf-card-info{padding:6px}
+}
