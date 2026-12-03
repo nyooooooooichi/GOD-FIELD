@@ -45,7 +45,7 @@ function render(){
  $("enemyStatus").textContent=phase==="defense"?"攻撃を受けています":"待機中";
  $("hand").replaceChildren();
  p.hand.forEach(c=>{let b=document.createElement("button");let k=c.kind==="weapon"||c.kind==="plus"?"weapon":c.kind==="armor"?"armor":c.kind==="miracle"?"miracle":"misc";b.className="gf-card "+k+(selected.has(c.uid)?" selected":"");b.dataset.art=c.art;
- b.disabled=game.turn!=="player"||game.over||(phase==="defense"&&c.kind!=="armor")||(phase==="action"&&c.kind==="armor");
+ b.disabled=game.turn!=="player"||game.over||(phase==="defense"&&(c.kind!=="armor"||(incoming&&!canBlock(incoming.a.element,c.element||"none"))))||(phase==="action"&&c.kind==="armor");
  let t=document.createElement("strong");t.textContent=c.name;let v=document.createElement("small");
  v.textContent=c.attack!==undefined?(c.kind==="plus"?"+攻":"攻")+c.attack:c.defense!==undefined?"守"+c.defense:c.mpCost!==undefined?"MP"+c.mpCost:c.heal?"HP+"+c.heal:c.mp?"MP+"+c.mp:c.money?"￥+"+c.money:"雑貨";
  b.append(t,v);b.addEventListener("click",()=>toggle(c.uid));$("hand").append(b);});
@@ -59,7 +59,7 @@ function render(){
  $("miraclesBtn").disabled=game.turn!=="player";
 }
 function toggle(id){if(!game||game.turn!=="player"||game.over)return;let c=game.player.hand.find(x=>x.uid===id);if(!c)return;
- if(phase==="defense"&&c.kind!=="armor")return;if(phase==="action"&&c.kind==="armor")return;
+ if(phase==="defense"&&(c.kind!=="armor"||(incoming&&!canBlock(incoming.a.element,c.element||"none"))))return;if(phase==="action"&&c.kind==="armor")return;
  if(phase==="action"&&c.kind==="misc"&&!itemMode)return;
  if(phase==="action"&&itemMode&&c.kind!=="misc")return;
  if(c.kind==="miracle"&&game.player.mp<c.mpCost){log("MPが足りません。");return;}
@@ -78,26 +78,22 @@ function attack(a,attacker){let target=attacker==="player"?"enemy":"player";inco
 function matches(a,c){return canBlock(a.element,c.element||"none");}
 function canBlock(attackElement,armorElement){
  const chart={
-  none:["none","fire","water","wood","earth","light","dark"],
-  fire:["none","water","light","dark"],
-  water:["none","fire","light","dark"],
-  wood:["none","earth","light","dark"],
-  earth:["none","wood","light","dark"],
+  none:["none","dark"],
+  fire:["none","water","dark"],
+  water:["none","fire","dark"],
+  wood:["none","earth","dark"],
+  earth:["none","wood","dark"],
   light:["none","fire","water","wood","earth","dark"],
-  dark:["none","fire","water","wood","earth","light","dark"]
+  dark:["none","dark"]
  };
  return (chart[armorElement]||[]).includes(attackElement);
 }
 function damage(a,armors){
  if(a.element==="light")return a.power;
- if(a.element==="dark"){
-  const blocked=armors.some(c=>canBlock("dark",c.element||"none"));
-  return blocked?0:(a.power>0?"instant":0);
- }
- if(["fire","water","wood","earth"].includes(a.element)){
-  return armors.some(c=>canBlock(a.element,c.element||"none"))?0:a.power;
- }
- return Math.max(0,a.power-armors.reduce((n,c)=>n+(c.defense||0),0));
+ const defense=armors.filter(c=>canBlock(a.element,c.element||"none")).reduce((n,c)=>n+(c.defense||0),0);
+ const remaining=Math.max(0,a.power-defense);
+ if(a.element==="dark"&&remaining>0)return "instant";
+ return remaining;
 }
 function apply(target,a,armors){let d=damage(a,armors);if(d==="instant")target.hp=0;else target.hp=Math.max(0,target.hp-d);return d==="instant"?"即死":d;}
 function defend(armors){if(!incoming||incoming.target!=="player")return;consume(game.player,armors);let d=apply(game.player,incoming.a,armors);log(armors.length?"防具を使用。ダメージ："+d:"許すを選択。ダメージ："+d);let attacker=incoming.attacker;incoming=null;phase="action";selected.clear();render();if(!ended()){if(attacker==="enemy")endEnemy();else endPlayer();}}
