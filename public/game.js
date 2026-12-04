@@ -207,5 +207,5 @@ function rules(){$("modalTitle").textContent="教典 — 基本ルール";$("mod
 $("startBtn").addEventListener("click",startGame);$("homeBtn").addEventListener("click",home);$("againBtn").addEventListener("click",startGame);$("resultHomeBtn").addEventListener("click",home);
 $("brandHome").addEventListener("click",e=>{e.preventDefault();home();});$("rulesBtn").addEventListener("click",rules);$("battleRulesBtn").addEventListener("click",rules);$("rulesHomeBtn").addEventListener("click",rules);
 $("closeModal").addEventListener("click",()=>$("modal").classList.add("hidden"));$("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").classList.add("hidden");});
-$("prayBtn").addEventListener("click",pray);$("useItemBtn").addEventListener("click",act);$("playedPlayer").addEventListener("click",()=>{if(game&&game.turn==="player"&&selected.size)act();});$("miraclesBtn").addEventListener("click",miracles);
+$("prayBtn").addEventListener("click",pray);$("useItemBtn").addEventListener("click",act);$("playedPlayer").addEventListener("click",()=>{if(game&&game.turn==="player"&&selected.size)act();});$("playedEnemy").addEventListener("click",()=>{if(game&&game.turn==="player"&&phase==="defense"&&selected.size)act();});$("miraclesBtn").addEventListener("click",miracles);
 $("prophetName").addEventListener("keydown",e=>{if(e.key==="Enter")startGame();});
