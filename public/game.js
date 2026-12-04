@@ -124,8 +124,9 @@ function render(){
   if(c.kind==="armor")return 2;
   return 3;
  };
- [...p.hand].sort((a,b)=>handOrder(a)-handOrder(b)).forEach(c=>{let b=document.createElement("button");let k=c.kind==="weapon"||c.kind==="plus"?"weapon":c.kind==="armor"?"armor":c.kind==="miracle"?"miracle":"misc";b.className="gf-card "+k+(selected.has(c.uid)?" selected":"");b.dataset.art=c.art;
- b.disabled=game.turn!=="player"||game.over||(phase==="defense"&&(c.kind!=="armor"||(incoming&&!canBlock(incoming.a.element,c.element||"none"))))||(phase==="action"&&c.kind==="armor");
+ [...p.hand].sort((a,b)=>handOrder(a)-handOrder(b)).forEach(c=>{let b=document.createElement("button");let k=c.kind==="weapon"||c.kind==="plus"?"weapon":c.kind==="armor"?"armor":c.kind==="miracle"?"miracle":"misc";const unusableDuringDefense=phase==="defense"&&(c.kind!=="armor"||(incoming&&!canBlock(incoming.a.element,c.element||"none")));
+ b.className="gf-card "+k+(selected.has(c.uid)?" selected":"")+(unusableDuringDefense?" gf-unusable":"");b.dataset.art=c.art;
+ b.disabled=game.turn!=="player"||game.over||unusableDuringDefense||(phase==="action"&&c.kind==="armor");
  let t=document.createElement("strong");t.textContent=c.name;let v=document.createElement("small");
  v.textContent=c.attack!==undefined?(c.kind==="plus"?"+攻":"攻")+c.attack:c.defense!==undefined?"守"+c.defense:c.mpCost!==undefined?"MP"+c.mpCost:c.heal?"HP+"+c.heal:c.mp?"MP+"+c.mp:c.money?"￥+"+c.money:"雑貨";
  b.append(t,v);b.addEventListener("mouseenter",()=>showCardInfo(c));b.addEventListener("mouseleave",hideCardInfo);b.addEventListener("focus",()=>showCardInfo(c));b.addEventListener("blur",hideCardInfo);b.addEventListener("click",()=>toggle(c.uid));$("hand").append(b);});
