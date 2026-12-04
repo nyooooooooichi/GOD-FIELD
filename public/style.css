@@ -720,3 +720,19 @@ body{background:#56b99f;color:#087e68}
   }
   .gf-use-item:disabled{opacity:.4!important;pointer-events:none!important}
 }
+
+
+/* Defense phase: clearly dim cards that cannot be used */
+.gf-card.gf-unusable,
+.gf-card.gf-unusable:disabled{
+  opacity:.24!important;
+  filter:grayscale(1) brightness(.62)!important;
+  cursor:not-allowed!important;
+  transform:none!important;
+  box-shadow:none!important;
+}
+.gf-card.gf-unusable:before,
+.gf-card.gf-unusable strong,
+.gf-card.gf-unusable small{
+  filter:grayscale(1) brightness(.72);
+}
