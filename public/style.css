@@ -690,3 +690,33 @@ body{background:#56b99f;color:#087e68}
   .gf-action-row{bottom:35%}
   .gf-hand-wrap{height:30%;bottom:1%}
 }
+
+
+/* Fix: make the turn action button available on narrow screens too */
+@media(max-width:700px){
+  .gf-use-item{
+    display:flex!important;
+    position:absolute!important;
+    left:50%!important;
+    right:auto!important;
+    top:auto!important;
+    bottom:0!important;
+    transform:translateX(-50%)!important;
+    width:76px!important;
+    height:36px!important;
+    min-height:36px!important;
+    max-height:36px!important;
+    padding:0!important;
+    border:1px solid #087f73!important;
+    border-radius:6px!important;
+    background:#008e85!important;
+    color:#fff!important;
+    font-size:13px!important;
+    font-weight:800!important;
+    text-shadow:none!important;
+    pointer-events:auto!important;
+    opacity:1!important;
+    z-index:8!important;
+  }
+  .gf-use-item:disabled{opacity:.4!important;pointer-events:none!important}
+}
