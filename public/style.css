@@ -1056,12 +1056,12 @@ body{background:#56b99f;color:#087e68}
 }
 
 
-/* Shift only the player's own name badge slightly to the right */
+/* Keep the opponent name badge visible; move only the player's badge slightly left */
 .gf-action-column .gf-action-label{
-  transform:translateX(18px)!important;
+  transform:translateX(10px)!important;
 }
 @media(max-width:700px){
   .gf-action-column .gf-action-label{
-    transform:translateX(8px)!important;
+    transform:translateX(4px)!important;
   }
 }
