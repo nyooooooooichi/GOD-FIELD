@@ -1134,3 +1134,31 @@ body{background:#56b99f;color:#087e68}
 @media(max-width:700px){
   .gf-card-stat{font-size:7px!important;min-height:12px!important;padding:1px 3px!important}
 }
+
+
+/* Reserve a dedicated top strip for attack/defense stats */
+.gf-card:before{
+  inset:19px 0 18px!important;
+}
+.gf-card .gf-card-stat{
+  top:2px!important;
+  right:3px!important;
+  max-width:calc(100% - 6px)!important;
+  min-height:15px!important;
+  padding:2px 4px!important;
+  font-size:9px!important;
+  line-height:11px!important;
+}
+@media(max-width:700px){
+  .gf-card:before{
+    inset:15px 0 14px!important;
+  }
+  .gf-card .gf-card-stat{
+    top:1px!important;
+    right:2px!important;
+    min-height:12px!important;
+    padding:1px 3px!important;
+    font-size:7px!important;
+    line-height:9px!important;
+  }
+}
