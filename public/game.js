@@ -142,7 +142,6 @@ function renderSelectedCards(){
  if(phase==="defense"&&game.turn==="player"){
   playedCards.player=cards.map(c=>({...c}));
   renderActionSides();
-  paintCardStack($("playedEnemy"),playedCards.enemy);
  }else if(phase==="action"&&game.turn==="player"){
   if(cards.length)paintCardStack($("playedPlayer"),cards,true);
   else renderActionSides();
