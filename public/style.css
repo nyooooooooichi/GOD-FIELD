@@ -1015,7 +1015,6 @@ body{background:#56b99f;color:#087e68}
   align-items:center!important;
   justify-content:center!important;
   padding:24px 30px!important;
-  transform:translate(-50%,-50%) scale(1)!important;
   border:5px double #ffffff!important;
   border-radius:18px!important;
   background:#008F72!important;
@@ -1029,7 +1028,6 @@ body{background:#56b99f;color:#087e68}
   white-space:pre!important;
   text-shadow:0 2px 2px #005b49!important;
   box-shadow:0 0 0 4px #008F72,0 14px 38px #004f4055!important;
-  opacity:1!important;
   pointer-events:none!important;
   animation:gfOpeningIn .35s ease-out both!important;
 }
