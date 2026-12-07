@@ -761,3 +761,17 @@ body{background:#56b99f;color:#087e68}
 /* Remove the unnecessary outer frame around the mode screen */
 .mode-screen{border:0!important;box-shadow:none!important}
 .shell{border:0!important;background:transparent!important}
+
+
+/* Hidden-rumble mode: dim at rest, restore the reference brightness on hover */
+.mode-card.mode-hidden{
+  filter:brightness(.78);
+  transition:filter .16s ease, transform .16s ease;
+}
+.mode-card.mode-hidden:hover,
+.mode-card.mode-hidden:focus-visible{
+  filter:brightness(1);
+}
+.mode-card.mode-hidden:active{
+  filter:brightness(1);
+}
