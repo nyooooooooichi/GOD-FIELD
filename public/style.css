@@ -928,26 +928,10 @@ body{background:#56b99f;color:#087e68}
 }
 
 
-/* Move only the opponent name badge toward the prophet; keep the prophet badge fixed */
-.gf-opponent-column .gf-action-label{
-  transform:translateX(-100px)!important;
-}
-@media(max-width:700px){
-  .gf-opponent-column .gf-action-label{
-    transform:translateX(-42px)!important;
-  }
-}
 
 
-/* Bring only the opponent badge further toward the prophet badge */
-.gf-opponent-column .gf-action-label{
-  transform:translateX(-160px)!important;
-}
-@media(max-width:700px){
-  .gf-opponent-column .gf-action-label{
-    transform:translateX(-68px)!important;
-  }
-}
+
+
 
 
 /* Enlarge only the opponent name badge */
@@ -1057,15 +1041,7 @@ body{background:#56b99f;color:#087e68}
 }
 
 
-/* Keep the opponent name badge visible; move only the player's badge slightly left */
-.gf-action-column .gf-action-label{
-  transform:translateX(10px)!important;
-}
-@media(max-width:700px){
-  .gf-action-column .gf-action-label{
-    transform:translateX(4px)!important;
-  }
-}
+
 
 
 /* Card stats stay on the card face; elemental cards tint the stat text */
