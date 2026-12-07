@@ -70,14 +70,20 @@ function initialHand(){const weapons=TYPES.filter(c=>c.kind==="weapon"),armors=T
 function makePlayer(name){return {name,hp:40,mp:10,money:20,hand:initialHand(),miracles:[]};}
 function show(which){["home","modeScreen","battle","result"].forEach(id=>$(id).classList.toggle("hidden",id!==which));$("homeTopbar").classList.toggle("hidden",which!=="home");}
 function birth(){let name=$("prophetName").value.trim()||"預言者";$("prophetName").value=name;setModePresence(null);show("modeScreen");}
+let introRunning=false;
 function startGame(){
+ if(introRunning)return;
+ introRunning=true;
  setModePresence("training");clearTimeout(timer);startSequenceTimers.forEach(clearTimeout);startSequenceTimers=[];
+ const oldBanner=$("battleBanner");
+ oldBanner.classList.remove("gf-start-show","gf-start-hide");
+ oldBanner.classList.add("hidden");
  let name=$("prophetName").value.trim()||"預言者";
  game={player:{name,hp:40,mp:10,money:20,hand:[],miracles:[]},enemy:makePlayer("ユニレ"),turn:"player",turnNumber:1,over:false};
  phase="action";incoming=null;displayActor="player";playedCards={player:[],enemy:[]};selected.clear();
  show("battle");$("battleLog").textContent="";render();
- const battle=$("battle"),banner=$("battleBanner"),pray=$("prayBtn"),self=$("playerPanel");
- battle.classList.add("gf-starting");self.classList.add("gf-intro-hidden");pray.classList.add("gf-intro-hidden");
+ const battle=$("battle"),banner=$("battleBanner"),pray=$("prayBtn");
+ battle.classList.add("gf-starting");pray.classList.add("gf-intro-hidden");
  banner.textContent="預言者たちの戦いが\n　　　今始まる";
  banner.classList.remove("hidden","gf-start-show","gf-start-hide");void banner.offsetWidth;banner.classList.add("gf-start-show");
  const cards=initialHand();
@@ -92,11 +98,21 @@ function startGame(){
  },3600));
  startSequenceTimers.push(setTimeout(()=>{
   banner.classList.add("hidden");banner.classList.remove("gf-start-hide");
-  battle.classList.remove("gf-starting");self.classList.remove("gf-intro-hidden");pray.classList.remove("gf-intro-hidden");
+  battle.classList.remove("gf-starting");pray.classList.remove("gf-intro-hidden");
+  introRunning=false;
   $("battleLog").textContent="神器を9枚授かりました。あなたの番です。";render();
  },4000));
 }
-function home(){setModePresence(null);clearTimeout(timer);startSequenceTimers.forEach(clearTimeout);startSequenceTimers=[];$("battle")?.classList.remove("gf-starting");$("playerPanel")?.classList.remove("gf-intro-hidden");$("prayBtn")?.classList.remove("gf-intro-hidden");$("battleBanner")?.classList.add("hidden");show("home");}
+function home(){
+ setModePresence(null);clearTimeout(timer);startSequenceTimers.forEach(clearTimeout);startSequenceTimers=[];
+ introRunning=false;
+ $("battle")?.classList.remove("gf-starting");
+ $("prayBtn")?.classList.remove("gf-intro-hidden");
+ const banner=$("battleBanner");
+ banner?.classList.remove("gf-start-show","gf-start-hide");
+ banner?.classList.add("hidden");
+ show("home");
+}
 function log(s){$("battleLog").textContent="";}
 function cardStatText(c){
  const stats=[];
