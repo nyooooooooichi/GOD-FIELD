@@ -990,3 +990,69 @@ body{background:#56b99f;color:#087e68}
     font-size:12px!important;
   }
 }
+
+
+/* Five-second opening sequence */
+#battle.gf-starting .self-player,
+#battle.gf-starting #prayBtn{
+  visibility:hidden!important;
+}
+#battle.gf-starting .gf-start-hidden{
+  visibility:hidden!important;
+}
+.gf-intro-hidden{
+  visibility:hidden!important;
+}
+#battleBanner.gf-start-show,
+#battleBanner.gf-start-hide{
+  position:fixed!important;
+  z-index:30!important;
+  left:50%!important;
+  top:50%!important;
+  width:min(620px,88vw)!important;
+  min-height:150px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:24px 30px!important;
+  transform:translate(-50%,-50%) scale(1)!important;
+  border:5px double #ffffff!important;
+  border-radius:18px!important;
+  background:#008F72!important;
+  color:#ffffff!important;
+  font-family:"Noto Sans JP",sans-serif!important;
+  font-size:clamp(25px,4.2vw,43px)!important;
+  font-weight:900!important;
+  line-height:1.65!important;
+  letter-spacing:.04em!important;
+  text-align:center!important;
+  white-space:pre!important;
+  text-shadow:0 2px 2px #005b49!important;
+  box-shadow:0 0 0 4px #008F72,0 14px 38px #004f4055!important;
+  opacity:1!important;
+  pointer-events:none!important;
+  animation:gfOpeningIn .35s ease-out both!important;
+}
+#battleBanner.gf-start-hide{
+  animation:gfOpeningOut .5s ease-in both!important;
+}
+@keyframes gfOpeningIn{
+  from{opacity:0;transform:translate(-50%,-46%) scale(.92)}
+  to{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+@keyframes gfOpeningOut{
+  from{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  to{opacity:0;transform:translate(-50%,-54%) scale(.94)}
+}
+@media(max-width:700px){
+  #battleBanner.gf-start-show,
+  #battleBanner.gf-start-hide{
+    width:90vw!important;
+    min-height:118px!important;
+    padding:16px 10px!important;
+    border-width:4px!important;
+    border-radius:13px!important;
+    font-size:clamp(20px,5.5vw,29px)!important;
+    line-height:1.8!important;
+  }
+}
