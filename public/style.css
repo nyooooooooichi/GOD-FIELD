@@ -1342,18 +1342,3 @@ body{background:#56b99f;color:#087e68}
 }
 
 
-/* Increase the gap between the two central action nameplates. */
-.gf-action-column .gf-action-label{
-  transform:translateX(-35px)!important;
-}
-.gf-opponent-column .gf-action-label{
-  transform:translateX(35px)!important;
-}
-@media(max-width:700px){
-  .gf-action-column .gf-action-label{
-    transform:translateX(-20px)!important;
-  }
-  .gf-opponent-column .gf-action-label{
-    transform:translateX(20px)!important;
-  }
-}
