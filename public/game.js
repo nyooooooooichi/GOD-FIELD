@@ -171,7 +171,7 @@ function layoutPlayerPanels(){
  const self=field.querySelector(":scope > .self-player");
  // Keep the player's own nameplate fixed; move only the opponent's plate closer.
  if(self)self.style.setProperty("top",mobile?"42%":"39%","important");
- if(enemy)enemy.style.setProperty("top",mobile?"18%":"29%","important");
+ if(enemy)enemy.style.setProperty("top",mobile?"calc(42% - 34px)":"calc(39% - 44px)","important");
 }
 window.addEventListener("resize",layoutPlayerPanels);
 function render(){
