@@ -911,3 +911,18 @@ body{background:#56b99f;color:#087e68}
 @media(max-height:650px){
   .gf-action-display{top:19px!important;bottom:auto!important}
 }
+
+
+/* Make the fixed prophet-name ovals substantially wider */
+.gf-action-label{
+  width:240px!important;
+  min-width:240px!important;
+  max-width:240px!important;
+}
+@media(max-width:700px){
+  .gf-action-label{
+    width:min(180px,100%)!important;
+    min-width:min(180px,100%)!important;
+    max-width:180px!important;
+  }
+}
