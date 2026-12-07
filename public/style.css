@@ -1375,3 +1375,76 @@ body{background:#56b99f;color:#087e68}
 
 /* Space the right-side player plates according to the number of visible players. */
 .gf-player{transition:top .22s ease}
+
+
+/* Final paired神器 layout: equal cards, narrow center gap for the attack arrow */
+.gf-action-display{
+  left:3.8%!important;
+  right:auto!important;
+  width:min(760px,94%)!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  column-gap:18px!important;
+  align-items:start!important;
+}
+.gf-action-column,
+.gf-opponent-column{
+  width:100%!important;
+  min-width:0!important;
+  flex:initial!important;
+}
+.gf-action-column .gf-played-side{
+  width:100%!important;
+  align-items:flex-end!important;
+}
+.gf-opponent-column .gf-played-side{
+  width:100%!important;
+  align-items:flex-start!important;
+}
+.gf-action-column .gf-played-card,
+.gf-opponent-column .gf-played-card{
+  box-sizing:border-box!important;
+  width:150px!important;
+  height:190px!important;
+  flex:0 0 190px!important;
+}
+.gf-action-column .gf-action-label{
+  width:280px!important;
+  min-width:0!important;
+  max-width:100%!important;
+  align-self:flex-end!important;
+  margin-right:0!important;
+  margin-left:0!important;
+}
+.gf-opponent-column .gf-action-label{
+  width:280px!important;
+  min-width:0!important;
+  max-width:100%!important;
+  align-self:flex-start!important;
+  margin-right:0!important;
+  margin-left:0!important;
+}
+@media(max-width:700px){
+  .gf-action-display{
+    left:3%!important;
+    width:94%!important;
+    column-gap:12px!important;
+    height:26%!important;
+  }
+  .gf-action-column .gf-played-card,
+  .gf-opponent-column .gf-played-card{
+    width:104px!important;
+    height:132px!important;
+    flex:0 0 132px!important;
+  }
+  .gf-action-column .gf-action-label,
+  .gf-opponent-column .gf-action-label{
+    width:min(160px,100%)!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:28px!important;
+    min-height:28px!important;
+    flex-basis:28px!important;
+    font-size:clamp(9px,2.5vw,12px)!important;
+  }
+}
