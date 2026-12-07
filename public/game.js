@@ -119,8 +119,6 @@ function render(){
  if(!game)return;let p=game.player,e=game.enemy;
  [["playerHpText",p.hp],["playerMpText",p.mp],["playerMoneyText",p.money],["enemyHpText",e.hp],["enemyMpText",e.mp],["enemyMoneyText",e.money]].forEach(x=>$(x[0]).textContent=x[1]);
  $("playerNameDisplay").textContent=p.name;$("enemyName").textContent=e.name;$("turnNumber").textContent="G.F."+game.turnNumber;
- $("turnLabel").textContent=phase==="defense"?"防御中":(game.turn==="player"?"あなたのターン":"相手のターン");
- $("enemyStatus").textContent=phase==="defense"?"攻撃を受けています":"待機中";
  $("hand").replaceChildren();
  const handOrder=c=>{
   const id=String(c.id||"").toLowerCase(),name=String(c.name||"");
@@ -136,7 +134,6 @@ function render(){
  v.textContent=c.attack!==undefined?(c.kind==="plus"?"+攻":"攻")+c.attack:c.defense!==undefined?"守"+c.defense:c.mpCost!==undefined?"MP"+c.mpCost:c.heal?"HP+"+c.heal:c.mp?"MP+"+c.mp:c.money?"￥+"+c.money:"雑貨";
  b.append(t,v);b.addEventListener("mouseenter",()=>showCardInfo(c));b.addEventListener("mouseleave",hideCardInfo);b.addEventListener("focus",()=>showCardInfo(c));b.addEventListener("blur",hideCardInfo);b.addEventListener("click",()=>toggle(c.uid));$("hand").append(b);});
  renderSelectedCards();
- $("actionHint").textContent=phase==="defense"?"防具を選択して「使用」を押してください。":"神器を選択して「使用」を押してください。";
  $("prayBtn").disabled=game.turn!=="player"||phase!=="action"||p.hand.some(c=>c.kind==="weapon")||p.hand.length>=MAX_HAND;
  $("useItemBtn").disabled=game.turn!=="player"||(phase!=="action"&&phase!=="defense");
  $("miraclesBtn").disabled=game.turn!=="player";
