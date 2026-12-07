@@ -1065,3 +1065,33 @@ body{background:#56b99f;color:#087e68}
     transform:translateX(4px)!important;
   }
 }
+
+
+/* Card stats stay on the card face; elemental cards tint the stat text */
+.gf-card .gf-card-stat{
+  position:absolute!important;
+  left:0!important;
+  right:0!important;
+  bottom:1px!important;
+  display:block;
+  min-height:12px;
+  padding:0 2px;
+  text-align:center;
+  line-height:12px;
+  font-size:clamp(7px,.7vw,9px);
+  font-weight:900;
+  white-space:nowrap;
+  text-shadow:0 1px 0 #ffffffaa;
+  z-index:2;
+}
+.gf-played-card .gf-card-stat{font-weight:900}
+.gf-element-none{color:#40564f!important}
+.gf-element-fire{color:#d52f27!important}
+.gf-element-water{color:#176acb!important}
+.gf-element-wood{color:#21834a!important}
+.gf-element-earth{color:#956022!important}
+.gf-element-light{color:#b18a00!important}
+.gf-element-dark{color:#7836a8!important}
+@media(max-width:700px){
+  .gf-card .gf-card-stat{font-size:6px;line-height:10px;min-height:10px}
+}
