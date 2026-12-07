@@ -1211,3 +1211,55 @@ body{background:#56b99f;color:#087e68}
     padding:1px!important;
   }
 }
+
+
+/* Final override: keep attack/defense fully visible at the card's top-right */
+.gf-card .gf-card-stat{
+  position:absolute!important;
+  top:1px!important;
+  right:2px!important;
+  left:2px!important;
+  bottom:auto!important;
+  width:auto!important;
+  height:16px!important;
+  min-height:16px!important;
+  max-width:none!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:1px 2px!important;
+  overflow:visible!important;
+  white-space:nowrap!important;
+  text-overflow:clip!important;
+  text-align:right!important;
+  font-size:9px!important;
+  line-height:14px!important;
+  letter-spacing:-.2px!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  z-index:5!important;
+}
+.gf-card:before{inset:19px 0 18px!important}
+.gf-card .gf-card-stat.gf-element-none{color:#40564f!important}
+.gf-card .gf-card-stat.gf-element-fire{color:#d52f27!important}
+.gf-card .gf-card-stat.gf-element-water{color:#176acb!important}
+.gf-card .gf-card-stat.gf-element-wood{color:#21834a!important}
+.gf-card .gf-card-stat.gf-element-earth{color:#956022!important}
+.gf-card .gf-card-stat.gf-element-light{color:#b18a00!important}
+.gf-card .gf-card-stat.gf-element-dark{color:#7836a8!important}
+@media(max-width:700px){
+  .gf-card:before{inset:17px 0 14px!important}
+  .gf-card .gf-card-stat{
+    top:1px!important;
+    right:1px!important;
+    left:1px!important;
+    bottom:auto!important;
+    height:14px!important;
+    min-height:14px!important;
+    padding:0 1px!important;
+    font-size:6px!important;
+    line-height:13px!important;
+    letter-spacing:-.35px!important;
+  }
+}
