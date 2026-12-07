@@ -992,7 +992,9 @@ body{background:#56b99f;color:#087e68}
 }
 
 
-/* Opening sequence: hide only the Pray button; keep the right-side nameplate visible. */
+/* Opening sequence: hide both left-side player nameplates, but keep the right-side nameplate visible. */
+#battle.gf-starting .enemy-player,
+#battle.gf-starting .self-player,
 #battle.gf-starting #prayBtn{
   visibility:hidden!important;
 }
