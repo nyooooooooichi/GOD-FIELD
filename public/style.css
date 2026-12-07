@@ -1162,3 +1162,52 @@ body{background:#56b99f;color:#087e68}
     line-height:9px!important;
   }
 }
+
+
+/* Final card-stat layout: a full-width header strip prevents clipping */
+.gf-card:before{
+  inset:22px 0 18px!important;
+}
+.gf-card .gf-card-stat{
+  top:1px!important;
+  left:2px!important;
+  right:2px!important;
+  width:auto!important;
+  max-width:none!important;
+  min-height:18px!important;
+  height:18px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:1px 2px!important;
+  overflow:visible!important;
+  white-space:nowrap!important;
+  font-size:9px!important;
+  line-height:1!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  text-align:center!important;
+  letter-spacing:0!important;
+}
+/* Attribute colors must override the generic stat text color */
+.gf-card .gf-card-stat.gf-element-none{color:#40564f!important}
+.gf-card .gf-card-stat.gf-element-fire{color:#d52f27!important}
+.gf-card .gf-card-stat.gf-element-water{color:#176acb!important}
+.gf-card .gf-card-stat.gf-element-wood{color:#21834a!important}
+.gf-card .gf-card-stat.gf-element-earth{color:#956022!important}
+.gf-card .gf-card-stat.gf-element-light{color:#b18a00!important}
+.gf-card .gf-card-stat.gf-element-dark{color:#7836a8!important}
+@media(max-width:700px){
+  .gf-card:before{inset:18px 0 14px!important}
+  .gf-card .gf-card-stat{
+    top:1px!important;
+    left:1px!important;
+    right:1px!important;
+    height:15px!important;
+    min-height:15px!important;
+    font-size:7px!important;
+    line-height:1!important;
+    padding:1px!important;
+  }
+}
