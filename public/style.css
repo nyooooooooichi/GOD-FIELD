@@ -1339,3 +1339,19 @@ body{background:#56b99f;color:#087e68}
     letter-spacing:-.3px!important;
   }
 }
+
+
+/* Bring the opponent nameplate close to the player's nameplate */
+.enemy-player{top:29%!important}
+@media(max-width:700px){
+  .enemy-player{top:27%!important}
+  .self-player{top:42%!important}
+}
+@media(max-width:700px) and (orientation:landscape){
+  .enemy-player{top:24%!important}
+  .self-player{top:39%!important}
+}
+@media(max-height:560px) and (max-width:700px) and (orientation:portrait){
+  .enemy-player{top:25%!important}
+  .self-player{top:39%!important}
+}
