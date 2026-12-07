@@ -1495,3 +1495,13 @@ body{background:#56b99f;color:#087e68}
     transform:translateX(-24px)!important;
   }
 }
+
+
+/* Align attack/defense nameplates on the exact same vertical line. */
+.gf-action-column .gf-action-label,
+.gf-opponent-column .gf-action-label{
+  position:relative!important;
+  top:0!important;
+  margin-top:0!important;
+  translate:0 0!important;
+}
