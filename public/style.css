@@ -1318,3 +1318,60 @@ body{background:#56b99f;color:#087e68}
 }
 
 
+
+
+/* Compact paired action nameplates with a clear center lane for the attack arrow */
+.gf-action-display{
+  left:3.8%!important;
+  right:auto!important;
+  width:min(430px,94%)!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:30px!important;
+  align-items:flex-start!important;
+}
+.gf-action-column,
+.gf-opponent-column{
+  width:100%!important;
+  min-width:0!important;
+  flex:initial!important;
+}
+.gf-action-label,
+.gf-opponent-column .gf-action-label{
+  box-sizing:border-box!important;
+  width:min(180px,100%)!important;
+  min-width:0!important;
+  max-width:180px!important;
+  height:34px!important;
+  min-height:34px!important;
+  flex-basis:34px!important;
+  margin:0 auto 8px!important;
+  padding:0 8px!important;
+  font-size:14px!important;
+  line-height:1!important;
+  text-align:center!important;
+  transform:none!important;
+}
+@media(max-width:700px){
+  .gf-action-display{
+    left:3%!important;
+    width:94%!important;
+    gap:clamp(16px,4vw,26px)!important;
+    height:26%!important;
+  }
+  .gf-action-label,
+  .gf-opponent-column .gf-action-label{
+    width:min(160px,100%)!important;
+    min-width:0!important;
+    max-width:160px!important;
+    height:28px!important;
+    min-height:28px!important;
+    flex-basis:28px!important;
+    margin:0 auto 5px!important;
+    padding:0 4px!important;
+    font-size:clamp(9px,2.5vw,12px)!important;
+  }
+}
+
+/* Space the right-side player plates according to the number of visible players. */
+.gf-player{transition:top .22s ease}
