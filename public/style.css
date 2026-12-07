@@ -1263,3 +1263,79 @@ body{background:#56b99f;color:#087e68}
     letter-spacing:-.35px!important;
   }
 }
+
+
+/* Four-second opening: align the opponent plate closer to the player */
+.enemy-player{top:24%!important}
+@media(max-width:700px){
+  .enemy-player{top:8%!important}
+  .self-player{top:42%!important}
+}
+@media(max-width:700px) and (orientation:landscape){
+  .enemy-player{top:8%!important}
+  .self-player{top:39%!important}
+  .gf-action-display{top:19%!important}
+}
+@media(max-height:560px) and (max-width:700px) and (orientation:portrait){
+  .enemy-player{top:8%!important}
+  .self-player{top:39%!important}
+  .gf-action-display{top:19%!important}
+}
+
+/* Put attack and defense in a dedicated strip at the bottom of each hand card */
+.gf-card:before{inset:0 0 34px!important}
+.gf-card strong{
+  position:absolute!important;
+  left:1px!important;
+  right:1px!important;
+  bottom:16px!important;
+  height:18px!important;
+  line-height:18px!important;
+  overflow:hidden!important;
+  white-space:nowrap!important;
+  text-align:center!important;
+  z-index:3!important;
+}
+.gf-card .gf-card-stat{
+  position:absolute!important;
+  top:auto!important;
+  left:1px!important;
+  right:1px!important;
+  bottom:0!important;
+  width:auto!important;
+  height:15px!important;
+  min-height:15px!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+  display:block!important;
+  margin:0!important;
+  padding:0 1px!important;
+  overflow:visible!important;
+  white-space:nowrap!important;
+  text-overflow:clip!important;
+  text-align:center!important;
+  font-size:9px!important;
+  line-height:15px!important;
+  letter-spacing:-.2px!important;
+  background:rgba(255,255,255,.72)!important;
+  border:0!important;
+  border-radius:0!important;
+  z-index:5!important;
+}
+@media(max-width:700px){
+  .gf-card:before{inset:0 0 24px!important}
+  .gf-card strong{
+    bottom:12px!important;
+    height:12px!important;
+    line-height:12px!important;
+    font-size:clamp(6px,1.8vw,8px)!important;
+  }
+  .gf-card .gf-card-stat{
+    bottom:0!important;
+    height:12px!important;
+    min-height:12px!important;
+    line-height:12px!important;
+    font-size:clamp(5px,1.55vw,7px)!important;
+    letter-spacing:-.3px!important;
+  }
+}
