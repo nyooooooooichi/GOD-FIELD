@@ -756,3 +756,8 @@ body{background:#56b99f;color:#087e68}
 .mode-duel .mode-count{background:#d96b9e;color:white}
 .mode-card:active{transform:scale(.985);filter:brightness(.97)}
 @media(max-width:700px){.mode-screen{border-width:6px}.mode-topbar{height:28px}.mode-list{width:min(500px,94%);height:calc(100% - 42px);margin-top:34px}.mode-card{min-height:0;border-radius:28px;border-width:3px}.mode-card strong{font-size:clamp(30px,9vw,48px)}.mode-card .mode-count{font-size:clamp(15px,4vw,22px)}.mode-card small{font-size:clamp(12px,3.5vw,17px)}}
+
+
+/* Remove the unnecessary outer frame around the mode screen */
+.mode-screen{border:0!important;box-shadow:none!important}
+.shell{border:0!important;background:transparent!important}
