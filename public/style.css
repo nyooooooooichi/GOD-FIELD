@@ -926,3 +926,45 @@ body{background:#56b99f;color:#087e68}
     max-width:180px!important;
   }
 }
+
+
+/* Bring the two prophet badges together, leaving a centered lane for the attack arrow */
+.gf-action-display{
+  left:50%!important;
+  right:auto!important;
+  width:520px!important;
+  max-width:calc(100% - 24px)!important;
+  transform:translateX(-50%);
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  column-gap:24px!important;
+}
+.gf-action-column{
+  width:100%;
+  min-width:0;
+  align-items:center!important;
+}
+.gf-action-label{
+  align-self:center!important;
+  text-align:center;
+}
+.gf-played-side{
+  width:100%;
+  align-items:center!important;
+}
+@media(max-width:700px){
+  .gf-action-display{
+    left:50%!important;
+    right:auto!important;
+    width:380px!important;
+    max-width:calc(100% - 16px)!important;
+    transform:translateX(-50%);
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    column-gap:8px!important;
+  }
+  .gf-action-label{
+    width:min(180px,100%)!important;
+    min-width:0!important;
+    max-width:180px!important;
+  }
+}
