@@ -1448,3 +1448,32 @@ body{background:#56b99f;color:#087e68}
     font-size:clamp(9px,2.5vw,12px)!important;
   }
 }
+
+
+/* Keep the player's own nameplate exactly centered; shift only the opponent plate toward it */
+.gf-action-column .gf-action-label{
+  align-self:center!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  transform:none!important;
+}
+.gf-opponent-column .gf-action-label{
+  align-self:flex-start!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  transform:translateX(-24px)!important;
+}
+@media(max-width:700px){
+  .gf-action-column .gf-action-label{
+    align-self:center!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+    transform:none!important;
+  }
+  .gf-opponent-column .gf-action-label{
+    align-self:flex-start!important;
+    margin-left:0!important;
+    margin-right:0!important;
+    transform:translateX(-12px)!important;
+  }
+}
