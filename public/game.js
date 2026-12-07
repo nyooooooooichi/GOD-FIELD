@@ -91,8 +91,8 @@ function renderActionSides(){
  const leftSide=displayActor,rightSide=displayActor==="player"?"enemy":"player";
  const leftCards=phase==="defense"&&game.turn===rightSide?playedCards[displayActor]:playedCards[displayActor];
  const rightCards=playedCards[rightSide];
- $("playedPlayerLabel").textContent=(leftSide==="player"?game.player.name:game.enemy.name)+"の神器";
- $("playedEnemyLabel").textContent=(rightSide==="player"?game.player.name:game.enemy.name)+"の神器";
+ $("playedPlayerLabel").textContent=leftSide==="player"?game.player.name:game.enemy.name;
+ $("playedEnemyLabel").textContent=rightSide==="player"?game.player.name:game.enemy.name;
  paintCardStack($("playedPlayer"),leftCards);
  paintCardStack($("playedEnemy"),rightCards);
 }
