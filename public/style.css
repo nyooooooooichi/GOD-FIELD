@@ -926,3 +926,14 @@ body{background:#56b99f;color:#087e68}
     max-width:180px!important;
   }
 }
+
+
+/* Move only the opponent name badge toward the prophet; keep the prophet badge fixed */
+.gf-opponent-column .gf-action-label{
+  transform:translateX(-100px)!important;
+}
+@media(max-width:700px){
+  .gf-opponent-column .gf-action-label{
+    transform:translateX(-42px)!important;
+  }
+}
