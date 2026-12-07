@@ -1477,3 +1477,10 @@ body{background:#56b99f;color:#087e68}
     transform:translateX(-12px)!important;
   }
 }
+
+
+/* Move only the opponent's nameplate closer to the fixed player's nameplate. */
+.enemy-player{top:29%!important}
+@media(max-width:700px){
+  .enemy-player{top:18%!important}
+}
