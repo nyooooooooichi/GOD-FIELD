@@ -163,10 +163,24 @@ function renderSelectedCards(){
   else renderActionSides();
  }else renderActionSides();
 }
+function layoutPlayerPanels(){
+ const field=document.querySelector(".gf-field");
+ if(!field)return;
+ const panels=[...field.querySelectorAll(":scope > .gf-player")];
+ const count=panels.length;
+ if(!count)return;
+ const mobile=window.matchMedia("(max-width:700px)").matches;
+ const end=mobile?42:39;
+ const gap=count<=1?0:(mobile?34/(count-1):Math.max(9,15-3*(count-2)));
+ const start=count<=1?24:end-gap*(count-1);
+ panels.forEach((panel,index)=>panel.style.setProperty("top",String(start+gap*index)+"%","important"));
+}
+window.addEventListener("resize",layoutPlayerPanels);
 function render(){
  if(!game)return;let p=game.player,e=game.enemy;
  [["playerHpText",p.hp],["playerMpText",p.mp],["playerMoneyText",p.money],["enemyHpText",e.hp],["enemyMpText",e.mp],["enemyMoneyText",e.money]].forEach(x=>$(x[0]).textContent=x[1]);
  $("playerNameDisplay").textContent=p.name;$("enemyName").textContent=e.name;$("turnNumber").textContent="G.F."+game.turnNumber;
+ layoutPlayerPanels();
  $("hand").replaceChildren();
  const handOrder=c=>{
   const id=String(c.id||"").toLowerCase(),name=String(c.name||"");
