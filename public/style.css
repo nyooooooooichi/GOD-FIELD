@@ -817,8 +817,21 @@ body{background:#56b99f;color:#087e68}
 }
 
 
-/* Final mode-card interaction: preserve the reference image at rest.
-   Only the tile currently under the pointer becomes brighter. */
+/* Restore the original hidden-rumble palette; keep hover brightness separate. */
+.mode-screen .mode-card.mode-hidden,
+.mode-screen .mode-card.mode-hidden:focus,
+.mode-screen .mode-card.mode-hidden:focus-visible,
+.mode-screen .mode-card.mode-hidden:active {
+  background: #43aa96 !important;
+  border-color: #d8fff0 !important;
+  color: #fff !important;
+}
+.mode-screen .mode-card.mode-hidden .mode-count {
+  background: #f0fff0 !important;
+  color: #4eaa98 !important;
+}
+
+/* Resting colors remain unchanged; only the hovered card brightens. */
 .mode-screen .mode-card,
 .mode-screen .mode-card:focus,
 .mode-screen .mode-card:focus-visible,
