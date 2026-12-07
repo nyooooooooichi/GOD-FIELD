@@ -817,21 +817,21 @@ body{background:#56b99f;color:#087e68}
 }
 
 
-/* Restore the original hidden-rumble palette; keep hover brightness separate. */
+/* Hidden-rumble card: exact reference color. */
 .mode-screen .mode-card.mode-hidden,
 .mode-screen .mode-card.mode-hidden:focus,
 .mode-screen .mode-card.mode-hidden:focus-visible,
 .mode-screen .mode-card.mode-hidden:active {
-  background: #43aa96 !important;
+  background: #008F72 !important;
   border-color: #d8fff0 !important;
   color: #fff !important;
 }
 .mode-screen .mode-card.mode-hidden .mode-count {
   background: #f0fff0 !important;
-  color: #4eaa98 !important;
+  color: #008F72 !important;
 }
 
-/* Resting colors remain unchanged; only the hovered card brightens. */
+/* Only the hovered card becomes brighter. */
 .mode-screen .mode-card,
 .mode-screen .mode-card:focus,
 .mode-screen .mode-card:focus-visible,
