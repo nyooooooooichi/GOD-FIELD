@@ -1099,3 +1099,38 @@ body{background:#56b99f;color:#087e68}
 @media(max-width:700px){
   .gf-card .gf-card-stat{font-size:6px;line-height:10px;min-height:10px}
 }
+
+
+/* Ensure attack/defense values are visibly layered above the card artwork */
+.gf-card-stat{
+  display:block!important;
+  position:absolute!important;
+  top:3px!important;
+  right:3px!important;
+  left:auto!important;
+  bottom:auto!important;
+  z-index:20!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:calc(100% - 6px)!important;
+  height:auto!important;
+  min-height:14px!important;
+  padding:2px 4px!important;
+  margin:0!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+  background:#fff!important;
+  border:1px solid #54786b!important;
+  border-radius:3px!important;
+  text-align:right!important;
+  line-height:1.2!important;
+  font-size:9px!important;
+  font-weight:900!important;
+  white-space:nowrap!important;
+  text-shadow:none!important;
+}
+@media(max-width:700px){
+  .gf-card-stat{font-size:7px!important;min-height:12px!important;padding:1px 3px!important}
+}
