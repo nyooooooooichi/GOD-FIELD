@@ -992,8 +992,7 @@ body{background:#56b99f;color:#087e68}
 }
 
 
-/* Five-second opening sequence */
-#battle.gf-starting .self-player,
+/* Opening sequence: hide only the Pray button; keep the right-side nameplate visible. */
 #battle.gf-starting #prayBtn{
   visibility:hidden!important;
 }
