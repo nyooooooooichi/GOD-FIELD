@@ -1,4 +1,8 @@
 const $ = id => document.getElementById(id);
+const presenceSocket = typeof io === "function" ? io() : null;
+const modeCountLabels = {training:"trainingMode",hidden:"hiddenMode",duel:"duelMode"};
+function setModePresence(mode){if(presenceSocket)presenceSocket.emit("mode:set",mode);}
+if(presenceSocket){presenceSocket.on("mode:counts",counts=>{for(const [mode,id] of Object.entries(modeCountLabels)){const label=$(id)?.querySelector(".mode-count");if(label)label.textContent="預言者 "+(counts?.[mode]||0)+" 人";}});}
 const MAX_HAND=18, MAX_STAT=99;
 const TYPES=[
 {id:"w1",name:"ハチェット",kind:"weapon",attack:4,element:"none",art:"🪓"},
@@ -65,9 +69,9 @@ function draw(p,n=1){for(let i=0;i<n;i++)if(p.hand.length<MAX_HAND)p.hand.push(m
 function initialHand(){const weapons=TYPES.filter(c=>c.kind==="weapon"),armors=TYPES.filter(c=>c.kind==="armor");let h=[makeCard(weapons[Math.floor(Math.random()*weapons.length)]),makeCard(armors[Math.floor(Math.random()*armors.length)])];while(h.length<9)h.push(makeCard(TYPES[Math.floor(Math.random()*TYPES.length)]));return h;}
 function makePlayer(name){return {name,hp:40,mp:10,money:20,hand:initialHand(),miracles:[]};}
 function show(which){["home","modeScreen","battle","result"].forEach(id=>$(id).classList.toggle("hidden",id!==which));$("homeTopbar").classList.toggle("hidden",which!=="home");}
-function birth(){let name=$("prophetName").value.trim()||"預言者";$("prophetName").value=name;show("modeScreen");}
-function startGame(){clearTimeout(timer);let name=$("prophetName").value.trim()||"預言者";game={player:makePlayer(name),enemy:makePlayer("ユニレ"),turn:"player",turnNumber:1,over:false};phase="action";incoming=null;displayActor="player";playedCards={player:[],enemy:[]};selected.clear();show("battle");$("battleLog").textContent="神器を9枚授かりました。あなたの番です。";render();}
-function home(){clearTimeout(timer);show("home");}
+function birth(){let name=$("prophetName").value.trim()||"預言者";$("prophetName").value=name;setModePresence(null);show("modeScreen");}
+function startGame(){setModePresence("training");clearTimeout(timer);let name=$("prophetName").value.trim()||"預言者";game={player:makePlayer(name),enemy:makePlayer("ユニレ"),turn:"player",turnNumber:1,over:false};phase="action";incoming=null;displayActor="player";playedCards={player:[],enemy:[]};selected.clear();show("battle");$("battleLog").textContent="神器を9枚授かりました。あなたの番です。";render();}
+function home(){setModePresence(null);clearTimeout(timer);show("home");}
 function log(s){$("battleLog").textContent="";}
 function paintCardStack(host,cards,selectedCards=false){
  if(!host)return;host.replaceChildren();
@@ -206,7 +210,7 @@ function pray(){if($("prayBtn").disabled||!game||game.turn!=="player"||phase!=="
 function ended(){if(game.player.hp<=0||game.enemy.hp<=0){game.over=true;show("result");$("resultTitle").textContent=game.enemy.hp<=0?"勝利":"敗北";$("resultText").textContent=game.enemy.hp<=0?"ユニレを昇天させました。":"あなたは昇天しました。";return true;}return false;}
 function miracles(){let a=game?.player.miracles||[];$("modalTitle").textContent="起こした奇跡";$("modalBody").innerHTML=a.length?"<ul>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"<p>まだ奇跡を起こしていません。</p>";$("modal").classList.remove("hidden");}
 function rules(){$("modalTitle").textContent="教典 — 基本ルール";$("modalBody").innerHTML="<p><b>初期状態</b>：HP40・MP10・￥20・手札9枚。手札上限18枚。</p><ul><li>自分の番の開始時に神器を1枚授かります。</li><li>武器は1枚、追加攻撃（＋攻）は複数枚を組み合わせられます。追加攻撃だけでも攻撃できます。</li><li>奇跡はMPを消費しますが、使用しても手札からなくならず、MPがあれば繰り返し使えます。</li><li>攻撃を受けたら防具を複数枚使用できます。防具を使わない場合は許します。</li><li>武器を持っていないときに「祈る」を押すと、神器を1枚授かってターン終了します。</li><li>属性攻撃の防御可否は属性相性で決まります。光属性は通常の防具では防げず、闇属性はダメージが残ると昇天します。</li><li>手札上限は18枚です。</li></ul><p>※現在は1対1 CPU戦の試作版です。全神器・取引・複数人戦などは未実装です。</p>";$("modal").classList.remove("hidden");}
-$("startBtn").addEventListener("click",birth);$("modeBack").addEventListener("click",()=>show("home"));$("modeRulesBtn").addEventListener("click",rules);$("trainingMode").addEventListener("click",startGame);$("hiddenMode").addEventListener("click",()=>{ $("modalTitle").textContent="隠れ乱闘";$("modalBody").textContent="友達との対戦機能は現在準備中です。";$("modal").classList.remove("hidden");});$("duelMode").addEventListener("click",()=>{ $("modalTitle").textContent="真剣タイマン";$("modalBody").textContent="2人個人戦は現在準備中です。";$("modal").classList.remove("hidden");});$("homeBtn").addEventListener("click",home);$("againBtn").addEventListener("click",startGame);$("resultHomeBtn").addEventListener("click",home);
+$("startBtn").addEventListener("click",birth);$("modeBack").addEventListener("click",()=>{setModePresence(null);show("home");});$("modeRulesBtn").addEventListener("click",rules);$("trainingMode").addEventListener("click",startGame);$("hiddenMode").addEventListener("click",()=>{setModePresence("hidden"); $("modalTitle").textContent="隠れ乱闘";$("modalBody").textContent="友達との対戦機能は現在準備中です。";$("modal").classList.remove("hidden");});$("duelMode").addEventListener("click",()=>{setModePresence("duel"); $("modalTitle").textContent="真剣タイマン";$("modalBody").textContent="2人個人戦は現在準備中です。";$("modal").classList.remove("hidden");});$("homeBtn").addEventListener("click",home);$("againBtn").addEventListener("click",startGame);$("resultHomeBtn").addEventListener("click",home);
 $("brandHome").addEventListener("click",e=>{e.preventDefault();home();});$("rulesBtn").addEventListener("click",rules);$("battleRulesBtn").addEventListener("click",rules);$("rulesHomeBtn").addEventListener("click",rules);
 $("closeModal").addEventListener("click",()=>$("modal").classList.add("hidden"));$("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").classList.add("hidden");});
 $("prayBtn").addEventListener("click",pray);$("useItemBtn").addEventListener("click",act);$("playedPlayer").addEventListener("click",()=>{if(game&&game.turn==="player"&&selected.size)act();});$("playedEnemy").addEventListener("click",()=>{if(game&&game.turn==="player"&&phase==="defense"&&selected.size)act();});$("miraclesBtn").addEventListener("click",miracles);
