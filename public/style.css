@@ -1488,10 +1488,10 @@ body{background:#56b99f;color:#087e68}
 
 /* Shift only the left attacking side farther left; leave the opponent side unchanged. */
 .gf-action-display > .gf-action-column:first-child{
-  transform:translateX(-24px)!important;
+  transform:translateX(-48px)!important;
 }
 @media(max-width:700px){
   .gf-action-display > .gf-action-column:first-child{
-    transform:translateX(-12px)!important;
+    transform:translateX(-24px)!important;
   }
 }
