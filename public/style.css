@@ -1341,17 +1341,19 @@ body{background:#56b99f;color:#087e68}
 }
 
 
-/* Bring the opponent nameplate close to the player's nameplate */
-.enemy-player{top:29%!important}
+/* Center battle nameplates: bring the two labels closer together.
+   These are the labels above the played-card columns, not the HP panels. */
+.gf-action-column .gf-action-label{
+  transform:translateX(60px)!important;
+}
+.gf-opponent-column .gf-action-label{
+  transform:translateX(-220px)!important;
+}
 @media(max-width:700px){
-  .enemy-player{top:27%!important}
-  .self-player{top:42%!important}
-}
-@media(max-width:700px) and (orientation:landscape){
-  .enemy-player{top:24%!important}
-  .self-player{top:39%!important}
-}
-@media(max-height:560px) and (max-width:700px) and (orientation:portrait){
-  .enemy-player{top:25%!important}
-  .self-player{top:39%!important}
+  .gf-action-column .gf-action-label{
+    transform:translateX(12px)!important;
+  }
+  .gf-opponent-column .gf-action-label{
+    transform:translateX(-88px)!important;
+  }
 }
