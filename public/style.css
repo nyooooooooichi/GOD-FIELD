@@ -948,3 +948,24 @@ body{background:#56b99f;color:#087e68}
     transform:translateX(-68px)!important;
   }
 }
+
+
+/* Enlarge only the opponent name badge */
+.gf-opponent-column .gf-action-label{
+  width:280px!important;
+  min-width:280px!important;
+  max-width:280px!important;
+  height:36px!important;
+  flex-basis:36px!important;
+  font-size:16px!important;
+}
+@media(max-width:700px){
+  .gf-opponent-column .gf-action-label{
+    width:min(210px,100%)!important;
+    min-width:min(210px,100%)!important;
+    max-width:210px!important;
+    height:30px!important;
+    flex-basis:30px!important;
+    font-size:12px!important;
+  }
+}
