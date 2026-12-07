@@ -1054,3 +1054,14 @@ body{background:#56b99f;color:#087e68}
     line-height:1.8!important;
   }
 }
+
+
+/* Shift only the player's own name badge slightly to the right */
+.gf-action-column .gf-action-label{
+  transform:translateX(18px)!important;
+}
+@media(max-width:700px){
+  .gf-action-column .gf-action-label{
+    transform:translateX(8px)!important;
+  }
+}
