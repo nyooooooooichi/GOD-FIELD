@@ -799,3 +799,19 @@ body{background:#56b99f;color:#087e68}
 .mode-card:active{
   filter:brightness(.78)!important;
 }
+
+
+/* Correct hover behavior: normal brightness at rest, brighter than 100% on hover */
+.mode-card,
+.mode-card.mode-hidden{
+  filter:brightness(1)!important;
+  transition:filter .16s ease,transform .16s ease;
+}
+.mode-card:hover,
+.mode-card:focus-visible,
+.mode-card:active,
+.mode-card.mode-hidden:hover,
+.mode-card.mode-hidden:focus-visible,
+.mode-card.mode-hidden:active{
+  filter:brightness(1.2)!important;
+}
