@@ -992,10 +992,9 @@ body{background:#56b99f;color:#087e68}
 }
 
 
-/* During the opening, hide only the left central nameplate; keep the right one visible. */
-#battle.gf-starting .gf-action-column:not(.gf-opponent-column) .gf-action-label{
-  visibility:hidden!important;
-}
+/* During the opening, hide both player panels on the left; keep the central right nameplate visible. */
+#battle.gf-starting .enemy-player,
+#battle.gf-starting .self-player,
 #battle.gf-starting #prayBtn{
   visibility:hidden!important;
 }
@@ -1343,18 +1342,18 @@ body{background:#56b99f;color:#087e68}
 }
 
 
-/* Leave enough center space between the two nameplates for the attack arrow. */
+/* Increase the gap between the two central action nameplates. */
 .gf-action-column .gf-action-label{
-  transform:translateX(10px)!important;
+  transform:translateX(-35px)!important;
 }
 .gf-opponent-column .gf-action-label{
-  transform:translateX(-120px)!important;
+  transform:translateX(35px)!important;
 }
 @media(max-width:700px){
   .gf-action-column .gf-action-label{
-    transform:translateX(4px)!important;
+    transform:translateX(-20px)!important;
   }
   .gf-opponent-column .gf-action-label{
-    transform:translateX(-48px)!important;
+    transform:translateX(20px)!important;
   }
 }
