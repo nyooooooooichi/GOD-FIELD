@@ -1505,3 +1505,28 @@ body{background:#56b99f;color:#087e68}
   margin-top:0!important;
   translate:0 0!important;
 }
+
+
+/* Lock both nameplate borders to identical outer heights. */
+.gf-action-display .gf-action-column > .gf-action-label,
+.gf-action-display .gf-opponent-column > .gf-action-label{
+  box-sizing:border-box!important;
+  display:flex!important;
+  height:34px!important;
+  min-height:34px!important;
+  max-height:34px!important;
+  flex:0 0 34px!important;
+  padding-top:0!important;
+  padding-bottom:0!important;
+  border-top-width:2px!important;
+  border-bottom-width:2px!important;
+}
+@media(max-width:700px){
+  .gf-action-display .gf-action-column > .gf-action-label,
+  .gf-action-display .gf-opponent-column > .gf-action-label{
+    height:28px!important;
+    min-height:28px!important;
+    max-height:28px!important;
+    flex:0 0 28px!important;
+  }
+}
