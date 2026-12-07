@@ -787,3 +787,15 @@ body{background:#56b99f;color:#087e68}
 .mode-card:active{
   filter:brightness(1);
 }
+
+
+/* Match reference: all mode cards are normal at rest; hovered card dims */
+.mode-card{
+  filter:brightness(1)!important;
+  transition:filter .16s ease,transform .16s ease;
+}
+.mode-card:hover,
+.mode-card:focus-visible,
+.mode-card:active{
+  filter:brightness(.78)!important;
+}
