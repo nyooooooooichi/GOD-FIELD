@@ -1484,3 +1484,14 @@ body{background:#56b99f;color:#087e68}
 @media(max-width:700px){
   .enemy-player{top:18%!important}
 }
+
+
+/* Shift only the left attacking side farther left; leave the opponent side unchanged. */
+.gf-action-display > .gf-action-column:first-child{
+  transform:translateX(-24px)!important;
+}
+@media(max-width:700px){
+  .gf-action-display > .gf-action-column:first-child{
+    transform:translateX(-12px)!important;
+  }
+}
