@@ -1341,19 +1341,18 @@ body{background:#56b99f;color:#087e68}
 }
 
 
-/* Center battle nameplates: bring the two labels closer together.
-   These are the labels above the played-card columns, not the HP panels. */
+/* Leave enough center space between the two nameplates for the attack arrow. */
 .gf-action-column .gf-action-label{
-  transform:translateX(60px)!important;
+  transform:translateX(10px)!important;
 }
 .gf-opponent-column .gf-action-label{
-  transform:translateX(-220px)!important;
+  transform:translateX(-120px)!important;
 }
 @media(max-width:700px){
   .gf-action-column .gf-action-label{
-    transform:translateX(12px)!important;
+    transform:translateX(4px)!important;
   }
   .gf-opponent-column .gf-action-label{
-    transform:translateX(-88px)!important;
+    transform:translateX(-48px)!important;
   }
 }
