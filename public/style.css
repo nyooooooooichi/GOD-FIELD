@@ -844,3 +844,70 @@ body{background:#56b99f;color:#087e68}
 .mode-screen .mode-card:hover {
   filter: brightness(1.2) !important;
 }
+
+
+/* Prophet name badges: fixed-width oval labels near the top of the battlefield */
+.gf-action-display{
+  top:19px!important;
+  bottom:auto!important;
+  height:270px;
+  align-items:flex-start!important;
+}
+.gf-action-column{
+  justify-content:flex-start!important;
+}
+.gf-action-label{
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 30px;
+  width:160px;
+  min-width:160px;
+  max-width:160px;
+  height:30px;
+  margin:0 0 8px!important;
+  padding:0 10px;
+  border:2px solid #4b9b86;
+  border-radius:999px;
+  background:rgba(240,255,246,.96);
+  color:#286e5e!important;
+  font-size:14px!important;
+  font-weight:900;
+  line-height:1;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  text-shadow:none!important;
+}
+.gf-played-side{
+  height:calc(100% - 38px)!important;
+  justify-content:flex-start!important;
+}
+@media(max-width:700px){
+  .gf-action-display{
+    top:19px!important;
+    bottom:auto!important;
+    height:26%;
+    align-items:flex-start!important;
+  }
+  .gf-action-column{justify-content:flex-start!important}
+  .gf-action-label{
+    flex-basis:26px;
+    width: min(120px,100%);
+    min-width:0;
+    max-width:120px;
+    height:26px;
+    margin:0 0 5px!important;
+    padding:0 6px;
+    font-size:10px!important;
+    border-width:1.5px;
+  }
+  .gf-played-side{
+    height:calc(100% - 31px)!important;
+    justify-content:flex-start!important;
+  }
+}
+@media(max-height:650px){
+  .gf-action-display{top:19px!important;bottom:auto!important}
+}
