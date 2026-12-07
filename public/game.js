@@ -166,14 +166,12 @@ function renderSelectedCards(){
 function layoutPlayerPanels(){
  const field=document.querySelector(".gf-field");
  if(!field)return;
- const panels=[...field.querySelectorAll(":scope > .gf-player")];
- const count=panels.length;
- if(!count)return;
  const mobile=window.matchMedia("(max-width:700px)").matches;
- const end=mobile?42:39;
- const gap=count<=1?0:(mobile?34/(count-1):Math.max(9,15-3*(count-2)));
- const start=count<=1?24:end-gap*(count-1);
- panels.forEach((panel,index)=>panel.style.setProperty("top",String(start+gap*index)+"%","important"));
+ const enemy=field.querySelector(":scope > .enemy-player");
+ const self=field.querySelector(":scope > .self-player");
+ // Keep the player's own nameplate fixed; move only the opponent's plate closer.
+ if(self)self.style.setProperty("top",mobile?"42%":"39%","important");
+ if(enemy)enemy.style.setProperty("top",mobile?"18%":"29%","important");
 }
 window.addEventListener("resize",layoutPlayerPanels);
 function render(){
