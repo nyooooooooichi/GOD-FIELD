@@ -968,3 +968,40 @@ body{background:#56b99f;color:#087e68}
     max-width:180px!important;
   }
 }
+
+
+/* Keep the prophet badge in place; move only the opponent badge toward the center */
+.gf-action-display{
+  left:2.5%!important;
+  right:2.5%!important;
+  width:auto!important;
+  max-width:none!important;
+  transform:none!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  column-gap:28px!important;
+}
+.gf-action-column{
+  align-items:flex-start!important;
+}
+.gf-action-column:first-child .gf-action-label{
+  transform:none!important;
+}
+.gf-opponent-column .gf-action-label{
+  transform:translateX(-100px)!important;
+}
+@media(max-width:700px){
+  .gf-action-display{
+    left:3%!important;
+    right:3%!important;
+    width:auto!important;
+    max-width:none!important;
+    transform:none!important;
+    column-gap:8px!important;
+  }
+  .gf-action-column:first-child .gf-action-label{
+    transform:none!important;
+  }
+  .gf-opponent-column .gf-action-label{
+    transform:translateX(-42px)!important;
+  }
+}
