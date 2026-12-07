@@ -85,16 +85,16 @@ function startGame(){
   startSequenceTimers.push(setTimeout(()=>{
    if(!game||game.over)return;
    if(game.player.hand.length<MAX_HAND){game.player.hand.push(card);render();}
-  },500*(index+1)));
+  },400*(index+1)));
  });
  startSequenceTimers.push(setTimeout(()=>{
   banner.classList.remove("gf-start-show");banner.classList.add("gf-start-hide");
- },5000));
+ },3600));
  startSequenceTimers.push(setTimeout(()=>{
   banner.classList.add("hidden");banner.classList.remove("gf-start-hide");
   battle.classList.remove("gf-starting");self.classList.remove("gf-intro-hidden");pray.classList.remove("gf-intro-hidden");
   $("battleLog").textContent="神器を9枚授かりました。あなたの番です。";render();
- },5550));
+ },4000));
 }
 function home(){setModePresence(null);clearTimeout(timer);startSequenceTimers.forEach(clearTimeout);startSequenceTimers=[];$("battle")?.classList.remove("gf-starting");$("playerPanel")?.classList.remove("gf-intro-hidden");$("prayBtn")?.classList.remove("gf-intro-hidden");$("battleBanner")?.classList.add("hidden");show("home");}
 function log(s){$("battleLog").textContent="";}
