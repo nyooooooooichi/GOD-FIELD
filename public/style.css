@@ -992,9 +992,10 @@ body{background:#56b99f;color:#087e68}
 }
 
 
-/* Opening sequence: hide both left-side player nameplates, but keep the right-side nameplate visible. */
-#battle.gf-starting .enemy-player,
-#battle.gf-starting .self-player,
+/* During the opening, hide only the left central nameplate; keep the right one visible. */
+#battle.gf-starting .gf-action-column:not(.gf-opponent-column) .gf-action-label{
+  visibility:hidden!important;
+}
 #battle.gf-starting #prayBtn{
   visibility:hidden!important;
 }
