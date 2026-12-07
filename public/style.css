@@ -937,3 +937,14 @@ body{background:#56b99f;color:#087e68}
     transform:translateX(-42px)!important;
   }
 }
+
+
+/* Bring only the opponent badge further toward the prophet badge */
+.gf-opponent-column .gf-action-label{
+  transform:translateX(-160px)!important;
+}
+@media(max-width:700px){
+  .gf-opponent-column .gf-action-label{
+    transform:translateX(-68px)!important;
+  }
+}
