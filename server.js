@@ -93,7 +93,8 @@ io.on("connection", socket => {
     socket.emit("room:created", { ...roomSummary(room), isHost: true }); publishRoom(room);
   });
   socket.on("room:join", ({ roomId, name }) => {
-    const code = String(roomId || "").trim().toUpperCase(), room = rooms.get(code);
+    const code = String(roomId ?? ""), room = rooms.get(code);
+     if (!code.length || Array.from(code).length > 64) return socket.emit("room:error", { message: "ルームコードは1〜64文字で入力してください。" });
     if (!room) return socket.emit("room:error", { message: "部屋が見つかりません。コードを確認してください。" });
     if (room.state) return socket.emit("room:error", { message: "この対戦は既に始まっています。" });
     if (room.players.length >= MAX_ROOM_PLAYERS) return socket.emit("room:error", { message: "この部屋は満員です（最大9人）。" });
