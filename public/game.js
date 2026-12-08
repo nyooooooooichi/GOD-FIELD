@@ -182,9 +182,10 @@ function paintCardStack(host,cards,selectedCards=false){
  const cardHeight=mobile?57:76,defaultStep=mobile?22:29;
  const ownStack=host.id==="playedPlayer";
  const pray=$("prayBtn"),hostRect=host.getBoundingClientRect(),prayRect=ownStack?pray?.getBoundingClientRect():null;
- const measured=prayRect?prayRect.top-hostRect.top-6:0;
+ const topGap=mobile?10:14;
+ const measured=prayRect?prayRect.top-hostRect.top-6-topGap:0;
  const actionDisplay=document.querySelector(".gf-action-display");
- const opponentLimit=actionDisplay?Math.max(cardHeight,actionDisplay.clientHeight-(mobile?36:44)):(mobile?140:200);
+ const opponentLimit=actionDisplay?Math.max(cardHeight,actionDisplay.clientHeight-(mobile?46:58)):(mobile?140:200);
  const available=ownStack?(measured>cardHeight?measured:(mobile?140:200)):opponentLimit;
  const stackLimit=Math.max(cardHeight,Math.min(mobile?180:230,available));
  const step=list.length>1?Math.min(defaultStep,(stackLimit-cardHeight)/(list.length-1)):defaultStep;
