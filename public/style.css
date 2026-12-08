@@ -1783,3 +1783,43 @@ body{background:#56b99f;color:#087e68}
 @media(max-width:700px){
   .gf-field > .gf-card-info{width:min(270px,64%)!important}
 }
+
+
+/* Repeated cards cascade downward with a small diagonal offset. */
+.gf-action-column .gf-played-side,
+.gf-opponent-column .gf-played-side{
+  display:flex!important;
+  flex-direction:column!important;
+  flex-wrap:nowrap!important;
+  justify-content:flex-start!important;
+  gap:0!important;
+  overflow:visible!important;
+  min-height:0!important;
+}
+.gf-action-column .gf-played-card,
+.gf-opponent-column .gf-played-card{
+  position:relative!important;
+  left:calc(var(--stack-index,0)*10px)!important;
+  z-index:calc(1 + var(--stack-index,0))!important;
+  width:164px!important;
+  height:76px!important;
+  min-height:76px!important;
+  flex:0 0 76px!important;
+  margin-top:-47px!important;
+  box-sizing:border-box!important;
+}
+.gf-action-column .gf-played-card:first-child,
+.gf-opponent-column .gf-played-card:first-child{
+  margin-top:0!important;
+}
+@media(max-width:700px){
+  .gf-action-column .gf-played-card,
+  .gf-opponent-column .gf-played-card{
+    left:calc(var(--stack-index,0)*7px)!important;
+    width:118px!important;
+    height:57px!important;
+    min-height:57px!important;
+    flex:0 0 57px!important;
+    margin-top:-35px!important;
+  }
+}
