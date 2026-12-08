@@ -31,13 +31,17 @@ const TYPES=[
 {id:"mt",name:"＜大木＞",kind:"miracle",mpCost:3,attack:6,element:"wood",art:"🌳"},
 {id:"me",name:"＜岩＞",kind:"miracle",mpCost:4,attack:8,element:"earth",art:"⛰"},
 {id:"ml",name:"＜泉＞",kind:"miracle",mpCost:7,heal:10,art:"💧"},
-{id:"md",name:"＜闇＞",kind:"miracle",mpCost:5,attack:5,element:"dark",art:"☾"}
+{id:"md",name:"＜闇＞",kind:"miracle",mpCost:5,attack:5,element:"dark",art:"☾"},
+{id:"tradeExchange",name:"両替",kind:"trade",art:"⚖"},
+{id:"tradeSell",name:"売る",kind:"trade",art:"↗"},
+{id:"tradeBuy",name:"買う",kind:"trade",art:"↙"}
 ];
+const CARD_PRICES={w1:2,w2:4,wf:5,ww:4,wt:15,we:25,wl:15,wd:20,p5:5,p8:8,a4:4,a7:7,af:10,aw:10,at:6,heal:1,mp:1,cash:5,mp10:3,tradeExchange:5,tradeSell:5,tradeBuy:5};
 let game=null,timer=null,startSequenceTimers=[],selected=new Set(),phase="action",incoming=null,playedCards={player:[],enemy:[]},displayActor="player",handDealing=false;
 
 function cardInfoText(c){
  const elements={none:"無属性",fire:"火属性",water:"水属性",wood:"木属性",earth:"土属性",light:"光属性",dark:"闇属性"};
- const kinds={weapon:"武器",plus:"追加攻撃",armor:"防具",miracle:"奇跡",misc:"その他"};
+ const kinds={weapon:"武器",plus:"追加攻撃",armor:"防具",miracle:"奇跡",misc:"その他",trade:"取引"};
  const lines=[];
  if(c.attack!==undefined)lines.push((c.kind==="plus"?"追加攻撃力":"攻撃力")+"："+c.attack);
  if(c.defense!==undefined)lines.push("防御力："+c.defense);
@@ -45,6 +49,7 @@ function cardInfoText(c){
  if(c.heal)lines.push("効果：HPを"+c.heal+"回復");
  if(c.mp)lines.push("効果：MPを"+c.mp+"回復");
  if(c.money)lines.push("効果：所持金を"+c.money+"増加");
+ if(c.kind==="trade")lines.push("効果：ゴッドフィールドの取引神器。価格：￥"+(c.price??5));
  if(c.kind==="weapon")lines.push("効果：攻撃時に使用する。追加攻撃と組み合わせ可能。");
  if(c.kind==="plus")lines.push("効果：武器と同時に使うと攻撃力を加算。複数枚使用可能。");
  if(c.kind==="armor")lines.push("効果：攻撃を受けた時に使用し、防御力分のダメージを軽減。");
@@ -85,7 +90,35 @@ function showCardInfo(c){
  alignCardInfoToNameplate();box.classList.add("visible");
 }
 function hideCardInfo(){$("cardInfo")?.classList.remove("visible");}
-function makeCard(t){return {...t,uid:String(Date.now())+Math.random()};}
+function makeCard(t){return {...t,price:CARD_PRICES[t.id]??(t.kind==="miracle"?0:5),uid:String(Date.now())+Math.random()};}
+function cardPrice(c){return Number(c?.price??CARD_PRICES[c?.id]??(c?.kind==="miracle"?0:5));}
+function tradeModal(title,description){$("modalTitle").textContent=title;$("modalBody").replaceChildren();const p=document.createElement("p");p.textContent=description;$("modalBody").append(p);$("modal").classList.remove("hidden");return $("modalBody");}
+function tradeButton(parent,label,action){const b=document.createElement("button");b.type="button";b.className="end-btn";b.textContent=label;b.addEventListener("click",action);parent.append(b);return b;}
+function finishSoloTrade(card){consume(game.player,[card]);selected.clear();$("modal").classList.add("hidden");render();if(game.player.hp<=0){ended();return;}endPlayer();}
+function tradeCharge(payer,receiver,amount){let left=Math.max(0,amount);const yen=Math.min(payer.money,left);payer.money-=yen;left-=yen;const mp=Math.min(payer.mp,left);payer.mp-=mp;left-=mp;if(left>0)payer.hp=Math.max(0,payer.hp-left);receiver.money=Math.min(MAX_STAT,receiver.money+amount);}
+function startSoloTrade(card){
+ const p=game.player,e=game.enemy;
+ if(card.id==="tradeExchange"){
+  const body=tradeModal("両替","HP・MP・お金を1対1で自由に振り分けます。合計値は変わりません。"),total=p.hp+p.mp+p.money;
+  const fields=document.createElement("div");fields.className="gf-trade-fields";const inputs={};
+  for(const [key,label,value] of [["hp","HP",p.hp],["mp","MP",p.mp],["money","お金",p.money]]){const wrap=document.createElement("label");wrap.textContent=label+"（現在 "+value+"）";const input=document.createElement("input");input.type="number";input.min="0";input.max="99";input.value=value;wrap.append(input);fields.append(wrap);inputs[key]=input;}
+  const note=document.createElement("p");note.textContent="振り分け合計："+total;fields.append(note);body.append(fields);
+  tradeButton(body,"両替する",()=>{const hp=Number(inputs.hp.value),mp=Number(inputs.mp.value),money=Number(inputs.money.value);if([hp,mp,money].some(v=>!Number.isInteger(v)||v<0||v>99)||hp+mp+money!==total){note.textContent="合計を"+total+"に合わせてください（各値0〜99）。";return;}p.hp=hp;p.mp=mp;p.money=money;finishSoloTrade(card);});
+  tradeButton(body,"キャンセル",()=>$("modal").classList.add("hidden"));return;
+ }
+ if(card.id==="tradeSell"){
+  const body=tradeModal("売る","売りつける神器を1枚選択してください。相手は代金を支払います。");
+  p.hand.filter(c=>c.uid!==card.uid).forEach(item=>tradeButton(body,item.name+"　￥"+cardPrice(item),()=>{const i=p.hand.findIndex(c=>c.uid===item.uid);if(i<0)return;p.hand.splice(i,1);e.hand.push(item);tradeCharge(e,p,cardPrice(item));finishSoloTrade(card);log(item.name+"を相手に売りつけました。");}));
+  tradeButton(body,"キャンセル",()=>$("modal").classList.add("hidden"));return;
+ }
+ if(card.id==="tradeBuy"){
+  if(!e.hand.length){log("相手の手札に神器がありません。");return;}
+  const item=e.hand[Math.floor(Math.random()*e.hand.length)],price=cardPrice(item),body=tradeModal("買う","相手の手札から選ばれた神器："+item.name+"（￥"+price+"）");
+  if(p.money<price){const msg=document.createElement("p");msg.textContent="貧乏：お金が足りないため購入できません。";body.append(msg);tradeButton(body,"閉じる",()=>finishSoloTrade(card));return;}
+  tradeButton(body,"購入する",()=>{p.money-=price;e.money=Math.min(MAX_STAT,e.money+price);const i=e.hand.findIndex(c=>c.uid===item.uid);if(i>=0){e.hand.splice(i,1);p.hand.push(item);}finishSoloTrade(card);log(item.name+"を￥"+price+"で購入しました。");});
+  tradeButton(body,"買わない",()=>{finishSoloTrade(card);log("購入を見送りました。");});return;
+ }
+}
 function draw(p,n=1){
  const handEl=p===game?.player&&!handDealing?$("hand"):null;
  const before=handEl?new Map([...handEl.querySelectorAll(".gf-card")].map(el=>[el.dataset.cardUid,el.getBoundingClientRect()])):null;
@@ -174,7 +207,7 @@ function cardStatText(c){
  if(c.attack!==undefined)stats.push((c.kind==="plus"?"＋攻":"攻")+c.attack);
  if(c.defense!==undefined)stats.push("守"+c.defense);
  if(stats.length)return stats.join("　");
- return c.kind!=="miracle"&&c.mpCost!==undefined?"MP"+c.mpCost:c.heal?"HP+"+c.heal:c.mp?"MP+"+c.mp:c.money?"￥+"+c.money:"神器";
+ return c.kind==="trade"?"￥"+cardPrice(c):c.kind!=="miracle"&&c.mpCost!==undefined?"MP"+c.mpCost:c.heal?"HP+"+c.heal:c.mp?"MP+"+c.mp:c.money?"￥+"+c.money:"神器";
 }
 function cardElementClass(c){return "gf-element-"+(c.element&&c.element!=="none"?c.element:"none");}
 function paintCardStack(host,cards,selectedCards=false){
@@ -347,14 +380,15 @@ function render(){
 function toggle(id){if(!game||game.turn!=="player"||game.over)return;let c=game.player.hand.find(x=>x.uid===id);if(!c)return;
  if(phase==="defense"&&(c.kind!=="armor"||(incoming&&!canBlock(incoming.a.element,c.element||"none"))))return;if(phase==="action"&&c.kind==="armor")return;
  if(c.kind==="miracle"&&game.player.mp<c.mpCost){log("MPが足りません。");return;}
- if(selected.has(id))selected.delete(id);else if(phase==="action"&&c.kind==="weapon"){const plus=[...selected].filter(uid=>game.player.hand.some(x=>x.uid===uid&&x.kind==="plus"));selected.clear();plus.forEach(uid=>selected.add(uid));selected.add(id);}else if(phase==="action"&&["miracle","misc"].includes(c.kind)){selected.clear();selected.add(id);}else selected.add(id);render();}
+ if(selected.has(id))selected.delete(id);else if(phase==="action"&&c.kind==="weapon"){const plus=[...selected].filter(uid=>game.player.hand.some(x=>x.uid===uid&&x.kind==="plus"));selected.clear();plus.forEach(uid=>selected.add(uid));selected.add(id);}else if(phase==="action"&&["miracle","misc","trade"].includes(c.kind)){selected.clear();selected.add(id);}else selected.add(id);render();}
 function consume(p,cards,refill=true){let removed=0;cards.forEach(c=>{let i=p.hand.findIndex(x=>x.uid===c.uid);if(i>=0){p.hand.splice(i,1);removed++;}});if(refill)draw(p,removed);return removed;}
 function buildAttack(cards){let power=cards.reduce((n,c)=>n+(c.attack||0),0),els=[...new Set(cards.map(c=>c.element||"none"))],element=els.length===1?els[0]:"none";
  if(els.includes("light")&&els.every(x=>["light","fire","water","wood","earth"].includes(x)))element=els.find(x=>x!=="light")||"light";
  return {power,element,source:cards.map(c=>c.name).join("＋")};}
 function act(){if(!game)return;if(phase==="defense"){defend([...selected].map(id=>game.player.hand.find(c=>c.uid===id)).filter(Boolean));return;}
- let chosen=[...selected].map(id=>game.player.hand.find(c=>c.uid===id)).filter(Boolean),main=chosen.find(c=>["weapon","miracle","misc"].includes(c.kind));
- if(!main){log("武器と追加攻撃を組み合わせるか、使用する神器を選択してください。");return;}
+ let chosen=[...selected].map(id=>game.player.hand.find(c=>c.uid===id)).filter(Boolean),main=chosen.find(c=>["weapon","miracle","misc","trade"].includes(c.kind));
+ if(!main){log("使用する神器を選択してください。");return;}
+ if(main.kind==="trade"){startSoloTrade(main);return;}
  if(main.kind==="weapon"){let weapon=main,used=[weapon,...chosen.filter(c=>c.kind==="plus")],a=buildAttack(used);consume(game.player,used);selected.clear();render();log(main.name+"で攻撃。攻"+a.power);attack(a,"player",used);}
  else if(main.kind==="miracle"){if(game.player.mp<main.mpCost){log("MPが足りません。");return;}game.player.mp-=main.mpCost;main.usedMiracle=true;learnMiracle(game.player,main.name);let plus=chosen.filter(c=>c.kind==="plus");consume(game.player,plus);draw(game.player,1);selected.clear();render();log(main.name+"を発動。");if(main.heal){recoverStats(game.player,"playerPanel",main.heal,0);endPlayer();}else attack(buildAttack([main,...plus]),"player",[main,...plus]);}
  else{showPlayedCards("player",[main]);consume(game.player,[main]);if(main.heal||main.mp)recoverStats(game.player,"playerPanel",main.heal||0,main.mp||0);if(main.money)game.player.money=Math.min(MAX_STAT,game.player.money+main.money);selected.clear();log(main.name+"を使用。");endPlayer();}}
@@ -551,7 +585,7 @@ function multiRender(){
  const isMyTurn=!!current&&current.socketId===presenceSocket?.id&&!multiGame.over;
  const defending=!!multiGame.pending&&multiGame.pending.targetIndex===mine&&isMyTurn;
  const own=multiGame.players[mine];
- (own?.hand||[]).forEach(card=>{
+ (own?.hand||[]).slice().sort((a,b)=>{const order=c=>c.kind==="trade"?0:(c.kind==="weapon"||c.kind==="plus")?1:c.kind==="armor"?2:3;return order(a)-order(b);}).forEach(card=>{
   const b=document.createElement("button");b.type="button";b.className="multi-card"+(multiSelected.has(card.uid)?" selected":"");
   const title=document.createElement("b");title.textContent=card.name;
   const stat=document.createElement("small");stat.textContent=cardStatText(card);
@@ -583,13 +617,44 @@ function multiRemoveCards(player,cards,refill=true){
  player.hand=player.hand.filter(c=>!ids.has(c.uid));
  if(refill)multiDraw(player,before-player.hand.length);
 }
+
+function multiStartTrade(card,actor){
+ const p=multiGame.players[actor],others=multiGame.players.map((x,i)=>({x,i})).filter(v=>v.i!==actor&&v.x.alive&&v.x.hp>0);
+ if(card.id==="tradeExchange"){
+  const total=p.hp+p.mp+p.money,hp=Number(window.prompt("両替：新しいHP（合計 "+total+"）",String(p.hp)));
+  if(!Number.isInteger(hp)||hp<0||hp>99)return;
+  const mp=Number(window.prompt("両替：新しいMP",String(p.mp)));
+  if(!Number.isInteger(mp)||mp<0||mp>99)return;
+  const money=total-hp-mp;if(money<0||money>99){multiSetStatus("合計値が不正です。");return;}
+  p.hp=hp;p.mp=mp;p.money=money;multiRemoveCards(p,[card]);multiAdvance(actor);multiSelected.clear();multiSend();return;
+ }
+ const target=Number(window.prompt("対象プレイヤー番号を入力：\n"+others.map(v=>(v.i+1)+". "+v.x.name).join("\n"),String((others[0]?.i??-1)+1)));
+ if(!Number.isInteger(target)||!others.some(v=>v.i===target-1))return;
+ const targetIndex=target-1;
+ if(card.id==="tradeBuy"){presenceSocket.emit("game:trade:buy",{targetIndex,tradeUid:card.uid});return;}
+ if(card.id==="tradeSell"){
+  const candidates=p.hand.filter(c=>c.uid!==card.uid);if(!candidates.length)return;
+  const choice=Number(window.prompt("売る神器の番号：\n"+candidates.map((c,i)=>(i+1)+". "+c.name+" ￥"+cardPrice(c)).join("\n"),"1"));
+  if(!Number.isInteger(choice)||choice<1||choice>candidates.length)return;
+  presenceSocket.emit("game:trade:sell",{targetIndex,tradeUid:card.uid,itemUid:candidates[choice-1].uid,replacementCard:makeCard(TYPES[Math.floor(Math.random()*TYPES.length)])});
+ }
+}
+function showMultiTradeOffer(offer){
+ const body=tradeModal("買う","相手の神器："+offer.card.name+"（￥"+offer.price+"）"),p=multiGame?.players?.[offer.buyerIndex];
+ const replacement=()=>makeCard(TYPES[Math.floor(Math.random()*TYPES.length)]);
+ if(!p||p.money<offer.price){const note=document.createElement("p");note.textContent="貧乏：お金が足りないため購入できません。";body.append(note);tradeButton(body,"閉じる",()=>presenceSocket.emit("game:trade:accept",{accept:false,replacementCard:replacement()}));return;}
+ tradeButton(body,"購入する",()=>presenceSocket.emit("game:trade:accept",{accept:true,replacementCard:replacement()}));
+ tradeButton(body,"買わない",()=>presenceSocket.emit("game:trade:accept",{accept:false,replacementCard:replacement()}));
+}
+
 function multiUse(){
  if(!multiGame||multiGame.over||multiGame.pending)return;
  const actor=multiGame.turnIndex,p=multiGame.players[actor];
  if(p.socketId!==presenceSocket?.id)return;
  const chosen=p.hand.filter(c=>multiSelected.has(c.uid));
- const main=chosen.find(c=>["weapon","miracle","misc"].includes(c.kind));
- if(!main){multiSetStatus("使用する武器・奇跡・その他の神器を選択してください。");return;}
+ const main=chosen.find(c=>["weapon","miracle","misc","trade"].includes(c.kind));
+ if(!main){multiSetStatus("使用する神器を選択してください。");return;}
+ if(main.kind==="trade"){multiStartTrade(main,actor);return;}
  if(main.kind==="weapon"){
   if(multiTargetIndex<0||multiTargetIndex===actor||!multiGame.players[multiTargetIndex]?.alive)return;
   const used=[main,...chosen.filter(c=>c.kind==="plus")],attackInfo=buildAttack(used);
@@ -652,6 +717,7 @@ if(presenceSocket){
  presenceSocket.on("room:started",()=>{show("multiScreen");multiSetStatus("対戦開始！");});
  presenceSocket.on("room:ended",d=>{multiGame=null;multiSetStatus(d?.message||"対戦は終了しました。");show("roomScreen");});
  presenceSocket.on("game:state",state=>{multiGame=state;multiSelected.clear();multiRender();show("multiScreen");});
+ presenceSocket.on("game:trade:offer",offer=>showMultiTradeOffer(offer));
 }
 $("enterRoomBtn").addEventListener("click",roomCreateOrJoin);
 $("roomEntryBack").addEventListener("click",()=>{show("modeScreen");setModePresence("hidden");});
