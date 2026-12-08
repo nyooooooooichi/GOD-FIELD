@@ -599,11 +599,11 @@ function multiUse(){
  }
  if(main.kind==="miracle"){
   if(p.mp<main.mpCost){multiSetStatus("MPが足りません。");return;}
+  if(!main.heal&&(multiTargetIndex<0||multiTargetIndex===actor||!multiGame.players[multiTargetIndex]?.alive)){multiSetStatus("攻撃対象を選択してください。");return;}
   p.mp-=main.mpCost;main.usedMiracle=true;learnMiracle(p,main.name);
   const plus=chosen.filter(c=>c.kind==="plus");multiRemoveCards(p,plus);multiDraw(p,1);
   if(main.heal){p.hp=Math.min(MAX_STAT,p.hp+main.heal);multiAdvance(actor);}
   else{
-   if(multiTargetIndex<0||multiTargetIndex===actor||!multiGame.players[multiTargetIndex]?.alive){multiSetStatus("攻撃対象を選択してください。");return;}
    const attackInfo=buildAttack([main,...plus]);
    multiGame.pending={attackerIndex:actor,targetIndex:multiTargetIndex,attack:attackInfo,cards:[main,...plus].map(c=>({name:c.name,kind:c.kind,attack:c.attack,element:c.element,art:c.art}))};
    multiGame.turnIndex=multiTargetIndex;
