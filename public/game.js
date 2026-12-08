@@ -413,7 +413,7 @@ function defend(armors){
  if(!incoming||incoming.target!=="player"||game.turn!=="player")return;
  const attackInfo=incoming,used=(armors||[]).map(c=>({...c}));
  playedCards.player=used;renderActionSides();game.turn="resolving";selected.clear();render();
- showBattleCue(used.length?"防御！":"攻撃を受ける！",used.length?"defense":"impact");
+ showBattleCue(used.length?"防御！":"許す",used.length?"defense":"impact");
  setTimeout(()=>{
   if(!game||game.over||incoming!==attackInfo)return;
   consume(game.player,used);
