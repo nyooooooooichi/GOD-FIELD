@@ -1773,3 +1773,13 @@ body{background:#56b99f;color:#087e68}
   .gf-action-column .gf-played-card .gf-played-stats,
   .gf-opponent-column .gf-played-card .gf-played-stats{font-size:7px!important;padding:0 2px!important}
 }
+
+
+/* Wider explanation panel, centered on the action nameplate and clamped inside the field. */
+.gf-field > .gf-card-info{
+  width:min(380px,58%)!important;
+  min-width:0!important;
+}
+@media(max-width:700px){
+  .gf-field > .gf-card-info{width:min(270px,64%)!important}
+}
