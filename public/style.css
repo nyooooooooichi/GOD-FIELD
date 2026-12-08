@@ -1945,3 +1945,8 @@ body{background:#56b99f;color:#087e68}
     transform:translateX(-12px)!important;
   }
 }
+
+
+/* Recovery callout: same battlefield banner as attacks, with a distinct healing tone. */
+.gf-cue-heal{background:rgba(25,145,91,.97)!important;border-color:#c9ffe0!important;color:#f2fff7!important;text-shadow:0 2px 5px #075c3a!important;box-shadow:0 8px 30px #08734d66!important;}
+.gf-impact-number.gf-recovery-number{right:50%!important;top:-20px!important;white-space:nowrap!important;color:#d9ffe7!important;text-shadow:0 2px 0 #087342,0 0 14px #2be58a!important;font-size:clamp(18px,2.6vw,29px)!important;}
