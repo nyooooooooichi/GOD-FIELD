@@ -352,16 +352,17 @@ function act(){if(!game)return;if(phase==="defense"){defend([...selected].map(id
  else{showPlayedCards("player",[main]);consume(game.player,[main]);if(main.heal||main.mp)recoverStats(game.player,"playerPanel",main.heal||0,main.mp||0);if(main.money)game.player.money=Math.min(MAX_STAT,game.player.money+main.money);selected.clear();log(main.name+"を使用。");endPlayer();}}
 function showRecoveryEffect(targetId,hp=0,mp=0){
  const parts=[];
- if(hp>0)parts.push("＋"+hp+" HP回復");
- if(mp>0)parts.push("＋"+mp+" MP回復");
+ if(hp>0)parts.push("HP ＋"+hp+" 回復");
+ if(mp>0)parts.push("MP ＋"+mp+" 回復");
  if(!parts.length)return;
  showBattleCue(parts.join("　"),"heal");
  const panel=$(targetId);if(!panel)return;
- const number=document.createElement("div");
- number.className="gf-impact-number gf-recovery-number";
- number.textContent=[hp>0?"＋"+hp+" HP":"",mp>0?"＋"+mp+" MP":""].filter(Boolean).join("　");
+ panel.classList.remove("gf-healing");void panel.offsetWidth;panel.classList.add("gf-healing");
+ const number=document.createElement("div");number.className="gf-impact-number gf-recovery-number";
+ if(hp>0){const value=document.createElement("span");value.className="gf-recovery-hp";value.textContent="HP ＋"+hp;number.append(value);}
+ if(mp>0){const value=document.createElement("span");value.className="gf-recovery-mp";value.textContent="MP ＋"+mp;number.append(value);}
  panel.append(number);
- setTimeout(()=>number.remove(),950);
+ setTimeout(()=>{number.remove();panel.classList.remove("gf-healing");},1250);
 }
 function recoverStats(target,targetId,hp=0,mp=0){
  const oldHp=target.hp,oldMp=target.mp;
@@ -386,10 +387,14 @@ function canBlock(attackElement,armorElement){
 function showBattleCue(message,type="attack"){const field=document.querySelector(".gf-field");if(!field)return;field.querySelector(".gf-battle-cue")?.remove();const cue=document.createElement("div");cue.className="gf-battle-cue gf-cue-"+type;cue.textContent=message;field.append(cue);requestAnimationFrame(()=>cue.classList.add("show"));setTimeout(()=>{cue.classList.remove("show");setTimeout(()=>cue.remove(),260);},1100);}
 function showDamageEffect(targetId,amount){
  const field=document.querySelector(".gf-field"),panel=$(targetId);if(!field||!panel)return;
+ const cueText=amount==="即死"?"即死！ HP 0":amount===0?"防御成功！ ダメージ 0":"HP −"+amount+" ダメージ";
+ showBattleCue(cueText,amount===0?"defense":"impact");
  field.classList.remove("gf-screen-hit");panel.classList.remove("gf-hit");
  void panel.offsetWidth;field.classList.add("gf-screen-hit");panel.classList.add("gf-hit");
- const number=document.createElement("div");number.className="gf-impact-number"+(amount==="即死"?" gf-fatal":amount===0?" gf-safe":"");number.textContent=amount==="即死"?"昇天":amount===0?"無事":("-"+amount);
- panel.append(number);setTimeout(()=>{number.remove();panel.classList.remove("gf-hit");field.classList.remove("gf-screen-hit");},950);
+ const number=document.createElement("div");number.className="gf-impact-number"+(amount==="即死"?" gf-fatal":amount===0?" gf-safe":"");
+ number.textContent=amount==="即死"?"昇天":amount===0?"完全防御！":"HP −"+amount;
+ panel.append(number);
+ setTimeout(()=>{number.remove();panel.classList.remove("gf-hit");field.classList.remove("gf-screen-hit");},1150);
 }
 function damage(a,armors){
  if(a.element==="light")return a.power;
