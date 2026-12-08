@@ -2242,3 +2242,29 @@ body{background:#56b99f;color:#087e68}
  .multi-actions{gap:5px}
  .multi-actions button{min-height:40px;padding:6px 3px;font-size:10px}
 }
+
+
+/* Hidden-brawl room screen: match the current bright GOD FIELD menu UI */
+.room-screen{position:relative;flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:stretch;overflow:auto;padding:0 18px 24px;background:radial-gradient(ellipse at 50% 42%,#eaffd9 0%,#d8f4c0 48%,#a8df9b 100%);animation:screenIn .4s both;color:#087e68}
+.room-screen:before{content:"";position:fixed;inset:38px 0 0;pointer-events:none;background:radial-gradient(circle at 16% 24%,#ffffff88 0 2%,transparent 18%),radial-gradient(circle at 83% 72%,#ffffff77 0 3%,transparent 20%)}
+.room-topbar{position:relative;z-index:2;width:calc(100% + 36px);height:30px;min-height:30px;margin:0 -18px;padding:3px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#008e70;border:0}
+.room-topbar>b{font-size:17px;font-weight:900;color:#fff;letter-spacing:.06em}.room-topbar>span{font-size:12px;font-weight:900;color:#eaffdc}
+.room-content{position:relative;z-index:1;width:min(540px,100%);margin:auto;display:flex;flex-direction:column;gap:14px;padding:22px 0}
+.room-panel{width:100%;margin:0;padding:clamp(18px,4vw,28px);background:linear-gradient(145deg,#f5ffd9,#e2f6c9);border:4px solid #fff;border-radius:28px;box-shadow:0 5px 0 #6eaa72,0 12px 28px #3c885044;color:#087e68}
+.room-panel h2{margin:0 0 18px;text-align:center;color:#008d72;font-size:clamp(24px,5vw,34px);font-weight:900}
+.room-panel label{display:block;margin:0 0 8px;color:#438b69;font-size:15px;font-weight:900}
+.room-panel input{width:100%;height:52px;padding:0 14px;background:#fff;border:3px solid #83bd85;border-radius:10px;color:#28694f;font:700 17px "Noto Sans JP",sans-serif;letter-spacing:.02em;outline:none}
+.room-panel input:focus{border-color:#008f72;box-shadow:0 0 0 4px #00a27d26}
+.room-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.room-buttons button,.room-start,.room-leave{min-height:52px;padding:9px 12px;border:3px solid #dffff0;border-radius:14px;background:#008f72;color:#fff;font-size:15px;font-weight:1000;box-shadow:0 3px 0 #006e5a;transition:filter .15s,transform .15s}
+.room-buttons button+button{background:#f4ffe2;border-color:#fff;color:#00866b;box-shadow:0 3px 0 #9acb91}
+.room-buttons button:hover,.room-start:hover,.room-leave:hover{filter:brightness(1.08)}.room-buttons button:active,.room-start:active,.room-leave:active{transform:translateY(2px);box-shadow:none}
+.room-hint{margin:12px 0 0;color:#63916c;font-size:12px;text-align:center;font-weight:700;line-height:1.6}
+.room-error{min-height:22px;margin-top:8px;color:#c64e43;font-size:12px;font-weight:900;text-align:center}
+.room-lobby{margin-top:18px;padding-top:18px;border-top:2px dashed #a6cf9b}
+.room-code-display{text-align:center;color:#6b9d72;font-size:12px;font-weight:900;letter-spacing:.18em}.room-code-display strong{display:block;overflow-wrap:anywhere;margin-top:5px;color:#008d72;font:900 clamp(22px,7vw,36px) "Noto Sans JP",sans-serif;letter-spacing:.04em}
+.room-count{text-align:center;margin:14px 0;color:#398967;font-size:14px;font-weight:1000}
+.room-player-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.room-player{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;padding:10px 12px;background:#fff;border:2px solid #b8dfa9;border-radius:12px;color:#387c60}
+.room-player span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:900}.room-player small{flex:none;color:#008d72;font-size:10px;font-weight:900}
+.room-start,.room-leave{width:100%;margin-top:14px}.room-start:disabled{opacity:.42;cursor:not-allowed}.room-leave{min-height:40px;margin-top:9px;background:#f4fff0;border-color:#b5d7a6;color:#5b8b6b;font-size:12px;box-shadow:0 2px 0 #a4c899}
+@media(max-width:700px){.room-screen{padding:0 10px 18px}.room-topbar{width:calc(100% + 20px);margin:0 -10px;height:28px;min-height:28px}.room-content{width:100%;padding:18px 0}.room-panel{padding:18px 13px;border-radius:22px}.room-buttons{grid-template-columns:1fr}.room-player-list{grid-template-columns:1fr 1fr}}
