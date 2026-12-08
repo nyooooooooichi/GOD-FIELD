@@ -323,7 +323,7 @@ function render(){
   if(c.kind==="armor")return 2;
   return 3;
  };
- (handDealing?[...p.hand]:[...p.hand].sort((a,b)=>handOrder(a)-handOrder(b))).forEach(c=>{let b=document.createElement("button");let k=c.kind==="weapon"||c.kind==="plus"?"weapon":c.kind==="armor"?"armor":c.kind==="miracle"?"miracle":"misc";const unusableDuringDefense=phase==="defense"&&(c.kind!=="armor"||(incoming&&!canBlock(incoming.a.element,c.element||"none")));
+ (handDealing?[...p.hand]:[...p.hand].sort((a,b)=>Number(!!a.usedMiracle)-Number(!!b.usedMiracle)||handOrder(a)-handOrder(b))).forEach(c=>{let b=document.createElement("button");let k=c.kind==="weapon"||c.kind==="plus"?"weapon":c.kind==="armor"?"armor":c.kind==="miracle"?"miracle":"misc";const unusableDuringDefense=phase==="defense"&&(c.kind!=="armor"||(incoming&&!canBlock(incoming.a.element,c.element||"none")));
  b.dataset.cardUid=c.uid;b.className="gf-card "+k+(selected.has(c.uid)?" selected":"")+(unusableDuringDefense?" gf-unusable":"");b.dataset.art=c.art;
  b.disabled=game.turn!=="player"||game.over||unusableDuringDefense||(phase==="action"&&c.kind==="armor");
  let t=document.createElement("strong");t.textContent=c.name;let v=document.createElement("small");v.className="gf-card-stat "+cardElementClass(c);
