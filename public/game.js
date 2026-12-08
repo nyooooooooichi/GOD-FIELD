@@ -588,54 +588,71 @@ function multiSend(){
 function multiSetStatus(s){$("multiStatus").textContent=s;}
 function multiRender(){
  if(!multiGame)return;
- const me=roomData?.players?.findIndex(p=>p.name===($("prophetName").value.trim()||"預言者"));
- const myIndex=multiGame.players.findIndex(p=>p.socketId===presenceSocket?.id);
- const mine=myIndex>=0?myIndex:Math.max(0,me||0);
+ const mine=multiGame.players.findIndex(p=>p.socketId===presenceSocket?.id);
+ const myIndex=mine>=0?mine:0;
  const current=multiGame.players[multiGame.turnIndex];
- $("multiTurn").textContent="第"+multiGame.turnNumber+"ターン";
- const board=$("multiPlayers");board.replaceChildren();
- multiGame.players.forEach((p,i)=>{
-  const card=document.createElement("button");
-  card.type="button";card.className="multi-player"+(!p.alive||p.hp<=0?" defeated":"")+(i===multiGame.turnIndex?" active":"")+(i===mine?" mine":"")+(i===multiTargetIndex?" target":"");
-  card.disabled=!p.alive||p.hp<=0||i===mine||!current||current.socketId!==presenceSocket?.id||!!multiGame.pending;
-  const n=document.createElement("b");n.textContent=p.name+(i===mine?"（あなた）":"");
-  const stats=document.createElement("span");stats.textContent="HP "+p.hp+"　MP "+p.mp+"　￥ "+p.money;
-  const status=document.createElement("small");status.textContent=!p.alive||p.hp<=0?"昇天":i===multiGame.turnIndex?"行動中":i===multiTargetIndex?"攻撃対象":"参加者";
-  card.append(n,stats,status);
-  card.addEventListener("click",()=>{multiTargetIndex=i;multiRender();});
-  board.append(card);
- });
- const pending=$("multiPending");
- if(multiGame.pending){
-  pending.classList.remove("hidden");
-  const a=multiGame.pending,attacker=multiGame.players[a.attackerIndex],target=multiGame.players[a.targetIndex];
-  pending.textContent=attacker.name+" の攻撃："+(a.cards||[]).map(c=>c.name).join("・")+"（攻 "+a.attack.power+"）→ "+target.name+"：防具を選ぶか「許す」";
- }else pending.classList.add("hidden");
- const hand=$("multiHand");hand.replaceChildren();
+ const pending=multiGame.pending;
  const isMyTurn=!!current&&current.socketId===presenceSocket?.id&&!multiGame.over;
- const defending=!!multiGame.pending&&multiGame.pending.targetIndex===mine&&isMyTurn;
- const own=multiGame.players[mine];
- (own?.hand||[]).slice().sort((a,b)=>{const order=c=>c.kind==="trade"?({tradeExchange:0,tradeSell:1,tradeBuy:2}[c.id]??0):(c.kind==="weapon"||c.kind==="plus")?3:c.kind==="armor"?4:5;return order(a)-order(b);}).forEach(card=>{
-  const b=document.createElement("button");b.type="button";b.className="multi-card"+(multiSelected.has(card.uid)?" selected":"");
-  const title=document.createElement("b");title.textContent=card.name;
-  const stat=document.createElement("small");stat.textContent=cardStatText(card);
-  b.append(title,stat);
-  b.disabled=!isMyTurn||(!defending&&card.kind==="armor")||(defending&&card.kind!=="armor")||(defending&&card.kind==="armor"&&!canBlock(multiGame.pending.attack.element,card.element||"none"));
-  b.addEventListener("click",()=>{if(multiSelected.has(card.uid))multiSelected.delete(card.uid);else multiSelected.add(card.uid);multiRender();});
-  hand.append(b);
+ const defending=!!pending&&pending.targetIndex===myIndex&&isMyTurn;
+ const own=multiGame.players[myIndex];
+ $("multiTurn").textContent="G.F."+multiGame.turnNumber;
+ $("multiSelfName").textContent=(own?.name||"あなた")+"（あなた）";
+ $("multiSelfHp").textContent=own?.hp??0;$("multiSelfMp").textContent=own?.mp??0;$("multiSelfMoney").textContent=own?.money??0;
+ let opponentIndex=pending?(pending.attackerIndex===myIndex?pending.targetIndex:pending.attackerIndex):multiTargetIndex;
+ if(opponentIndex<0||opponentIndex===myIndex||!multiGame.players[opponentIndex]?.alive||multiGame.players[opponentIndex]?.hp<=0){
+  opponentIndex=multiGame.players.findIndex((p,i)=>i!==myIndex&&p.alive&&p.hp>0);
+ }
+ if(opponentIndex<0)opponentIndex=myIndex;
+ const opponent=multiGame.players[opponentIndex];
+ $("multiEnemyName").textContent=opponent?.name||"相手";
+ $("multiEnemyHp").textContent=opponent?.hp??0;$("multiEnemyMp").textContent=opponent?.mp??0;$("multiEnemyMoney").textContent=opponent?.money??0;
+ const roster=$("multiPlayers");roster.replaceChildren();
+ multiGame.players.forEach((p,i)=>{
+  const button=document.createElement("button");button.type="button";
+  button.className="multi-player"+(i===multiTargetIndex?" target":"")+(i===multiGame.turnIndex?" active":"")+(i===myIndex?" mine":"")+(!p.alive||p.hp<=0?" defeated":"");
+  button.disabled=!p.alive||p.hp<=0||i===myIndex||!!pending||!isMyTurn;
+  const name=document.createElement("b");name.textContent=p.name+(i===myIndex?"（あなた）":"");
+  const stats=document.createElement("span");stats.textContent="HP "+p.hp+" / MP "+p.mp+" / ￥ "+p.money;
+  const turn=document.createElement("small");turn.textContent=!p.alive||p.hp<=0?"昇天":i===multiGame.turnIndex?"行動中":i===multiTargetIndex?"攻撃対象":"対象に選択";
+  button.append(name,stats,turn);
+  button.addEventListener("click",()=>{multiTargetIndex=i;multiRender();});
+  roster.append(button);
+ });
+ const mineCards=pending?(pending.attackerIndex===myIndex?pending.cards||[]:pending.defenseCards||[]):[];
+ const opponentCards=pending?(pending.attackerIndex===myIndex?[]:pending.cards||[]):[];
+ $("multiMineLabel").textContent="あなたの神器";
+ $("multiOpponentLabel").textContent=(opponent?.name||"相手")+"の神器";
+ paintCardStack($("multiPlayedMine"),mineCards);
+ paintCardStack($("multiPlayedOpponent"),opponentCards);
+ const hand=$("multiHand");hand.replaceChildren();
+ const cardOrder=c=>c.kind==="trade"?({tradeExchange:0,tradeSell:1,tradeBuy:2}[c.id]??0):(c.kind==="weapon"||c.kind==="plus")?1:c.kind==="armor"?2:3;
+ (own?.hand||[]).slice().sort((x,y)=>cardOrder(x)-cardOrder(y)).forEach(card=>{
+  const button=document.createElement("button"),kind=card.kind==="weapon"||card.kind==="plus"?"weapon":card.kind==="armor"?"armor":card.kind==="miracle"?"miracle":"misc";
+  const unusable=defending?(card.kind!=="armor"||(pending&&!canBlock(pending.attack.element,card.element||"none"))):card.kind==="armor";
+  button.type="button";button.dataset.cardUid=card.uid;
+  button.className="gf-card "+kind+(multiSelected.has(card.uid)?" selected":"")+(unusable?" gf-unusable":"");
+  button.dataset.art=card.art||"";
+  button.disabled=!isMyTurn||unusable||multiGame.over;
+  const title=document.createElement("strong");title.textContent=card.name;
+  const stat=document.createElement("small");stat.className="gf-card-stat "+cardElementClass(card);stat.textContent=cardStatText(card);
+  button.append(title,stat);
+  if(card.kind==="miracle"&&card.mpCost!==undefined){const mp=document.createElement("small");mp.className="gf-mp-cost";mp.textContent="MP"+card.mpCost;button.append(mp);}
+  button.addEventListener("click",()=>{if(multiSelected.has(card.uid))multiSelected.delete(card.uid);else multiSelected.add(card.uid);multiRender();});
+  hand.append(button);
  });
  $("multiUseBtn").classList.toggle("hidden",!isMyTurn||defending);
  $("multiPrayBtn").classList.toggle("hidden",!isMyTurn||defending);
  $("multiDefendBtn").classList.toggle("hidden",!defending);
- const chosenForAction=own?.hand.filter(c=>multiSelected.has(c.uid))||[];const needsTarget=chosenForAction.some(c=>!(c.kind==="trade"&&c.id==="tradeExchange"));$("multiUseBtn").disabled=!multiSelected.size||(needsTarget&&(multiTargetIndex<0||multiTargetIndex===mine));
+ const chosen=own?.hand.filter(c=>multiSelected.has(c.uid))||[];
+ const needsTarget=chosen.some(c=>!(c.kind==="trade"&&c.id==="tradeExchange"));
+ $("multiUseBtn").disabled=!multiSelected.size||(needsTarget&&(multiTargetIndex<0||multiTargetIndex===myIndex));
  $("multiPrayBtn").disabled=!!own?.hand.some(c=>c.kind==="weapon")||!!own&&own.hand.length>=MAX_HAND;
  $("multiDefendBtn").textContent=multiSelected.size?"選択した防具で防御":"許す";
  $("multiDefendBtn").disabled=!defending;
- $("multiTarget").textContent=multiTargetIndex>=0?("対象："+(multiGame.players[multiTargetIndex]?.name||"")):"未選択";
  if(multiGame.over){
-  multiSetStatus(multiGame.winner===mine?"勝利！":"対戦終了 — "+(multiGame.winner>=0?multiGame.players[multiGame.winner].name+" の勝利":"引き分け"));
- }else if(isMyTurn)multiSetStatus(defending?"攻撃を受けています。防具を選択してください。":"あなたの番です。攻撃対象を選んでください。");
- else multiSetStatus(current?current.name+" の番です。":"対戦中");
+  multiSetStatus(multiGame.winner===myIndex?"勝利！":"対戦終了 — "+(multiGame.winner>=0?multiGame.players[multiGame.winner].name+" の勝利":"引き分け"));
+ }else if(isMyTurn)multiSetStatus(defending?"攻撃を受けています。CPU戦と同じように防具を選択してください。":"あなたの番です。相手を選び、神器を使ってください。");
+ else multiSetStatus(current?current.name+" の番です。");
 }
 function multiAdvance(from){
  const alive=multiAlive();
@@ -689,7 +706,7 @@ function multiUse(){
   const used=[main,...chosen.filter(c=>c.kind==="plus")],attackInfo=buildAttack(used);
   multiRemoveCards(p,used);
   multiGame.pending={attackerIndex:actor,targetIndex:multiTargetIndex,attack:attackInfo,cards:used.map(c=>({name:c.name,kind:c.kind,attack:c.attack,element:c.element,art:c.art}))};
-  multiGame.turnIndex=multiTargetIndex;multiSelected.clear();multiSend();return;
+  multiGame.turnIndex=multiTargetIndex;multiSelected.clear();multiSetStatus("攻撃！ 相手が防御中…");multiSend();return;
  }
  if(main.kind==="miracle"){
   if(p.mp<main.mpCost){multiSetStatus("MPが足りません。");return;}
@@ -700,7 +717,7 @@ function multiUse(){
   else{
    const attackInfo=buildAttack([main,...plus]);
    multiGame.pending={attackerIndex:actor,targetIndex:multiTargetIndex,attack:attackInfo,cards:[main,...plus].map(c=>({name:c.name,kind:c.kind,attack:c.attack,element:c.element,art:c.art}))};
-   multiGame.turnIndex=multiTargetIndex;
+   multiGame.turnIndex=multiTargetIndex;multiSetStatus("奇跡を発動！ 相手が防御中…");
   }
  }else{
   multiRemoveCards(p,[main]);
@@ -717,19 +734,37 @@ function multiPray(){
  if(p.socketId!==presenceSocket?.id||p.hand.some(c=>c.kind==="weapon")||p.hand.length>=MAX_HAND)return;
  multiDraw(p,1);multiAdvance(actor);multiSelected.clear();multiSend();
 }
+function showMultiDamageEffect(amount){
+ const field=$("multiField"),panel=$("multiSelfPanel");if(!field||!panel)return;
+ const cueText=amount==="即死"?"即死！ HP 0":amount===0?"防御成功！ ダメージ 0":"HP −"+amount+" ダメージ";
+ const cue=document.createElement("div");cue.className="gf-battle-cue "+(amount===0?"gf-cue-defense":"gf-cue-impact");cue.textContent=cueText;field.append(cue);
+ requestAnimationFrame(()=>cue.classList.add("show"));
+ setTimeout(()=>{cue.classList.remove("show");setTimeout(()=>cue.remove(),260);},1100);
+ field.classList.remove("gf-screen-hit");panel.classList.remove("gf-hit");void panel.offsetWidth;field.classList.add("gf-screen-hit");panel.classList.add("gf-hit");
+ const number=document.createElement("div");number.className="gf-impact-number"+(amount==="即死"?" gf-fatal":amount===0?" gf-safe":"");number.textContent=amount==="即死"?"昇天":amount===0?"完全防御！":"HP −"+amount;panel.append(number);
+ setTimeout(()=>{number.remove();panel.classList.remove("gf-hit");field.classList.remove("gf-screen-hit");},1150);
+}
 function multiDefend(){
  if(!multiGame?.pending)return;
  const targetIndex=multiGame.turnIndex,p=multiGame.players[targetIndex],pending=multiGame.pending;
  if(p.socketId!==presenceSocket?.id||pending.targetIndex!==targetIndex)return;
  const armors=p.hand.filter(c=>multiSelected.has(c.uid)&&c.kind==="armor");
- const defense=armors.filter(c=>canBlock(pending.attack.element,c.element||"none")).reduce((n,c)=>n+(c.defense||0),0);
- const d=damage(pending.attack,armors);
- if(d==="instant")p.hp=0;else p.hp=Math.max(0,p.hp-d);
- multiRemoveCards(p,armors);
- p.alive=p.hp>0;
- multiGame.pending=null;
- multiAdvance(pending.attackerIndex);
- multiSelected.clear();multiSend();
+ const valid=armors.filter(c=>canBlock(pending.attack.element,c.element||"none"));
+ multiGame.pending.defenseCards=valid.map(c=>({...c}));
+ paintCardStack($("multiPlayedMine"),multiGame.pending.defenseCards);
+ multiSetStatus(valid.length?"防御カードを公開しました。":"攻撃を許しました。");
+ showBattleCue(valid.length?"防御！":"許す",valid.length?"defense":"impact");
+ $("multiDefendBtn").disabled=true;
+ setTimeout(()=>{
+  if(!multiGame||multiGame.pending!==pending)return;
+  const d=damage(pending.attack,valid);
+  if(d==="instant")p.hp=0;else p.hp=Math.max(0,p.hp-d);
+  multiRemoveCards(p,valid);p.alive=p.hp>0;
+  showMultiDamageEffect(d);
+  multiGame.pending=null;
+  multiAdvance(pending.attackerIndex);
+  multiSelected.clear();multiRender();multiSend();
+ },1550);
 }
 function exitHiddenRoom(){
  if(presenceSocket)presenceSocket.emit("room:leave");
