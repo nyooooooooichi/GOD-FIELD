@@ -54,14 +54,16 @@ function cardInfoText(c){
  return {kind:kinds[c.kind]||"神器",detail:lines.join("\n")};
 }
 function alignCardInfoToNameplate(){
- const box=$("cardInfo"),field=document.querySelector(".gf-field"),label=document.querySelector(".gf-action-column .gf-action-label");
- if(!box||!field||!label)return;
+ const box=$("cardInfo"),field=document.querySelector(".gf-field");
+ if(!box||!field)return;
  if(box.parentElement!==field)field.append(box);
- const fr=field.getBoundingClientRect(),lr=label.getBoundingClientRect();
- const left=Math.max(6,Math.min(fr.width-lr.width-6,lr.left-fr.left));
- box.style.position="absolute";box.style.left=left+"px";box.style.right="auto";
- box.style.top=(lr.bottom-fr.top+7)+"px";box.style.bottom="auto";
- box.style.width=Math.min(lr.width,fr.width-12)+"px";box.style.maxWidth="none";
+ box.style.position="absolute";
+ box.style.left="auto";
+ box.style.right="12px";
+ box.style.top="auto";
+ box.style.bottom="27%";
+ box.style.width="min(300px, 42%)";
+ box.style.maxWidth="none";
 }
 function showCardInfo(c){
  const box=$("cardInfo");if(!box)return;
@@ -174,8 +176,8 @@ function paintCardStack(host,cards,selectedCards=false){
   card.style.setProperty("--stack-index",String(i));
   card.style.animationDelay=(i*115)+"ms";
   const art=document.createElement("span");art.className="gf-played-art";art.textContent=c.art||"✦";
-  const name=document.createElement("b");name.textContent=c.name;
-  const value=document.createElement("small");value.className="gf-card-stat "+cardElementClass(c);value.textContent=cardStatText(c);
+  const name=document.createElement("span");name.className="gf-played-name";name.textContent=c.name;
+  const value=document.createElement("span");value.className="gf-played-stats "+cardElementClass(c);value.textContent=cardStatText(c);
   card.append(art,name,value);host.append(card);
  });
  host.classList.toggle("has-cards",(cards||[]).length>0);
