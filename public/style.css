@@ -1904,6 +1904,14 @@ body{background:#56b99f;color:#087e68}
 }
 
 
+/* Keep the cascade clearly below the nameplate; reserve the same space in stack sizing. */
+.gf-action-column > .gf-played-side,
+.gf-opponent-column > .gf-played-side{padding-top:14px!important;}
+@media(max-width:700px){
+ .gf-action-column > .gf-played-side,
+ .gf-opponent-column > .gf-played-side{padding-top:10px!important;}
+}
+
 /* Center each used-card stack directly beneath the center of its own nameplate. */
 .gf-action-column > .gf-played-side{
   box-sizing:border-box!important;
