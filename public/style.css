@@ -2128,3 +2128,44 @@ body{background:#56b99f;color:#087e68}
   line-height:1.15!important
  }
 }
+
+/* Miracle cost is a compact, intrinsic-width badge; never squeeze its text. */
+.gf-hand .gf-card.miracle .gf-mp-cost{
+ position:absolute!important;
+ top:2px!important;
+ right:2px!important;
+ left:auto!important;
+ bottom:auto!important;
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:max-content!important;
+ min-width:max-content!important;
+ max-width:calc(100% - 4px)!important;
+ height:auto!important;
+ min-height:0!important;
+ padding:1px 3px!important;
+ margin:0!important;
+ box-sizing:border-box!important;
+ overflow:visible!important;
+ white-space:nowrap!important;
+ text-overflow:unset!important;
+ font-size:7px!important;
+ line-height:1.15!important;
+ letter-spacing:-.25px!important;
+ font-weight:900!important;
+ color:#176b4c!important;
+ background:#fff!important;
+ border:1px solid #54786b!important;
+ border-radius:3px!important;
+ z-index:10!important
+}
+@media(max-width:700px){
+ .gf-hand .gf-card.miracle .gf-mp-cost{
+  top:1px!important;
+  right:1px!important;
+  padding:1px 2px!important;
+  font-size:6px!important;
+  letter-spacing:-.3px!important
+ }
+}
