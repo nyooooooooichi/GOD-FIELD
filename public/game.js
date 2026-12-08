@@ -238,7 +238,8 @@ function paintCardStack(host,cards,selectedCards=false){
  const list=cards||[],mobile=window.matchMedia("(max-width:700px)").matches;
  const cardHeight=mobile?57:76,defaultStep=mobile?22:29;
  const hostRect=host.getBoundingClientRect();
- const actionRow=$("prayBtn")?.closest(".gf-action-row");
+ const actionButton=host.closest("#multiField")?$("multiPrayBtn"):$("prayBtn");
+ const actionRow=actionButton?.closest(".gf-action-row");
  const actionRowRect=actionRow?.getBoundingClientRect();
  const topGap=mobile?10:14;
  // Keep the normal downward step until the stack actually reaches the action row.
@@ -650,6 +651,7 @@ function multiRender(){
  $("multiPrayBtn").disabled=!!own?.hand.some(c=>c.kind==="weapon")||!!own&&own.hand.length>=MAX_HAND;
  $("multiDefendBtn").textContent=multiSelected.size?"選択した防具で防御":"許す";
  $("multiDefendBtn").disabled=!defending;
+ $("multiMiraclesBtn").disabled=!isMyTurn;
  if(multiGame.over){
   multiSetStatus(multiGame.winner===myIndex?"勝利！":"対戦終了 — "+(multiGame.winner>=0?multiGame.players[multiGame.winner].name+" の勝利":"引き分け"));
  }else if(isMyTurn)multiSetStatus(defending?"攻撃を受けています。CPU戦と同じように防具を選択してください。":"あなたの番です。相手を選び、神器を使ってください。");
@@ -729,6 +731,14 @@ function multiUse(){
  }
  multiSelected.clear();multiSend();
 }
+function multiMiracles(){
+ const mine=multiGame?.players?.findIndex(p=>p.socketId===presenceSocket?.id)??-1;
+ const learned=multiGame?.players?.[mine]?.miracles||[];
+ $("modalTitle").textContent="起こした奇跡";$("modalBody").replaceChildren();
+ if(!learned.length){const p=document.createElement("p");p.textContent="まだ奇跡を起こしていません。";$("modalBody").append(p);}
+ else{const list=document.createElement("ul");learned.forEach(name=>{const item=document.createElement("li");item.textContent=name;list.append(item);});$("modalBody").append(list);}
+ $("modal").classList.remove("hidden");
+}
 function multiPray(){
  if(!multiGame||multiGame.over)return;
  const actor=multiGame.turnIndex,p=multiGame.players[actor];
@@ -791,6 +801,7 @@ $("roomStartBtn").addEventListener("click",multiStart);
 $("multiUseBtn").addEventListener("click",multiUse);
 $("multiPrayBtn").addEventListener("click",multiPray);
 $("multiDefendBtn").addEventListener("click",multiDefend);
+$("multiMiraclesBtn").addEventListener("click",multiMiracles);
 $("multiHomeBtn").addEventListener("click",multiBack);
 
 $("startBtn").addEventListener("click",birth);$("modeBack").addEventListener("click",()=>{setModePresence(null);show("home");});$("modeRulesBtn").addEventListener("click",rules);$("trainingMode").addEventListener("click",startGame);$("hiddenMode").addEventListener("click",()=>{setModePresence("hidden");enterRoomScreen();});$("duelMode").addEventListener("click",()=>{setModePresence("duel"); $("modalTitle").textContent="真剣タイマン";$("modalBody").textContent="2人個人戦は現在準備中です。";$("modal").classList.remove("hidden");});$("homeBtn").addEventListener("click",home);$("againBtn").addEventListener("click",startGame);$("resultHomeBtn").addEventListener("click",home);
