@@ -5,56 +5,103 @@ const { Server } = require("socket.io");
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
-
 app.use(express.static("public"));
 app.get("/health", (_req, res) => res.json({ ok: true, name: "GOD-FIELD" }));
 
 const rooms = new Map();
 const modePresence = new Map();
 const modeNames = ["training", "hidden", "duel"];
+const MAX_ROOM_PLAYERS = 9;
 function getModeCounts() {
   const counts = { training: 0, hidden: 0, duel: 0 };
   for (const mode of modePresence.values()) if (modeNames.includes(mode)) counts[mode]++;
   return counts;
 }
 function publishModeCounts() { io.emit("mode:counts", getModeCounts()); }
-
-io.on("connection", (socket) => {
+function roomSummary(room) {
+  return { roomId: room.id, name: room.name, count: room.players.length, max: MAX_ROOM_PLAYERS,
+    players: room.players.map((p, index) => ({ index, name: p.name, host: p.id === room.host })) };
+}
+function publishRoom(room) { io.to(room.id).emit("room:lobby", roomSummary(room)); }
+function leaveRoom(socket) {
+  for (const [id, room] of rooms) {
+    const before = room.players.length;
+    room.players = room.players.filter(p => p.id !== socket.id);
+    if (room.players.length === before) continue;
+    socket.leave(id);
+    if (!room.players.length) { rooms.delete(id); continue; }
+    if (room.host === socket.id) room.host = room.players[0].id;
+    if (room.state) {
+      room.state.players = room.state.players.filter(p => p.socketId !== socket.id);
+      room.state.turnIndex = Math.max(0, Math.min(room.state.turnIndex, room.state.players.length - 1));
+      if (room.state.players.length < 2) room.state = null;
+    }
+    publishRoom(room);
+  }
+}
+function sendGameState(room) {
+  if (!room.state) return;
+  for (const player of room.players) {
+    const state = JSON.parse(JSON.stringify(room.state));
+    state.players.forEach(p => { if (p.socketId !== player.id) p.hand = []; });
+    io.to(player.id).emit("game:state", state);
+  }
+}
+io.on("connection", socket => {
   publishModeCounts();
-  socket.on("mode:set", (mode) => {
+  socket.on("mode:set", mode => {
     if (mode !== null && !modeNames.includes(mode)) return;
-    if (mode === null) modePresence.delete(socket.id);
-    else modePresence.set(socket.id, mode);
+    if (mode === null) modePresence.delete(socket.id); else modePresence.set(socket.id, mode);
     publishModeCounts();
   });
-  socket.on("room:create", ({ name }) => {
-    const roomId = Math.random().toString(36).slice(2, 8).toUpperCase();
-    rooms.set(roomId, { name: (name || "無名の戦場").slice(0, 20), players: [socket.id] });
-    socket.join(roomId);
-    socket.emit("room:created", { roomId, name: rooms.get(roomId).name });
+  socket.on("room:create", ({ roomId, name }) => {
+    const code = String(roomId || "").trim().toUpperCase();
+    if (!/^[A-Z0-9]{4,12}$/.test(code)) return socket.emit("room:error", { message: "コードは半角英数字4〜12文字で入力してください。" });
+    if (rooms.has(code)) return socket.emit("room:error", { message: "そのコードは既に使われています。別のコードにしてください。" });
+    const room = { id: code, name: String(name || "隠れ乱闘").slice(0, 20), host: socket.id,
+      players: [{ id: socket.id, name: String(socket.data.playerName || "預言者").slice(0, 16) }], state: null };
+    rooms.set(code, room); socket.join(code);
+    socket.emit("room:created", roomSummary(room)); publishRoom(room);
   });
-
-  socket.on("room:join", ({ roomId }) => {
-    const room = rooms.get(String(roomId || "").toUpperCase());
-    if (!room || room.players.length >= 2) {
-      socket.emit("room:error", { message: "部屋が見つからないか、満員です。" });
-      return;
-    }
-    room.players.push(socket.id);
-    socket.join(String(roomId).toUpperCase());
-    io.to(String(roomId).toUpperCase()).emit("room:updated", { count: room.players.length });
+  socket.on("room:join", ({ roomId, name }) => {
+    const code = String(roomId || "").trim().toUpperCase(), room = rooms.get(code);
+    if (!room) return socket.emit("room:error", { message: "部屋が見つかりません。コードを確認してください。" });
+    if (room.state) return socket.emit("room:error", { message: "この対戦は既に始まっています。" });
+    if (room.players.length >= MAX_ROOM_PLAYERS) return socket.emit("room:error", { message: "この部屋は満員です（最大9人）。" });
+    if (room.players.some(p => p.id === socket.id)) return;
+    room.players.push({ id: socket.id, name: String(name || "預言者").slice(0, 16) });
+    socket.join(code); socket.emit("room:joined", roomSummary(room)); publishRoom(room);
   });
-
+  socket.on("room:leave", () => leaveRoom(socket));
+  socket.on("room:start", initialState => {
+    const room = [...rooms.values()].find(r => r.host === socket.id);
+    if (!room || room.state || room.players.length < 2) return socket.emit("room:error", { message: "対戦開始には2人以上必要です。" });
+    if (!initialState || !Array.isArray(initialState.players) || initialState.players.length !== room.players.length) return;
+    room.state = { ...initialState, players: initialState.players.map((p, i) => ({ ...p, socketId: room.players[i].id, name: room.players[i].name })) };
+    room.state.turnIndex = 0; room.state.pending = null; room.state.over = false;
+    io.to(room.id).emit("room:started", { roomId: room.id });
+    sendGameState(room);
+  });
+  socket.on("game:update", incoming => {
+    const room = [...rooms.values()].find(r => r.players.some(p => p.id === socket.id));
+    if (!room || !room.state || !incoming || !Array.isArray(incoming.players)) return;
+    const actorIndex = room.players.findIndex(p => p.id === socket.id);
+    if (room.state.players[room.state.turnIndex]?.socketId !== socket.id) return;
+    if (incoming.players.length !== room.state.players.length) return;
+    const next = JSON.parse(JSON.stringify(incoming));
+    next.players = room.state.players.map((old, i) => {
+      const changed = next.players[i] || {};
+      return { ...old, hp: Number(changed.hp), mp: Number(changed.mp), money: Number(changed.money),
+        alive: changed.alive !== false, miracles: Array.isArray(changed.miracles) ? changed.miracles : old.miracles,
+        hand: i === actorIndex && Array.isArray(changed.hand) ? changed.hand : old.hand };
+    });
+    next.players.forEach(p => { p.hp = Math.max(0, Math.min(99, Number.isFinite(p.hp) ? p.hp : 0)); p.mp = Math.max(0, Math.min(99, Number.isFinite(p.mp) ? p.mp : 0)); p.money = Math.max(0, Math.min(99, Number.isFinite(p.money) ? p.money : 0)); if (!p.hp) p.alive = false; });
+    next.turnIndex = Math.max(0, Math.min(room.players.length - 1, Number(next.turnIndex) || 0));
+    room.state = next; sendGameState(room);
+  });
   socket.on("disconnect", () => {
-    modePresence.delete(socket.id);
-    publishModeCounts();
-    for (const [id, room] of rooms) {
-      room.players = room.players.filter((player) => player !== socket.id);
-      if (room.players.length === 0) rooms.delete(id);
-      else io.to(id).emit("room:updated", { count: room.players.length });
-    }
+    modePresence.delete(socket.id); publishModeCounts(); leaveRoom(socket);
   });
 });
-
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, "0.0.0.0", () => console.log(`GOD-FIELD listening on ${PORT}`));
