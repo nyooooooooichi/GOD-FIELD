@@ -53,6 +53,16 @@ function cardInfoText(c){
  if(c.element)lines.push("属性："+(elements[c.element]||c.element));
  return {kind:kinds[c.kind]||"神器",detail:lines.join("\n")};
 }
+function alignCardInfoToNameplate(){
+ const box=$("cardInfo"),field=document.querySelector(".gf-field"),label=document.querySelector(".gf-action-column .gf-action-label");
+ if(!box||!field||!label)return;
+ if(box.parentElement!==field)field.append(box);
+ const fr=field.getBoundingClientRect(),lr=label.getBoundingClientRect();
+ const left=Math.max(6,Math.min(fr.width-lr.width-6,lr.left-fr.left));
+ box.style.position="absolute";box.style.left=left+"px";box.style.right="auto";
+ box.style.top=(lr.bottom-fr.top+7)+"px";box.style.bottom="auto";
+ box.style.width=Math.min(lr.width,fr.width-12)+"px";box.style.maxWidth="none";
+}
 function showCardInfo(c){
  const box=$("cardInfo");if(!box)return;
  const meta=cardInfoText(c);box.replaceChildren();
@@ -61,7 +71,8 @@ function showCardInfo(c){
  const title=document.createElement("b");title.className="gf-card-info-title";title.textContent=c.name;
  const type=document.createElement("span");type.className="gf-card-info-type";type.textContent=meta.kind;
  const detail=document.createElement("p");detail.className="gf-card-info-detail";detail.textContent=meta.detail;
- textWrap.append(title,type,detail);box.append(art,textWrap);box.classList.add("visible");
+ textWrap.append(title,type,detail);box.append(art,textWrap);
+ alignCardInfoToNameplate();box.classList.add("visible");
 }
 function hideCardInfo(){$("cardInfo")?.classList.remove("visible");}
 function makeCard(t){return {...t,uid:String(Date.now())+Math.random()};}
