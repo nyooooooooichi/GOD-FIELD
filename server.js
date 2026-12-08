@@ -131,7 +131,7 @@ io.on("connection", socket => {
     if (!tradeCard || !target.alive || !target.hand.length) return;
     const offered = target.hand[Math.floor(Math.random() * target.hand.length)];
     room.state.tradeOffer = { buyerIndex: actorIndex, targetIndex, tradeUid: tradeCard.uid, itemUid: offered.uid };
-    socket.emit("game:trade:offer", { buyerIndex: actorIndex, card: offered, price: Number(offered.price ?? (offered.kind === "miracle" ? 0 : 5)) });
+    socket.emit("game:trade:offer", { buyerIndex: actorIndex, targetIndex, card: offered, price: Number(offered.price ?? (offered.kind === "miracle" ? 0 : 5)) });
   });
   socket.on("game:trade:accept", payload => {
     const room = [...rooms.values()].find(r => r.players.some(p => p.id === socket.id));
