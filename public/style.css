@@ -2294,3 +2294,6 @@ body{background:#56b99f;color:#087e68}
 
 /* X exit controls removed; keep the red text exit action */
 .room-exit-x{display:none!important}
+
+/* Trade card dialogs */
+.gf-trade-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.gf-trade-fields label{display:flex;flex-direction:column;gap:7px;color:#d8d0b9;font-size:12px;font-weight:900}.gf-trade-fields input{width:100%;min-width:0;height:42px;padding:6px 9px;border:1px solid #9d895c;background:#10150f;color:#fff;font-size:16px}.gf-trade-fields p{grid-column:1/-1;margin:0}.modal-card #modalBody{display:flex;flex-direction:column;gap:9px}.modal-card #modalBody>p{margin:4px 0}.modal-card #modalBody .end-btn{width:100%;min-height:42px;text-align:center}.modal-card #modalBody .end-btn:disabled{opacity:.4}@media(max-width:520px){.gf-trade-fields{grid-template-columns:1fr;gap:8px}}
