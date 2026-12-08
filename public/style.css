@@ -2297,3 +2297,14 @@ body{background:#56b99f;color:#087e68}
 
 /* Trade card dialogs */
 .gf-trade-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.gf-trade-fields label{display:flex;flex-direction:column;gap:7px;color:#d8d0b9;font-size:12px;font-weight:900}.gf-trade-fields input{width:100%;min-width:0;height:42px;padding:6px 9px;border:1px solid #9d895c;background:#10150f;color:#fff;font-size:16px}.gf-trade-fields p{grid-column:1/-1;margin:0}.modal-card #modalBody{display:flex;flex-direction:column;gap:9px}.modal-card #modalBody>p{margin:4px 0}.modal-card #modalBody .end-btn{width:100%;min-height:42px;text-align:center}.modal-card #modalBody .end-btn:disabled{opacity:.4}@media(max-width:520px){.gf-trade-fields{grid-template-columns:1fr;gap:8px}}
+
+/* GOD FIELD style trade effects */
+.gf-trade-fx-layer{position:fixed;inset:0;z-index:10050;pointer-events:none;display:flex;align-items:flex-start;justify-content:center;opacity:1;transition:opacity .2s ease}
+.gf-trade-fx-layer.fade{opacity:0}
+.gf-trade-fx-note{position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);padding:10px 20px;border:3px solid #e7d6a1;border-radius:9px;background:linear-gradient(180deg,#fff8dc,#d8c38a);box-shadow:0 5px 0 #806b3c,0 10px 24px #0008;color:#47371e;font-weight:1000;font-size:clamp(16px,3vw,23px);text-align:center;white-space:nowrap;animation:gfTradeNote .85s ease both}
+.gf-trade-fx-card{position:fixed;z-index:10051;display:flex;align-items:center;gap:8px;min-width:130px;max-width:220px;padding:10px 12px;border:3px solid #f4e5b5;border-radius:9px;background:linear-gradient(145deg,#fff9df,#d7c28b);box-shadow:0 5px 0 #79633c,0 12px 25px #0009;color:#42351f;transform:translate(-50%,-50%) scale(1.05);transition:left .72s cubic-bezier(.2,.8,.2,1),top .72s cubic-bezier(.2,.8,.2,1),transform .72s ease}
+.gf-trade-fx-card>span{font-size:26px}.gf-trade-fx-card>b{font-size:13px}.gf-trade-fx-card.arrived{transform:translate(-50%,-50%) scale(.7) rotate(8deg);opacity:.5}
+.gf-trade-stat-pulse{animation:gfTradePulse .82s ease}
+@keyframes gfTradePulse{0%,100%{filter:none;transform:scale(1)}25%{filter:brightness(1.7) drop-shadow(0 0 10px #ffe17b);transform:scale(1.035)}60%{filter:brightness(1.3);transform:scale(.99)}}
+@keyframes gfTradeNote{0%{opacity:0;transform:translate(-50%,-50%) scale(.72)}18%,78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.04)}}
+.gf-trade-exchange-layer .gf-trade-fx-note{top:50%}
