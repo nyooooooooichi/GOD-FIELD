@@ -667,6 +667,8 @@ function multiStartTrade(card,actor){
  tradeButton(body,"キャンセル",()=>$("modal").classList.add("hidden"));
 }
 function showMultiTradeOffer(offer){
+ const my=multiGame?.players?.findIndex(p=>p.socketId===presenceSocket?.id)??offer.buyerIndex;
+ playTradeFx(offer.card,$("multiPlayers").children[offer.targetIndex],$("multiPlayers").children[my],"相手の神器を公開");
  const body=tradeModal("買う","相手の神器："+offer.card.name+"（￥"+offer.price+"）"),p=multiGame?.players?.[offer.buyerIndex];
  const replacement=()=>makeCard(TYPES[Math.floor(Math.random()*TYPES.length)]);
  if(!p||p.money<offer.price){const note=document.createElement("p");note.textContent="貧乏：お金が足りないため購入できません。";body.append(note);tradeButton(body,"閉じる",()=>{$("modal").classList.add("hidden");presenceSocket.emit("game:trade:accept",{accept:false,replacementCard:replacement()});});return;}
