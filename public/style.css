@@ -1461,7 +1461,7 @@ body{background:#56b99f;color:#087e68}
   align-self:flex-start!important;
   margin-left:0!important;
   margin-right:0!important;
-  transform:translateX(-24px)!important;
+  transform:translateX(-8px)!important;
 }
 @media(max-width:700px){
   .gf-action-column .gf-action-label{
@@ -1488,7 +1488,7 @@ body{background:#56b99f;color:#087e68}
 
 /* Shift only the left attacking side farther left; leave the opponent side unchanged. */
 .gf-action-display > .gf-action-column:first-child{
-  transform:translateX(-48px)!important;
+  transform:translateX(-20px)!important;
 }
 @media(max-width:700px){
   .gf-action-display > .gf-action-column:first-child{
