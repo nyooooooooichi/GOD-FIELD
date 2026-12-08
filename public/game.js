@@ -642,7 +642,8 @@ function exitHiddenRoom(){
  multiGame=null;multiSelected.clear();multiTargetIndex=-1;roomData=null;roomIsHost=false;
  $("roomError").textContent="";show("roomEntryScreen");setModePresence("hidden");
 }
-function multiBack(){exitHiddenRoom();}
+function confirmRoomExit(){if(window.confirm("退出しますか？"))exitHiddenRoom();}
+function multiBack(){confirmRoomExit();}
 if(presenceSocket){
  presenceSocket.on("room:error",d=>roomError(d?.message));
  presenceSocket.on("room:created",d=>renderRoom(d));
@@ -654,9 +655,7 @@ if(presenceSocket){
 }
 $("enterRoomBtn").addEventListener("click",roomCreateOrJoin);
 $("roomEntryBack").addEventListener("click",()=>{show("modeScreen");setModePresence("hidden");});
-$("roomLobbyBack").addEventListener("click",exitHiddenRoom);
-$("roomExitLabel").addEventListener("click",exitHiddenRoom);
-$("multiExitLabel").addEventListener("click",exitHiddenRoom);
+$("roomLobbyBack").addEventListener("click",confirmRoomExit);
 $("roomStartBtn").addEventListener("click",multiStart);
 $("multiUseBtn").addEventListener("click",multiUse);
 $("multiPrayBtn").addEventListener("click",multiPray);
