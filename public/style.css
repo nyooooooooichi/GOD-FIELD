@@ -1540,3 +1540,10 @@ body{background:#56b99f;color:#087e68}
 #battle.gf-starting .gf-field > .gf-action-display .gf-action-label{
   visibility:hidden!important;
 }
+
+
+/* Cards cannot be selected or used until the opening intro has finished. */
+#battle.gf-starting .gf-hand,
+#battle.gf-starting .gf-hand *{
+  pointer-events:none!important;
+}
