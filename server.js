@@ -19,7 +19,7 @@ function getModeCounts() {
 }
 function publishModeCounts() { io.emit("mode:counts", getModeCounts()); }
 function roomSummary(room) {
-  return { roomId: room.id, name: room.name, count: room.players.length, max: MAX_ROOM_PLAYERS,
+  return { roomId: room.id, name: room.name, count: room.players.length, max: MAX_ROOM_PLAYERS, hostSocketId: room.host,
     players: room.players.map((p, index) => ({ index, name: p.name, host: p.id === room.host })) };
 }
 function publishRoom(room) { io.to(room.id).emit("room:lobby", roomSummary(room)); }
