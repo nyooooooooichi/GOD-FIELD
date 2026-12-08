@@ -1566,3 +1566,38 @@ body{background:#56b99f;color:#087e68}
 @keyframes gfPanelImpact{0%{filter:brightness(1)}35%{filter:brightness(1.8) saturate(1.4)}100%{filter:brightness(1)}}
 .gf-impact-number{font-size:clamp(22px,3vw,34px)!important;font-weight:1000!important;text-shadow:0 2px 5px #541d16,0 0 12px #fff!important;animation:gfDamageFloat .9s ease-out both!important}
 @keyframes gfDamageFloat{0%{opacity:0;transform:translate(-50%,8px) scale(.65)}20%{opacity:1;transform:translate(-50%,-8px) scale(1.2)}100%{opacity:0;transform:translate(-50%,-48px) scale(1)}}
+
+
+/* Card detail panel: anchor directly beneath the player's action nameplate. */
+.gf-field > .gf-card-info{
+  z-index:18!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:flex-start!important;
+  gap:8px!important;
+  min-height:72px!important;
+  max-height:112px!important;
+  padding:8px 10px!important;
+  overflow:auto!important;
+  background:rgba(250,255,239,.98)!important;
+  border:2px solid #4b9b86!important;
+  border-radius:12px!important;
+  box-shadow:0 4px 14px #285f5544!important;
+  opacity:0;
+  visibility:hidden;
+  transform:translateY(5px);
+  transition:opacity .12s ease,transform .12s ease,visibility .12s;
+  pointer-events:none;
+}
+.gf-field > .gf-card-info.visible{opacity:1;visibility:visible;transform:translateY(0)}
+.gf-field > .gf-card-info .gf-card-info-art{flex:0 0 42px!important;width:42px!important;height:42px!important;font-size:27px!important}
+.gf-field > .gf-card-info .gf-card-info-title{font-size:clamp(11px,1.1vw,15px)!important}
+.gf-field > .gf-card-info .gf-card-info-type{font-size:9px!important}
+.gf-field > .gf-card-info .gf-card-info-detail{font-size:clamp(8px,.8vw,10px)!important;line-height:1.35!important;margin-top:3px!important}
+@media(max-width:700px){
+  .gf-field > .gf-card-info{min-height:54px!important;max-height:78px!important;padding:5px 6px!important;gap:4px!important;border-width:1.5px!important}
+  .gf-field > .gf-card-info .gf-card-info-art{flex-basis:26px!important;width:26px!important;height:26px!important;font-size:17px!important}
+  .gf-field > .gf-card-info .gf-card-info-title{font-size:10px!important}
+  .gf-field > .gf-card-info .gf-card-info-type{font-size:7px!important}
+  .gf-field > .gf-card-info .gf-card-info-detail{font-size:7px!important;line-height:1.2!important}
+}
