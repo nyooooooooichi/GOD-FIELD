@@ -54,15 +54,20 @@ function cardInfoText(c){
  return {kind:kinds[c.kind]||"神器",detail:lines.join("\n")};
 }
 function alignCardInfoToNameplate(){
- const box=$("cardInfo"),field=document.querySelector(".gf-field");
- if(!box||!field)return;
+ const box=$("cardInfo"),field=document.querySelector(".gf-field"),label=document.querySelector(".gf-action-column .gf-action-label");
+ if(!box||!field||!label)return;
  if(box.parentElement!==field)field.append(box);
+ const fr=field.getBoundingClientRect(),lr=label.getBoundingClientRect();
+ const mobile=window.innerWidth<=700;
+ const width=Math.min(mobile?270:380,fr.width*(mobile?.64:.58));
+ const labelCenter=lr.left-fr.left+lr.width/2;
+ const left=Math.max(6,Math.min(fr.width-width-6,labelCenter-width/2));
  box.style.position="absolute";
- box.style.left="auto";
- box.style.right="12px";
- box.style.top="auto";
- box.style.bottom="27%";
- box.style.width="min(300px, 42%)";
+ box.style.setProperty("left",left+"px","important");
+ box.style.setProperty("right","auto","important");
+ box.style.setProperty("top","auto","important");
+ box.style.setProperty("bottom","27%","important");
+ box.style.setProperty("width",width+"px","important");
  box.style.maxWidth="none";
 }
 function showCardInfo(c){
