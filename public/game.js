@@ -36,7 +36,7 @@ const TYPES=[
 {id:"tradeSell",name:"売る",kind:"trade",art:"↗"},
 {id:"tradeBuy",name:"買う",kind:"trade",art:"↙"}
 ];
-const CARD_PRICES={w1:2,w2:4,wf:5,ww:4,wt:15,we:25,wl:15,wd:20,p5:5,p8:8,a4:4,a7:7,af:10,aw:10,at:6,heal:1,mp:1,cash:5,mp10:3,tradeExchange:5,tradeSell:5,tradeBuy:5};
+const CARD_PRICES={w1:2,w2:4,wf:5,ww:4,wt:15,we:25,wl:15,wd:20,p5:5,p8:8,a4:4,a7:7,af:10,aw:10,at:10,ae:10,al:15,heal:1,mp:1,cash:5,mp10:3,tradeExchange:5,tradeSell:5,tradeBuy:5};
 let game=null,timer=null,startSequenceTimers=[],selected=new Set(),phase="action",incoming=null,playedCards={player:[],enemy:[]},displayActor="player",handDealing=false;
 
 function cardInfoText(c){
