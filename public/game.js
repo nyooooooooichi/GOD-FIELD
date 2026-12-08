@@ -491,8 +491,8 @@ function renderRoom(room){
 }
 function roomCreateOrJoin(join){
  if(!presenceSocket){roomError("サーバーに接続できません。");return;}
- const code=$("roomCode").value.trim().toUpperCase();
- if(!/^[A-Z0-9]{4,12}$/.test(code)){roomError("コードは半角英数字4〜12文字で入力してください。");return;}
+ const code=$("roomCode").value;
+ if(!code.length||Array.from(code).length>64){roomError("ルームコードを1〜64文字で入力してください。");return;}
  const name=$("prophetName").value.trim()||"預言者";
  presenceSocket.emit("player:name",name);
  $("roomError").textContent="";
