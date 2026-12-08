@@ -604,7 +604,7 @@ function multiRender(){
  $("multiUseBtn").classList.toggle("hidden",!isMyTurn||defending);
  $("multiPrayBtn").classList.toggle("hidden",!isMyTurn||defending);
  $("multiDefendBtn").classList.toggle("hidden",!defending);
- $("multiUseBtn").disabled=!multiSelected.size||multiTargetIndex<0||multiTargetIndex===mine;
+ const chosenForAction=own?.hand.filter(c=>multiSelected.has(c.uid))||[];const needsTarget=chosenForAction.some(c=>!(c.kind==="trade"&&c.id==="tradeExchange"));$("multiUseBtn").disabled=!multiSelected.size||(needsTarget&&(multiTargetIndex<0||multiTargetIndex===mine));
  $("multiPrayBtn").disabled=!!own?.hand.some(c=>c.kind==="weapon")||!!own&&own.hand.length>=MAX_HAND;
  $("multiDefendBtn").textContent=multiSelected.size?"選択した防具で防御":"許す";
  $("multiDefendBtn").disabled=!defending;
