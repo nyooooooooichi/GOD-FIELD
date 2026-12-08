@@ -60,17 +60,30 @@
       </div></div>
     </section>
     <section class="multi-screen hidden" id="multiScreen">
-      <div class="multi-topbar multi-inside-topbar"><button class="mode-back" id="multiHomeBtn" aria-label="戻る">←</button><b>隠れ乱闘</b><span id="multiTurn">第1ターン</span></div>
-      <div class="multi-arena">
-        <div class="multi-status" id="multiStatus">対戦開始！</div>
-        <div class="multi-players" id="multiPlayers"></div>
-        <div class="multi-pending hidden" id="multiPending"></div>
-        <div class="multi-controls">
-          <div class="multi-target-label">攻撃対象を選択</div>
-          <div class="multi-target" id="multiTarget">未選択</div>
-          <div class="multi-hand" id="multiHand"></div>
-          <div class="multi-actions"><button id="multiUseBtn">選択した神器を使う</button><button id="multiPrayBtn">祈る</button><button id="multiDefendBtn" class="hidden">防御 / 許す</button></div>
+      <div class="gf-topline multi-topbar">
+        <button class="gf-back" id="multiHomeBtn" aria-label="戻る">←</button><b>隠れ乱闘</b><span class="gf-version" id="multiTurn">G.F.1</span>
+      </div>
+      <div class="gf-field multi-field" id="multiField">
+        <div class="multi-roster" id="multiPlayers" aria-label="対戦参加者"></div>
+        <div class="gf-player enemy-player" id="multiEnemyPanel">
+          <span class="gf-dot"></span><b id="multiEnemyName">相手</b>
+          <span>HP <strong id="multiEnemyHp">40</strong></span><span>MP <strong id="multiEnemyMp">10</strong></span><span>￥ <strong id="multiEnemyMoney">20</strong></span>
         </div>
+        <div class="gf-action-display multi-action-display">
+          <div class="gf-action-column"><div class="gf-action-label" id="multiMineLabel">あなたの神器</div><div class="gf-played-side gf-played-self" id="multiPlayedMine"></div></div>
+          <div class="gf-action-column gf-opponent-column"><div class="gf-action-label" id="multiOpponentLabel">相手の神器</div><div class="gf-played-side gf-played-enemy" id="multiPlayedOpponent"></div></div>
+        </div>
+        <div class="gf-player self-player" id="multiSelfPanel">
+          <span class="gf-dot"></span><b id="multiSelfName">あなた</b>
+          <span>HP <strong id="multiSelfHp">40</strong></span><span>MP <strong id="multiSelfMp">10</strong></span><span>￥ <strong id="multiSelfMoney">20</strong></span>
+        </div>
+        <div class="gf-action-row multi-action-row">
+          <button class="gf-use-item" id="multiUseBtn" type="button">神器を使う</button>
+          <button class="gf-pray" id="multiPrayBtn" type="button">祈る</button>
+          <button class="gf-use-item" id="multiDefendBtn" type="button">防御する</button>
+        </div>
+        <div class="gf-message multi-status" id="multiStatus" aria-live="polite">対戦開始！</div>
+        <div class="gf-hand-wrap multi-hand-wrap"><div class="gf-hand multi-hand" id="multiHand"></div></div>
       </div>
     </section>
     <section class="battle hidden" id="battle">
