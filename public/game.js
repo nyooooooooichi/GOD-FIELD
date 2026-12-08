@@ -619,8 +619,8 @@ function multiRender(){
   button.addEventListener("click",()=>{multiTargetIndex=i;multiRender();});
   roster.append(button);
  });
- const mineCards=pending?(pending.attackerIndex===myIndex?pending.cards||[]:pending.defenseCards||[]):[];
- const opponentCards=pending?(pending.attackerIndex===myIndex?[]:pending.cards||[]):[];
+ const mineCards=pending?(pending.attackerIndex===myIndex?pending.cards||[]:pending.targetIndex===myIndex?pending.defenseCards||[]:[]):[];
+ const opponentCards=pending?(pending.attackerIndex===myIndex?pending.defenseCards||[]:pending.cards||[]):[];
  $("multiMineLabel").textContent="あなたの神器";
  $("multiOpponentLabel").textContent=(opponent?.name||"相手")+"の神器";
  paintCardStack($("multiPlayedMine"),mineCards);
@@ -707,7 +707,7 @@ function multiUse(){
   const used=[main,...chosen.filter(c=>c.kind==="plus")],attackInfo=buildAttack(used);
   multiRemoveCards(p,used);
   multiGame.pending={attackerIndex:actor,targetIndex:multiTargetIndex,attack:attackInfo,cards:used.map(c=>({name:c.name,kind:c.kind,attack:c.attack,element:c.element,art:c.art}))};
-  multiGame.turnIndex=multiTargetIndex;multiSelected.clear();multiSetStatus("攻撃！ 相手が防御中…");multiSend();return;
+  multiGame.turnIndex=multiTargetIndex;multiSelected.clear();multiSetStatus("攻撃！ 相手が防御中…");showBattleCue("攻撃！","attack");multiSend();return;
  }
  if(main.kind==="miracle"){
   if(p.mp<main.mpCost){multiSetStatus("MPが足りません。");return;}
@@ -718,7 +718,7 @@ function multiUse(){
   else{
    const attackInfo=buildAttack([main,...plus]);
    multiGame.pending={attackerIndex:actor,targetIndex:multiTargetIndex,attack:attackInfo,cards:[main,...plus].map(c=>({name:c.name,kind:c.kind,attack:c.attack,element:c.element,art:c.art}))};
-   multiGame.turnIndex=multiTargetIndex;multiSetStatus("奇跡を発動！ 相手が防御中…");
+   multiGame.turnIndex=multiTargetIndex;multiSetStatus("奇跡を発動！ 相手が防御中…");showBattleCue("奇跡！","attack");
   }
  }else{
   multiRemoveCards(p,[main]);
