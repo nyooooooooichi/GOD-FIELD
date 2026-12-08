@@ -481,7 +481,14 @@ function cpuDefend(){
 function learnMiracle(p,name){if(!p.miracles.includes(name)){if(p.miracles.length>=6)p.miracles.shift();p.miracles.push(name);}}
 function endPlayer(){if(ended())return;playedCards={player:[],enemy:[]};selected.clear();paintCardStack($("playedPlayer"),[]);paintCardStack($("playedEnemy"),[]);game.turn="enemy";phase="action";render();timer=setTimeout(cpuAction,700);}
 function endEnemy(){if(ended())return;game.turn="player";game.turnNumber++;phase="action";displayActor="player";selected.clear();playedCards={player:[],enemy:[]};paintCardStack($("playedPlayer"),[]);paintCardStack($("playedEnemy"),[]);render();}
-function cpuAction(){if(!game||game.over||game.turn!=="enemy")return;displayActor="enemy";playedCards={player:[],enemy:[]};renderActionSides();let e=game.enemy,heal=e.hand.find(c=>c.kind==="misc"&&c.heal&&e.hp<=28),mir=e.hand.find(c=>c.kind==="miracle"&&e.mp>=c.mpCost),weapon=e.hand.find(c=>c.kind==="weapon"),misc=e.hand.find(c=>c.kind==="misc"&&((c.mp&&e.mp<=4)||(c.money&&e.money<5)));
+function cpuAction(){if(!game||game.over||game.turn!=="enemy")return;displayActor="enemy";playedCards={player:[],enemy:[]};renderActionSides();let e=game.enemy,trade=e.hand.find(c=>c.kind==="trade"),heal=e.hand.find(c=>c.kind==="misc"&&c.heal&&e.hp<=28),mir=e.hand.find(c=>c.kind==="miracle"&&e.mp>=c.mpCost),weapon=e.hand.find(c=>c.kind==="weapon"),misc=e.hand.find(c=>c.kind==="misc"&&((c.mp&&e.mp<=4)||(c.money&&e.money<5)));
+ if(trade&&Math.random()<.45){
+  consume(e,[trade]);
+  if(trade.id==="tradeExchange"){const total=e.hp+e.mp+e.money,need=Math.min(8,Math.max(0,99-e.mp));const move=Math.min(need,Math.max(0,e.hp-1));e.hp-=move;e.mp+=move;e.money=Math.min(99,Math.max(0,total-e.hp-e.mp));}
+  else if(trade.id==="tradeSell"){const item=e.hand.slice().sort((a,b)=>cardPrice(b)-cardPrice(a))[0];if(item){e.hand=e.hand.filter(c=>c.uid!==item.uid);game.player.hand.push(item);tradeCharge(game.player,e,cardPrice(item));log("相手が"+item.name+"を売りつけた！");}}
+  else if(trade.id==="tradeBuy"&&game.player.hand.length){const item=game.player.hand[Math.floor(Math.random()*game.player.hand.length)];if(e.money>=cardPrice(item)){e.money-=cardPrice(item);game.player.money=Math.min(99,game.player.money+cardPrice(item));game.player.hand=game.player.hand.filter(c=>c.uid!==item.uid);e.hand.push(item);log("相手が"+item.name+"を購入した！");}}
+  endEnemy();return;
+ }
  if(heal||misc){let c=heal||misc;showPlayedCards("enemy",[c]);consume(e,[c]);if(c.heal||c.mp)recoverStats(e,"enemyPanel",c.heal||0,c.mp||0);if(c.money)e.money=Math.min(MAX_STAT,e.money+c.money);log("ユニレは"+c.name+"を使用。");endEnemy();return;}
  if(mir){e.mp-=mir.mpCost;learnMiracle(e,mir.name);draw(e,1);log("ユニレが"+mir.name+"を発動。");if(mir.heal){recoverStats(e,"enemyPanel",mir.heal,0);endEnemy();}else attack(buildAttack([mir]),"enemy",[mir]);return;}
  if(weapon){let plus=e.hand.filter(c=>c.kind==="plus"),used=[weapon,...plus],a=buildAttack(used);consume(e,used);log("ユニレが"+(weapon?weapon.name:"追加武器")+"で攻撃。");attack(a,"enemy",used);return;}
@@ -621,23 +628,20 @@ function multiRemoveCards(player,cards,refill=true){
 function multiStartTrade(card,actor){
  const p=multiGame.players[actor],others=multiGame.players.map((x,i)=>({x,i})).filter(v=>v.i!==actor&&v.x.alive&&v.x.hp>0);
  if(card.id==="tradeExchange"){
-  const total=p.hp+p.mp+p.money,hp=Number(window.prompt("両替：新しいHP（合計 "+total+"）",String(p.hp)));
-  if(!Number.isInteger(hp)||hp<0||hp>99)return;
-  const mp=Number(window.prompt("両替：新しいMP",String(p.mp)));
-  if(!Number.isInteger(mp)||mp<0||mp>99)return;
-  const money=total-hp-mp;if(money<0||money>99){multiSetStatus("合計値が不正です。");return;}
-  p.hp=hp;p.mp=mp;p.money=money;multiRemoveCards(p,[card]);multiAdvance(actor);multiSelected.clear();multiSend();return;
+  const total=p.hp+p.mp+p.money,body=tradeModal("両替","HP・MP・お金を1対1で自由に振り分けます。合計："+total);
+  const fields=document.createElement("div");fields.className="gf-trade-fields";const inputs={};
+  for(const [key,label,value] of [["hp","HP",p.hp],["mp","MP",p.mp],["money","お金",p.money]]){const wrap=document.createElement("label");wrap.textContent=label+"（現在 "+value+"）";const input=document.createElement("input");input.type="number";input.min="0";input.max="99";input.value=value;wrap.append(input);fields.append(wrap);inputs[key]=input;}
+  const note=document.createElement("p");note.textContent="合計値は変わりません。";fields.append(note);body.append(fields);
+  tradeButton(body,"両替する",()=>{const hp=Number(inputs.hp.value),mp=Number(inputs.mp.value),money=Number(inputs.money.value);if([hp,mp,money].some(v=>!Number.isInteger(v)||v<0||v>99)||hp+mp+money!==total){note.textContent="合計を"+total+"に合わせてください。";return;}p.hp=hp;p.mp=mp;p.money=money;$("modal").classList.add("hidden");multiRemoveCards(p,[card]);multiAdvance(actor);multiSelected.clear();multiSend();});
+  tradeButton(body,"キャンセル",()=>$("modal").classList.add("hidden"));return;
  }
- const target=Number(window.prompt("対象プレイヤー番号を入力：\n"+others.map(v=>(v.i+1)+". "+v.x.name).join("\n"),String((others[0]?.i??-1)+1)));
- if(!Number.isInteger(target)||!others.some(v=>v.i===target-1))return;
- const targetIndex=target-1;
- if(card.id==="tradeBuy"){presenceSocket.emit("game:trade:buy",{targetIndex,tradeUid:card.uid});return;}
- if(card.id==="tradeSell"){
-  const candidates=p.hand.filter(c=>c.uid!==card.uid);if(!candidates.length)return;
-  const choice=Number(window.prompt("売る神器の番号：\n"+candidates.map((c,i)=>(i+1)+". "+c.name+" ￥"+cardPrice(c)).join("\n"),"1"));
-  if(!Number.isInteger(choice)||choice<1||choice>candidates.length)return;
-  presenceSocket.emit("game:trade:sell",{targetIndex,tradeUid:card.uid,itemUid:candidates[choice-1].uid,replacementCard:makeCard(TYPES[Math.floor(Math.random()*TYPES.length)])});
- }
+ const body=tradeModal(card.id==="tradeBuy"?"買う":"売る","取引する相手を選択してください。");
+ others.forEach(({x,i})=>tradeButton(body,(i+1)+". "+x.name,()=>{
+  if(card.id==="tradeBuy"){presenceSocket.emit("game:trade:buy",{targetIndex:i,tradeUid:card.uid});$("modal").classList.add("hidden");return;}
+  const sellBody=tradeModal("売る神器を選択",x.name+"に売る神器を1枚選んでください。");
+  p.hand.filter(c=>c.uid!==card.uid).forEach(item=>tradeButton(sellBody,item.name+"　￥"+cardPrice(item),()=>{presenceSocket.emit("game:trade:sell",{targetIndex:i,tradeUid:card.uid,itemUid:item.uid,replacementCard:makeCard(TYPES[Math.floor(Math.random()*TYPES.length)])});$("modal").classList.add("hidden");}));
+ }));
+ tradeButton(body,"キャンセル",()=>$("modal").classList.add("hidden"));
 }
 function showMultiTradeOffer(offer){
  const body=tradeModal("買う","相手の神器："+offer.card.name+"（￥"+offer.price+"）"),p=multiGame?.players?.[offer.buyerIndex];
