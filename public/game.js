@@ -178,7 +178,14 @@ function cardStatText(c){
 function cardElementClass(c){return "gf-element-"+(c.element&&c.element!=="none"?c.element:"none");}
 function paintCardStack(host,cards,selectedCards=false){
  if(!host)return;host.replaceChildren();
- (cards||[]).forEach((c,i)=>{
+ const list=cards||[],mobile=window.matchMedia("(max-width:700px)").matches;
+ const cardHeight=mobile?57:76,defaultStep=mobile?22:29;
+ const pray=$("prayBtn"),hostRect=host.getBoundingClientRect(),prayRect=pray?.getBoundingClientRect();
+ const measured=prayRect?prayRect.top-hostRect.top-6:0;
+ const stackLimit=Math.max(cardHeight,Math.min(host.clientHeight||(mobile?140:200),measured>cardHeight?measured:(mobile?140:200)));
+ const step=list.length>1?Math.min(defaultStep,(stackLimit-cardHeight)/(list.length-1)):defaultStep;
+ host.style.setProperty("--stack-step",Math.max(2,step)+"px");
+ list.forEach((c,i)=>{
   const card=document.createElement("div"),kind=c.kind==="weapon"||c.kind==="plus"?"weapon":c.kind==="armor"?"armor":c.kind==="miracle"?"miracle":"misc";
   card.className="gf-played-card "+kind+(selectedCards?" gf-card-selected":"");
   card.style.setProperty("--stack-index",String(i));
@@ -188,7 +195,7 @@ function paintCardStack(host,cards,selectedCards=false){
   const value=document.createElement("span");value.className="gf-played-stats "+cardElementClass(c);value.textContent=cardStatText(c);
   card.append(art,name,value);host.append(card);
  });
- host.classList.toggle("has-cards",(cards||[]).length>0);
+ host.classList.toggle("has-cards",list.length>0);
 }
 function renderActionSides(){
  const leftSide=displayActor,rightSide=displayActor==="player"?"enemy":"player";
@@ -198,6 +205,22 @@ function renderActionSides(){
  $("playedEnemyLabel").textContent=rightSide==="player"?game.player.name:game.enemy.name;
  paintCardStack($("playedPlayer"),leftCards);
  paintCardStack($("playedEnemy"),rightCards);
+ renderCombatTotals();
+}
+function combatValue(cards,field){
+ return (cards||[]).reduce((sum,c)=>sum+(Number(c[field])||0),0);
+}
+function renderCombatTotals(){
+ if(!game)return;
+ const chosen=[...selected].map(id=>game.player.hand.find(c=>c.uid===id)).filter(Boolean);
+ const ownCards=game.turn==="player"&&chosen.length?chosen:playedCards.player;
+ const enemyCards=playedCards.enemy;
+ const ownAttack=combatValue(ownCards,"attack"),ownDefense=combatValue(ownCards,"defense");
+ const enemyAttack=combatValue(enemyCards,"attack"),enemyDefense=combatValue(enemyCards,"defense");
+ const format=(a,d)=>[a?("攻"+a):"",d?("守"+d):""].filter(Boolean).join("　");
+ const own=$("playerCombatTotal"),enemy=$("enemyCombatTotal");
+ if(own){own.textContent=format(ownAttack,ownDefense);own.classList.toggle("visible",!!(ownAttack||ownDefense));}
+ if(enemy){enemy.textContent=format(enemyAttack,enemyDefense);enemy.classList.toggle("visible",!!(enemyAttack||enemyDefense));}
 }
 function showPlayedCards(side,cards){
  const copy=(cards||[]).map(c=>({...c}));
@@ -269,7 +292,9 @@ function render(){
  v.textContent=cardStatText(c);
  b.append(t,v);b.addEventListener("mouseenter",()=>showCardInfo(c));b.addEventListener("mouseleave",hideCardInfo);b.addEventListener("focus",()=>showCardInfo(c));b.addEventListener("blur",hideCardInfo);b.addEventListener("click",()=>toggle(c.uid));$("hand").append(b);});
  renderSelectedCards();
- $("prayBtn").disabled=game.turn!=="player"||phase!=="action"||p.hand.some(c=>c.kind==="weapon")||p.hand.length>=MAX_HAND;
+ $("prayBtn").hidden=game.turn!=="player"||phase!=="action"||selected.size>0;
+ $("prayBtn").disabled=p.hand.some(c=>c.kind==="weapon")||p.hand.length>=MAX_HAND;
+ renderCombatTotals();
  $("useItemBtn").disabled=game.turn!=="player"||(phase!=="action"&&phase!=="defense");
  $("miraclesBtn").disabled=game.turn!=="player";
 }
