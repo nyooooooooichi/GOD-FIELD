@@ -2032,6 +2032,6 @@ body{background:#56b99f;color:#087e68}
 
 
 /* Show the turn action control during incoming attacks, including on desktop. */
-.gf-action-row .gf-use-item.gf-allow-action{display:flex!important;position:absolute!important;left:50%!important;right:auto!important;top:0!important;bottom:auto!important;transform:translate(-50%,-115%)!important;width:124px!important;height:42px!important;min-height:42px!important;max-height:42px!important;padding:0 14px!important;border:2px solid #087f73!important;border-radius:9px!important;background:#008e85!important;color:#fff!important;font-size:16px!important;font-weight:900!important;text-shadow:none!important;opacity:1!important;pointer-events:auto!important;z-index:12!important;box-shadow:0 3px 12px #004f4770!important;cursor:pointer!important}
+.gf-action-row .gf-use-item.gf-allow-action{display:flex!important;position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:0!important;transform:translateX(-50%)!important;width:76px!important;height:36px!important;min-height:36px!important;max-height:36px!important;padding:0!important;border:1px solid #087f73!important;border-radius:6px!important;background:#008e85!important;color:#fff!important;font-size:13px!important;font-weight:800!important;text-shadow:none!important;opacity:1!important;pointer-events:auto!important;z-index:12!important;box-shadow:none!important;cursor:pointer!important}
 .gf-action-row .gf-use-item.gf-allow-action:hover:not(:disabled){filter:brightness(1.12)}
-.gf-action-row .gf-use-item.gf-allow-action:disabled{opacity:.45!important}
+.gf-action-row .gf-use-item.gf-allow-action:disabled{opacity:.4!important}
