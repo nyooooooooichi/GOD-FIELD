@@ -146,7 +146,7 @@ function home(){
  banner?.classList.add("hidden");
  show("home");
 }
-function log(s){$("battleLog").textContent="";}
+function log(s){$("battleLog").textContent=String(s??"");}
 function cardStatText(c){
  const stats=[];
  if(c.attack!==undefined)stats.push((c.kind==="plus"?"＋攻":"攻")+c.attack);
@@ -266,7 +266,7 @@ function act(){if(!game)return;if(phase==="defense"){defend([...selected].map(id
  if(main.kind==="weapon"){let weapon=main,used=[weapon,...chosen.filter(c=>c.kind==="plus")],a=buildAttack(used);consume(game.player,used);selected.clear();render();log(main.name+"で攻撃。攻"+a.power);attack(a,"player",used);}
  else if(main.kind==="miracle"){if(game.player.mp<main.mpCost){log("MPが足りません。");return;}game.player.mp-=main.mpCost;learnMiracle(game.player,main.name);let plus=chosen.filter(c=>c.kind==="plus");consume(game.player,plus);draw(game.player,1);selected.clear();render();log(main.name+"を発動。");if(main.heal){game.player.hp+=main.heal;endPlayer();}else attack(buildAttack([main,...plus]),"player",[main,...plus]);}
  else{showPlayedCards("player",[main]);consume(game.player,[main]);if(main.heal)game.player.hp=Math.min(MAX_STAT,game.player.hp+main.heal);if(main.mp)game.player.mp=Math.min(MAX_STAT,game.player.mp+main.mp);if(main.money)game.player.money=Math.min(MAX_STAT,game.player.money+main.money);selected.clear();log(main.name+"を使用。");endPlayer();}}
-function attack(a,attacker,cards=[]){displayActor=attacker;playedCards={player:[],enemy:[]};playedCards[attacker]=(cards||[]).map(c=>({...c}));let target=attacker==="player"?"enemy":"player";incoming={a,attacker,target};phase="defense";game.turn=target;renderActionSides();selected.clear();render();log((attacker==="player"?"あなた":"ユニレ")+"の攻撃。"+(target==="player"?"防具を選択してください。":"相手が防御中…"));if(target==="enemy")timer=setTimeout(cpuDefend,700);}
+function attack(a,attacker,cards=[]){displayActor=attacker;playedCards={player:[],enemy:[]};playedCards[attacker]=(cards||[]).map(c=>({...c}));let target=attacker==="player"?"enemy":"player";incoming={a,attacker,target};phase="defense";game.turn=target;renderActionSides();selected.clear();render();showBattleCue(attacker==="player"?"攻撃！":"相手の攻撃！","attack");log((attacker==="player"?"あなた":"相手")+"の攻撃。"+(target==="player"?"防具を選択してください。":"相手が防御中…"));if(target==="enemy")timer=setTimeout(cpuDefend,850);}
 function matches(a,c){return canBlock(a.element,c.element||"none");}
 function canBlock(attackElement,armorElement){
  const chart={
@@ -280,6 +280,7 @@ function canBlock(attackElement,armorElement){
  };
  return (chart[armorElement]||[]).includes(attackElement);
 }
+function showBattleCue(message,type="attack"){const field=document.querySelector(".gf-field");if(!field)return;field.querySelector(".gf-battle-cue")?.remove();const cue=document.createElement("div");cue.className="gf-battle-cue gf-cue-"+type;cue.textContent=message;field.append(cue);requestAnimationFrame(()=>cue.classList.add("show"));setTimeout(()=>{cue.classList.remove("show");setTimeout(()=>cue.remove(),260);},650);}
 function showDamageEffect(targetId,amount){
  const field=document.querySelector(".gf-field"),panel=$(targetId);if(!field||!panel)return;
  field.classList.remove("gf-screen-hit");panel.classList.remove("gf-hit");
@@ -295,18 +296,37 @@ function damage(a,armors){
  return remaining;
 }
 function apply(target,a,armors){let d=damage(a,armors);if(d==="instant")target.hp=0;else target.hp=Math.max(0,target.hp-d);return d==="instant"?"即死":d;}
-function defend(armors){if(!incoming||incoming.target!=="player")return;playedCards.player=(armors||[]).map(c=>({...c}));renderActionSides();consume(game.player,armors);let d=apply(game.player,incoming.a,armors);log(armors.length?"防具を使用。ダメージ："+d:"許すを選択。ダメージ："+d);showDamageEffect("playerPanel",d);let attacker=incoming.attacker;incoming=null;phase="action";selected.clear();render();if(!ended()){if(attacker==="enemy")endEnemy();else endPlayer();}}
+function defend(armors){
+ if(!incoming||incoming.target!=="player"||game.turn!=="player")return;
+ const attackInfo=incoming,used=(armors||[]).map(c=>({...c}));
+ playedCards.player=used;renderActionSides();game.turn="resolving";selected.clear();render();
+ showBattleCue(used.length?"防御！":"攻撃を受ける！",used.length?"defense":"impact");
+ setTimeout(()=>{
+  if(!game||game.over||incoming!==attackInfo)return;
+  consume(game.player,used);
+  const d=apply(game.player,attackInfo.a,used);
+  log(used.length?"防御カードを公開。ダメージ："+d:"防御せず。ダメージ："+d);
+  showDamageEffect("playerPanel",d);incoming=null;phase="action";render();
+  setTimeout(()=>{if(!game||game.over)return;if(!ended()){if(attackInfo.attacker==="enemy")endEnemy();else endPlayer();}},950);
+ },520);
+}
 function cpuDefend(){
  if(!game||!incoming||incoming.target!=="enemy")return;
- const e=game.enemy,a=incoming.a,armor=e.hand.filter(c=>c.kind==="armor"),chosen=[];
+ const e=game.enemy,a=incoming.a,attackInfo=incoming,armor=e.hand.filter(c=>c.kind==="armor"),chosen=[];
  if(a.element!=="light"){
   const usable=armor.filter(c=>canBlock(a.element,c.element||"none")).sort((x,y)=>(y.defense||0)-(x.defense||0));
   let total=0;
   for(const c of usable){chosen.push(c);total+=c.defense||0;if(total>=a.power)break;}
  }
- playedCards.enemy=(chosen||[]).map(c=>({...c}));renderActionSides();consume(e,chosen);const d=apply(e,a,chosen);showDamageEffect("enemyPanel",d);
- log("ユニレは"+(chosen.length?"防具で防御。":"攻撃を許した。")+" ダメージ："+d);
- incoming=null;phase="action";game.turn="enemy";render();if(!ended())endPlayer();
+ playedCards.enemy=chosen.map(c=>({...c}));renderActionSides();
+ showBattleCue(chosen.length?"相手が防御！":"相手は防御できない！",chosen.length?"defense":"impact");
+ setTimeout(()=>{
+  if(!game||game.over||incoming!==attackInfo)return;
+  consume(e,chosen);const d=apply(e,a,chosen);showDamageEffect("enemyPanel",d);
+  log("相手は"+(chosen.length?"防具カードで防御。":"攻撃を許した。")+" ダメージ："+d);
+  incoming=null;phase="action";game.turn="enemy";render();
+  setTimeout(()=>{if(game&&!game.over&&!ended())endPlayer();},950);
+ },520);
 }
 function learnMiracle(p,name){if(!p.miracles.includes(name)){if(p.miracles.length>=6)p.miracles.shift();p.miracles.push(name);}}
 function endPlayer(){if(ended())return;playedCards={player:[],enemy:[]};selected.clear();paintCardStack($("playedPlayer"),[]);paintCardStack($("playedEnemy"),[]);game.turn="enemy";phase="action";render();timer=setTimeout(cpuAction,700);}
