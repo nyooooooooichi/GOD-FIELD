@@ -277,7 +277,7 @@ function act(){if(!game)return;if(phase==="defense"){defend([...selected].map(id
  if(main.kind==="weapon"){let weapon=main,used=[weapon,...chosen.filter(c=>c.kind==="plus")],a=buildAttack(used);consume(game.player,used);selected.clear();render();log(main.name+"で攻撃。攻"+a.power);attack(a,"player",used);}
  else if(main.kind==="miracle"){if(game.player.mp<main.mpCost){log("MPが足りません。");return;}game.player.mp-=main.mpCost;learnMiracle(game.player,main.name);let plus=chosen.filter(c=>c.kind==="plus");consume(game.player,plus);draw(game.player,1);selected.clear();render();log(main.name+"を発動。");if(main.heal){game.player.hp+=main.heal;endPlayer();}else attack(buildAttack([main,...plus]),"player",[main,...plus]);}
  else{showPlayedCards("player",[main]);consume(game.player,[main]);if(main.heal)game.player.hp=Math.min(MAX_STAT,game.player.hp+main.heal);if(main.mp)game.player.mp=Math.min(MAX_STAT,game.player.mp+main.mp);if(main.money)game.player.money=Math.min(MAX_STAT,game.player.money+main.money);selected.clear();log(main.name+"を使用。");endPlayer();}}
-function attack(a,attacker,cards=[]){displayActor=attacker;playedCards={player:[],enemy:[]};playedCards[attacker]=(cards||[]).map(c=>({...c}));let target=attacker==="player"?"enemy":"player";incoming={a,attacker,target};phase="defense";game.turn=target;renderActionSides();selected.clear();render();showBattleCue(attacker==="player"?"攻撃！":"相手の攻撃！","attack");log((attacker==="player"?"あなた":"相手")+"の攻撃。"+(target==="player"?"防具を選択してください。":"相手が防御中…"));if(target==="enemy")timer=setTimeout(cpuDefend,850);}
+function attack(a,attacker,cards=[]){displayActor=attacker;playedCards={player:[],enemy:[]};playedCards[attacker]=(cards||[]).map(c=>({...c}));let target=attacker==="player"?"enemy":"player";incoming={a,attacker,target};phase="defense";game.turn=target;renderActionSides();selected.clear();render();showBattleCue(attacker==="player"?"攻撃！":"相手の攻撃！","attack");log((attacker==="player"?"あなた":"相手")+"の攻撃。"+(target==="player"?"防具を選択してください。":"相手が防御中…"));if(target==="enemy")timer=setTimeout(cpuDefend,1500);}
 function matches(a,c){return canBlock(a.element,c.element||"none");}
 function canBlock(attackElement,armorElement){
  const chart={
@@ -291,7 +291,7 @@ function canBlock(attackElement,armorElement){
  };
  return (chart[armorElement]||[]).includes(attackElement);
 }
-function showBattleCue(message,type="attack"){const field=document.querySelector(".gf-field");if(!field)return;field.querySelector(".gf-battle-cue")?.remove();const cue=document.createElement("div");cue.className="gf-battle-cue gf-cue-"+type;cue.textContent=message;field.append(cue);requestAnimationFrame(()=>cue.classList.add("show"));setTimeout(()=>{cue.classList.remove("show");setTimeout(()=>cue.remove(),260);},650);}
+function showBattleCue(message,type="attack"){const field=document.querySelector(".gf-field");if(!field)return;field.querySelector(".gf-battle-cue")?.remove();const cue=document.createElement("div");cue.className="gf-battle-cue gf-cue-"+type;cue.textContent=message;field.append(cue);requestAnimationFrame(()=>cue.classList.add("show"));setTimeout(()=>{cue.classList.remove("show");setTimeout(()=>cue.remove(),260);},1100);}
 function showDamageEffect(targetId,amount){
  const field=document.querySelector(".gf-field"),panel=$(targetId);if(!field||!panel)return;
  field.classList.remove("gf-screen-hit");panel.classList.remove("gf-hit");
