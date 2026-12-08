@@ -33,7 +33,7 @@ const TYPES=[
 {id:"ml",name:"＜泉＞",kind:"miracle",mpCost:7,heal:10,art:"💧"},
 {id:"md",name:"＜闇＞",kind:"miracle",mpCost:5,attack:5,element:"dark",art:"☾"}
 ];
-let game=null,timer=null,startSequenceTimers=[],selected=new Set(),phase="action",incoming=null,playedCards={player:[],enemy:[]},displayActor="player";
+let game=null,timer=null,startSequenceTimers=[],selected=new Set(),phase="action",incoming=null,playedCards={player:[],enemy:[]},displayActor="player",handDealing=false;
 
 function cardInfoText(c){
  const elements={none:"無属性",fire:"火属性",water:"水属性",wood:"木属性",earth:"土属性",light:"光属性",dark:"闇属性"};
@@ -66,7 +66,7 @@ function showCardInfo(c){
 function hideCardInfo(){$("cardInfo")?.classList.remove("visible");}
 function makeCard(t){return {...t,uid:String(Date.now())+Math.random()};}
 function draw(p,n=1){for(let i=0;i<n;i++)if(p.hand.length<MAX_HAND)p.hand.push(makeCard(TYPES[Math.floor(Math.random()*TYPES.length)]));}
-function initialHand(){const weapons=TYPES.filter(c=>c.kind==="weapon"),armors=TYPES.filter(c=>c.kind==="armor");let h=[makeCard(weapons[Math.floor(Math.random()*weapons.length)]),makeCard(armors[Math.floor(Math.random()*armors.length)])];while(h.length<9)h.push(makeCard(TYPES[Math.floor(Math.random()*TYPES.length)]));return h;}
+function initialHand(){const weapons=TYPES.filter(c=>c.kind==="weapon"),armors=TYPES.filter(c=>c.kind==="armor");let h=[makeCard(weapons[Math.floor(Math.random()*weapons.length)]),makeCard(armors[Math.floor(Math.random()*armors.length)])];while(h.length<9)h.push(makeCard(TYPES[Math.floor(Math.random()*TYPES.length)]));for(let i=h.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[h[i],h[j]]=[h[j],h[i]];}return h;}
 function randomCpuName(){
  const hiragana="あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん";
  const katakana="アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
@@ -93,6 +93,7 @@ function startGame(){
  banner.textContent="預言者たちの戦いが\n　　　今始まる";
  banner.classList.remove("hidden","gf-start-show","gf-start-hide");void banner.offsetWidth;banner.classList.add("gf-start-show");
  const cards=initialHand();
+ handDealing=true;
  cards.forEach((card,index)=>{
   startSequenceTimers.push(setTimeout(()=>{
    if(!game||game.over)return;
@@ -105,13 +106,15 @@ function startGame(){
  startSequenceTimers.push(setTimeout(()=>{
   banner.classList.add("hidden");banner.classList.remove("gf-start-hide");
   battle.classList.remove("gf-starting");pray.classList.remove("gf-intro-hidden");
+  handDealing=false;
   introRunning=false;
-  $("battleLog").textContent="神器を9枚授かりました。あなたの番です。";render();
+  $("battleLog").textContent="神器を9枚授かりました。手札を整理しました。あなたの番です。";
+  animateHandSort();
  },4000));
 }
 function home(){
  setModePresence(null);clearTimeout(timer);startSequenceTimers.forEach(clearTimeout);startSequenceTimers=[];
- introRunning=false;
+ introRunning=false;handDealing=false;
  $("battle")?.classList.remove("gf-starting");
  $("prayBtn")?.classList.remove("gf-intro-hidden");
  const banner=$("battleBanner");
@@ -180,6 +183,27 @@ function layoutPlayerPanels(){
  if(enemy)enemy.style.setProperty("top",mobile?"calc(42% - 34px)":"calc(39% - 44px)","important");
 }
 window.addEventListener("resize",layoutPlayerPanels);
+function animateHandSort(){
+ if(!game)return;
+ const hand=$("hand");if(!hand)return;
+ const before=new Map([...hand.querySelectorAll(".gf-card")].map(el=>[el.dataset.cardUid,el.getBoundingClientRect()]));
+ render();
+ const cards=[...hand.querySelectorAll(".gf-card")];
+ cards.forEach(el=>{
+  const old=before.get(el.dataset.cardUid);if(!old)return;
+  const now=el.getBoundingClientRect(),dx=old.left-now.left,dy=old.top-now.top;
+  if(Math.abs(dx)<1&&Math.abs(dy)<1)return;
+  el.style.transition="none";
+  el.style.transform=`translate(${dx}px,${dy}px)`;
+ });
+ void hand.offsetWidth;
+ cards.forEach(el=>{
+  if(!el.style.transform)return;
+  el.style.transition="transform 520ms cubic-bezier(.2,.8,.2,1)";
+  el.style.transform="translate(0,0)";
+  el.addEventListener("transitionend",()=>{el.style.transition="";el.style.transform="";},{once:true});
+ });
+}
 function render(){
  if(!game)return;let p=game.player,e=game.enemy;
  [["playerHpText",p.hp],["playerMpText",p.mp],["playerMoneyText",p.money],["enemyHpText",e.hp],["enemyMpText",e.mp],["enemyMoneyText",e.money]].forEach(x=>$(x[0]).textContent=x[1]);
@@ -193,8 +217,8 @@ function render(){
   if(c.kind==="armor")return 2;
   return 3;
  };
- [...p.hand].sort((a,b)=>handOrder(a)-handOrder(b)).forEach(c=>{let b=document.createElement("button");let k=c.kind==="weapon"||c.kind==="plus"?"weapon":c.kind==="armor"?"armor":c.kind==="miracle"?"miracle":"misc";const unusableDuringDefense=phase==="defense"&&(c.kind!=="armor"||(incoming&&!canBlock(incoming.a.element,c.element||"none")));
- b.className="gf-card "+k+(selected.has(c.uid)?" selected":"")+(unusableDuringDefense?" gf-unusable":"");b.dataset.art=c.art;
+ (handDealing?[...p.hand]:[...p.hand].sort((a,b)=>handOrder(a)-handOrder(b))).forEach(c=>{let b=document.createElement("button");let k=c.kind==="weapon"||c.kind==="plus"?"weapon":c.kind==="armor"?"armor":c.kind==="miracle"?"miracle":"misc";const unusableDuringDefense=phase==="defense"&&(c.kind!=="armor"||(incoming&&!canBlock(incoming.a.element,c.element||"none")));
+ b.dataset.cardUid=c.uid;b.className="gf-card "+k+(selected.has(c.uid)?" selected":"")+(unusableDuringDefense?" gf-unusable":"");b.dataset.art=c.art;
  b.disabled=game.turn!=="player"||game.over||unusableDuringDefense||(phase==="action"&&c.kind==="armor");
  let t=document.createElement("strong");t.textContent=c.name;let v=document.createElement("small");v.className="gf-card-stat "+cardElementClass(c);
  v.textContent=cardStatText(c);
