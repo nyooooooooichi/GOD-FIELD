@@ -2308,3 +2308,46 @@ body{background:#56b99f;color:#087e68}
 @keyframes gfTradePulse{0%,100%{filter:none;transform:scale(1)}25%{filter:brightness(1.7) drop-shadow(0 0 10px #ffe17b);transform:scale(1.035)}60%{filter:brightness(1.3);transform:scale(.99)}}
 @keyframes gfTradeNote{0%{opacity:0;transform:translate(-50%,-50%) scale(.72)}18%,78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.04)}}
 .gf-trade-exchange-layer .gf-trade-fx-note{top:50%}
+
+
+/* Hidden-brawl battle uses the same combat field, card stack and hand presentation as CPU training. */
+.multi-screen{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;overflow:hidden;padding:0;animation:screenIn .4s both}
+.multi-screen .multi-topbar{flex:0 0 30px;height:30px;margin:0 -26px;padding:0 10px;display:flex;align-items:center;gap:18px;background:#008d72;color:#fff}
+.multi-screen .multi-topbar b{flex:1;font-size:17px;color:#fff}
+.multi-field{position:relative;flex:1;min-height:0;width:100%;overflow:hidden}
+.multi-roster{position:absolute;z-index:6;left:2%;right:2%;top:2%;display:flex;gap:5px;overflow-x:auto;padding:3px 2px 7px;scrollbar-width:thin}
+.multi-roster .multi-player{flex:0 0 auto;min-width:92px;max-width:130px;min-height:38px;padding:4px 7px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;border:1px solid #82b88f;border-radius:8px;background:linear-gradient(#f7ffe8,#d5edc3);color:#426c58;box-shadow:0 2px 0 #82ae78;text-align:left}
+.multi-roster .multi-player b{max-width:100%;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.multi-roster .multi-player span{font-size:8px;font-weight:900}
+.multi-roster .multi-player small{font-size:7px;color:#66876c}
+.multi-roster .multi-player.active,.multi-roster .multi-player.target{border:2px solid #d3a33c;background:linear-gradient(#fff2c4,#e8ca78);box-shadow:0 2px 0 #a17b28}
+.multi-roster .multi-player.mine{outline:2px solid #39a68d;outline-offset:1px}
+.multi-roster .multi-player.defeated{opacity:.35;filter:grayscale(1)}
+.multi-field>.enemy-player{top:17%!important}
+.multi-field>.self-player{top:42%!important}
+.multi-action-display{top:24%!important;bottom:auto!important;height:190px!important}
+.multi-field>.gf-action-row{bottom:35%!important}
+.multi-field>.multi-status{bottom:27%!important;left:3%;right:3%;width:auto;min-height:24px;text-align:center}
+.multi-hand-wrap{bottom:3%!important;height:23%!important;overflow-x:auto!important;overflow-y:hidden!important;align-items:flex-end!important;padding:0 10px!important}
+.multi-hand{display:flex!important;align-items:flex-end!important;gap:4px!important;min-width:max-content!important;padding:6px 0 2px!important}
+.multi-hand .gf-card{flex:0 0 78px!important;width:78px!important;height:86px!important;aspect-ratio:auto!important}
+.multi-hand .gf-card strong{font-size:10px!important}
+.multi-hand .gf-card .gf-card-stat{font-size:11px!important}
+.multi-field .gf-played-side{pointer-events:none}
+@media(max-width:700px){
+ .multi-screen .multi-topbar{margin:0 -12px;gap:8px}
+ .multi-roster{top:1%;left:1%;right:1%;gap:4px}
+ .multi-roster .multi-player{min-width:78px;max-width:105px;min-height:34px;padding:3px 5px}
+ .multi-roster .multi-player b{font-size:9px}
+ .multi-roster .multi-player span{font-size:7px}
+ .multi-field>.enemy-player{top:15%!important}
+ .multi-field>.self-player{top:40%!important}
+ .multi-action-display{top:22%!important;height:165px!important}
+ .multi-field>.gf-action-row{bottom:34%!important}
+ .multi-field>.multi-status{bottom:26%!important;font-size:11px}
+ .multi-hand-wrap{bottom:2%!important;height:24%!important;padding:0 4px!important}
+ .multi-hand{gap:3px!important}
+ .multi-hand .gf-card{flex-basis:clamp(52px,13vw,68px)!important;width:clamp(52px,13vw,68px)!important;height:clamp(64px,17vw,78px)!important}
+ .multi-hand .gf-card strong{font-size:8px!important}
+ .multi-hand .gf-card .gf-card-stat{font-size:9px!important}
+}
