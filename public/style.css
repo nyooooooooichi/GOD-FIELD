@@ -1975,3 +1975,13 @@ body{background:#56b99f;color:#087e68}
   }
 }
 
+
+
+/* Combat totals inherit the attribute color of their contributing cards. */
+.gf-combat-total .gf-total-stat.gf-element-none{color:#40564f!important}
+.gf-combat-total .gf-total-stat.gf-element-fire{color:#d52f27!important}
+.gf-combat-total .gf-total-stat.gf-element-water{color:#176acb!important}
+.gf-combat-total .gf-total-stat.gf-element-wood{color:#21834a!important}
+.gf-combat-total .gf-total-stat.gf-element-earth{color:#956022!important}
+.gf-combat-total .gf-total-stat.gf-element-light{color:#b18a00!important}
+.gf-combat-total .gf-total-stat.gf-element-dark{color:#7836a8!important}
