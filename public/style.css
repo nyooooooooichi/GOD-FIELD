@@ -2000,3 +2000,26 @@ body{background:#56b99f;color:#087e68}
 @keyframes gfRecoveryFloat{0%{opacity:0;transform:translate(50%,12px) scale(.7)}20%{opacity:1;transform:translate(50%,-8px) scale(1.12)}75%{opacity:1;transform:translate(50%,-27px) scale(1)}100%{opacity:0;transform:translate(50%,-43px) scale(.96)}}
 .gf-impact-number.gf-fatal{animation:gfFatalFloat 1.1s ease-out both!important}
 @keyframes gfFatalFloat{0%{opacity:0;transform:translate(-50%,12px) scale(.65)}18%{opacity:1;transform:translate(-50%,-8px) scale(1.25)}70%{opacity:1;transform:translate(-50%,-32px) scale(1.05)}100%{opacity:0;transform:translate(-50%,-52px) scale(1)}}
+
+
+/* GOD FIELD-inspired simple battle result screen */
+.gf-result-screen{position:relative;isolation:isolate;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;background:radial-gradient(ellipse at 50% 42%,#eaffdf 0%,#bcefdc 52%,#8bd9c8 100%);overflow:hidden;animation:gfResultAppear .42s ease-out both}
+.gf-result-screen:before,.gf-result-screen:after{content:"";position:absolute;z-index:-1;pointer-events:none;border:2px solid #ffffff80;width:min(70vw,620px);height:min(70vw,620px);border-radius:50%;opacity:.55}
+.gf-result-screen:after{width:min(48vw,420px);height:min(48vw,420px);opacity:.35}
+.gf-result-panel{width:min(560px,100%);padding:clamp(24px,5vh,48px) 22px 28px;background:linear-gradient(180deg,#f8ffe9f2,#e8f9dff2);border:5px solid #168f76;box-shadow:0 5px 0 #08745f,0 12px 30px #176f5b35,inset 0 0 0 3px #ffffffb0;color:#416d62}
+.gf-result-symbol{font-size:clamp(38px,7vw,66px);height:1.05em;line-height:1;color:#159777;text-shadow:0 3px 0 #ffffff,0 0 18px #62dcb3;animation:gfResultSymbol .9s ease-out both}
+.gf-result-caption{margin-top:10px;font-size:clamp(12px,2vw,16px);font-weight:900;letter-spacing:.22em;color:#579184}
+.gf-result-panel h2{margin:8px 0 10px;font-size:clamp(42px,8vw,72px);line-height:1.15;letter-spacing:.12em;font-weight:1000;color:#07866d;text-shadow:0 3px 0 #ffffff,0 5px 0 #b4ddce}
+.gf-result-panel p{margin:0;font-size:clamp(13px,2vw,17px);font-weight:800;color:#638b80}
+.gf-result-actions{display:flex;justify-content:center;gap:12px;margin-top:28px}
+.gf-result-actions button{min-width:140px;min-height:48px;padding:10px 22px;border:3px solid #087e69;border-radius:5px;background:linear-gradient(180deg,#f7ffe9,#d7f2d5);box-shadow:0 4px 0 #08745f;color:#147963;font-size:15px;font-weight:1000;letter-spacing:.04em;transition:filter .15s,transform .15s}
+.gf-result-actions button:hover{filter:brightness(1.12);transform:translateY(-2px)}
+.gf-result-actions button:active{transform:translateY(2px);box-shadow:0 1px 0 #08745f}
+.gf-result-actions .gf-result-again{background:linear-gradient(180deg,#fff6c9,#ffe28b);border-color:#bd9229;box-shadow:0 4px 0 #98731c;color:#765511}
+.gf-result-screen.gf-result-lose .gf-result-panel{border-color:#8c8f88;box-shadow:0 5px 0 #686e69,0 12px 30px #46534c35,inset 0 0 0 3px #ffffffb0}
+.gf-result-screen.gf-result-lose .gf-result-symbol{color:#8c9690;text-shadow:0 2px 0 #fff,0 0 18px #9aa69f}
+.gf-result-screen.gf-result-lose .gf-result-panel h2{color:#68766f;text-shadow:0 3px 0 #fff,0 5px 0 #c9d3cc}
+.gf-result-screen.gf-result-lose .gf-result-actions .gf-result-again{background:linear-gradient(180deg,#f5f8ed,#dfe8db);border-color:#7e9384;box-shadow:0 4px 0 #65796a;color:#536d5c}
+@keyframes gfResultAppear{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+@keyframes gfResultSymbol{from{opacity:0;transform:scale(.55) rotate(-18deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@media(max-width:700px){.gf-result-screen{padding:14px}.gf-result-panel{padding:25px 14px 22px;border-width:4px}.gf-result-actions{gap:8px;margin-top:22px}.gf-result-actions button{min-width:0;flex:1;padding:10px 8px;font-size:13px}}
