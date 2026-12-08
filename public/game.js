@@ -646,9 +646,9 @@ function multiStartTrade(card,actor){
 function showMultiTradeOffer(offer){
  const body=tradeModal("買う","相手の神器："+offer.card.name+"（￥"+offer.price+"）"),p=multiGame?.players?.[offer.buyerIndex];
  const replacement=()=>makeCard(TYPES[Math.floor(Math.random()*TYPES.length)]);
- if(!p||p.money<offer.price){const note=document.createElement("p");note.textContent="貧乏：お金が足りないため購入できません。";body.append(note);tradeButton(body,"閉じる",()=>presenceSocket.emit("game:trade:accept",{accept:false,replacementCard:replacement()}));return;}
- tradeButton(body,"購入する",()=>presenceSocket.emit("game:trade:accept",{accept:true,replacementCard:replacement()}));
- tradeButton(body,"買わない",()=>presenceSocket.emit("game:trade:accept",{accept:false,replacementCard:replacement()}));
+ if(!p||p.money<offer.price){const note=document.createElement("p");note.textContent="貧乏：お金が足りないため購入できません。";body.append(note);tradeButton(body,"閉じる",()=>{$("modal").classList.add("hidden");presenceSocket.emit("game:trade:accept",{accept:false,replacementCard:replacement()});});return;}
+ tradeButton(body,"購入する",()=>{$("modal").classList.add("hidden");presenceSocket.emit("game:trade:accept",{accept:true,replacementCard:replacement()});});
+ tradeButton(body,"買わない",()=>{$("modal").classList.add("hidden");presenceSocket.emit("game:trade:accept",{accept:false,replacementCard:replacement()});});
 }
 
 function multiUse(){
