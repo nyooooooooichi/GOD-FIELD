@@ -36,26 +36,31 @@
         <button class="mode-card mode-duel" id="duelMode"><strong>真剣タイマン</strong><span class="mode-count">預言者 858 人</span><small>2人個人戦</small></button>
       </div>
     </section>
-    <section class="room-screen hidden" id="roomScreen">
-      <div class="room-topbar"><button class="mode-back" id="roomBack">←</button><b>隠れ乱闘</b><span>最大9人</span></div>
+    <section class="room-screen room-entry-screen hidden" id="roomEntryScreen">
+      <div class="room-topbar"><button class="mode-back" id="roomEntryBack" aria-label="戻る">←</button><b>隠れ乱闘</b><span>最大9人</span></div>
       <div class="room-content"><div class="room-panel">
         <h2>隠れ乱闘</h2>
-        <label for="roomCode">ルームコード（自分で決める）</label>
+        <label for="roomCode">ルームコード</label>
         <input id="roomCode" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ルームコードを入力">
         <div class="room-buttons"><button id="enterRoomBtn">唱える</button></div>
-        <p class="room-hint">好きな文字でルームコードを設定できます。</p>
+        <p class="room-hint">コードが存在すれば参加、なければ新しいルームを作成します。</p>
         <div class="room-error" id="roomError" aria-live="polite"></div>
-        <div class="room-lobby hidden" id="roomLobby">
-          <div class="room-code-display">ROOM <strong id="roomCodeDisplay"></strong></div>
-          <div class="room-count" id="roomCount">参加者 1 / 9</div>
-          <div class="room-player-list" id="roomPlayerList"></div>
-          <button class="room-start" id="roomStartBtn">対戦開始</button>
-          <button class="room-leave" id="roomLeaveBtn">部屋を退出</button>
-        </div>
+      </div></div>
+    </section>
+    <section class="room-screen hidden" id="roomScreen">
+      <div class="room-topbar room-inside-topbar">
+        <button class="mode-back" id="roomLobbyBack" aria-label="戻る">←</button><b>ルーム</b><div class="room-exit-tools"><button class="room-exit-label" id="roomExitLabel">退出する</button><button class="room-exit-x" id="roomExitX" aria-label="退出">×</button></div>
+      </div>
+      <div class="room-content"><div class="room-panel room-lobby-panel">
+        <h2>隠れ乱闘</h2>
+        <div class="room-code-display">ROOM <strong id="roomCodeDisplay"></strong></div>
+        <div class="room-count" id="roomCount">参加者 1 / 9</div>
+        <div class="room-player-list" id="roomPlayerList"></div>
+        <button class="room-start" id="roomStartBtn">対戦開始</button>
       </div></div>
     </section>
     <section class="multi-screen hidden" id="multiScreen">
-      <div class="multi-topbar"><button id="multiHomeBtn">←</button><b>隠れ乱闘</b><span id="multiTurn">第1ターン</span></div>
+      <div class="multi-topbar multi-inside-topbar"><button class="mode-back" id="multiHomeBtn" aria-label="戻る">←</button><b>隠れ乱闘</b><span id="multiTurn">第1ターン</span><div class="room-exit-tools"><button class="room-exit-label" id="multiExitLabel">退出する</button><button class="room-exit-x" id="multiExitX" aria-label="退出">×</button></div></div>
       <div class="multi-arena">
         <div class="multi-status" id="multiStatus">対戦開始！</div>
         <div class="multi-players" id="multiPlayers"></div>
