@@ -1532,12 +1532,11 @@ body{background:#56b99f;color:#087e68}
 }
 
 
-/* Opening sequence: hide only the right-side HP/MP/money player panels.
-   Keep the central attack/defense nameplates visible throughout the intro. */
+/* Opening sequence: keep the right-side HP/MP/money panels visible,
+   and hide only the two central action nameplates. */
 #battle.gf-starting .gf-field > .gf-player{
-  visibility:hidden!important;
-}
-#battle.gf-starting .gf-field > .gf-action-display,
-#battle.gf-starting .gf-field > .gf-action-display .gf-action-label{
   visibility:visible!important;
+}
+#battle.gf-starting .gf-field > .gf-action-display .gf-action-label{
+  visibility:hidden!important;
 }
