@@ -475,7 +475,7 @@ function enterRoomScreen(){
 }
 function roomError(message){$("roomError").textContent=message||"通信エラーが発生しました。";}
 function renderRoom(room){
- roomData=room;roomIsHost=!!room.players?.some(p=>p.host&&p.index>=0&&p.name===($("prophetName").value.trim()||"預言者"));
+ roomData=room;if(typeof room.isHost==="boolean")roomIsHost=room.isHost;
  $("roomCodeDisplay").textContent=room.roomId;
  $("roomCount").textContent="参加者 "+room.count+" / "+room.max;
  const list=$("roomPlayerList");list.replaceChildren();
