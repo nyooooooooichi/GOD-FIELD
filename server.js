@@ -82,26 +82,31 @@ io.on("connection", socket => {
     if (mode === null) modePresence.delete(socket.id); else modePresence.set(socket.id, mode);
     publishModeCounts();
   });
-  socket.on("room:create", ({ roomId, name }) => {
+  socket.on("room:enter", ({ roomId, name }) => {
     const code = String(roomId ?? "");
     if (!code.length || Array.from(code).length > 64) return socket.emit("room:error", { message: "ルームコードは1〜64文字で入力してください。" });
-    if (rooms.has(code)) return socket.emit("room:error", { message: "そのコードは既に使われています。別のコードにしてください。" });
+    const playerName = String(name || socket.data.playerName || "預言者").slice(0, 16);
+    let room = rooms.get(code);
+    if (room) {
+      if (room.state) return socket.emit("room:error", { message: "この部屋の対戦は既に始まっています。" });
+      if (room.players.some(p => p.id === socket.id)) {
+        return socket.emit("room:joined", { ...roomSummary(room), isHost: room.host === socket.id });
+      }
+      if (room.players.length >= MAX_ROOM_PLAYERS) return socket.emit("room:error", { message: "この部屋は満員です（最大9人）。" });
+      leaveRoom(socket);
+      room.players.push({ id: socket.id, name: playerName });
+      socket.join(code);
+      socket.emit("room:joined", { ...roomSummary(room), isHost: false });
+      publishRoom(room);
+      return;
+    }
     leaveRoom(socket);
-    const room = { id: code, name: String(name || "隠れ乱闘").slice(0, 20), host: socket.id,
-      players: [{ id: socket.id, name: String(socket.data.playerName || "預言者").slice(0, 16) }], state: null };
-    rooms.set(code, room); socket.join(code);
-    socket.emit("room:created", { ...roomSummary(room), isHost: true }); publishRoom(room);
-  });
-  socket.on("room:join", ({ roomId, name }) => {
-    const code = String(roomId ?? ""), room = rooms.get(code);
-     if (!code.length || Array.from(code).length > 64) return socket.emit("room:error", { message: "ルームコードは1〜64文字で入力してください。" });
-    if (!room) return socket.emit("room:error", { message: "部屋が見つかりません。コードを確認してください。" });
-    if (room.state) return socket.emit("room:error", { message: "この対戦は既に始まっています。" });
-    if (room.players.length >= MAX_ROOM_PLAYERS) return socket.emit("room:error", { message: "この部屋は満員です（最大9人）。" });
-    if (room.players.some(p => p.id === socket.id)) return;
-    leaveRoom(socket);
-    room.players.push({ id: socket.id, name: String(name || "預言者").slice(0, 16) });
-    socket.join(code); socket.emit("room:joined", { ...roomSummary(room), isHost: false }); publishRoom(room);
+    room = { id: code, name: "隠れ乱闘", host: socket.id,
+      players: [{ id: socket.id, name: playerName }], state: null };
+    rooms.set(code, room);
+    socket.join(code);
+    socket.emit("room:created", { ...roomSummary(room), isHost: true });
+    publishRoom(room);
   });
   socket.on("room:leave", () => leaveRoom(socket));
   socket.on("room:start", initialState => {
