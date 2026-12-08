@@ -119,7 +119,7 @@ function randomCpuName(){
  return chars.join("");
 }
 function makePlayer(name){return {name,hp:40,mp:10,money:20,hand:initialHand(),miracles:[]};}
-function show(which){["home","modeScreen","roomScreen","multiScreen","battle","result"].forEach(id=>$(id).classList.toggle("hidden",id!==which));$("homeTopbar").classList.toggle("hidden",which!=="home");}
+function show(which){["home","modeScreen","roomEntryScreen","roomScreen","multiScreen","battle","result"].forEach(id=>$(id).classList.toggle("hidden",id!==which));$("homeTopbar").classList.toggle("hidden",which!=="home");}
 function birth(){let name=$("prophetName").value.trim()||"預言者";$("prophetName").value=name;setModePresence(null);show("modeScreen");}
 let introRunning=false;
 function startGame(){
@@ -471,7 +471,7 @@ let roomIsHost=false, roomData=null, multiGame=null, multiSelected=new Set(), mu
 function enterRoomScreen(){
  const name=$("prophetName").value.trim()||"預言者";
  if(presenceSocket)presenceSocket.emit("player:name",name);
- $("roomError").textContent="";$("roomLobby").classList.add("hidden");show("roomScreen");
+ $("roomError").textContent="";show("roomEntryScreen");
 }
 function roomError(message){$("roomError").textContent=message||"通信エラーが発生しました。";}
 function renderRoom(room){
@@ -485,7 +485,7 @@ function renderRoom(room){
   const tag=document.createElement("small");tag.textContent=p.host?"部屋主":"参加中";
   row.append(name,tag);list.append(row);
  });
- $("roomLobby").classList.remove("hidden");
+ show("roomScreen");
  $("roomStartBtn").classList.toggle("hidden",!roomIsHost);
  $("roomStartBtn").disabled=room.count<2;
 }
@@ -637,11 +637,12 @@ function multiDefend(){
  multiAdvance(pending.attackerIndex);
  multiSelected.clear();multiSend();
 }
-function multiBack(){
+function exitHiddenRoom(){
  if(presenceSocket)presenceSocket.emit("room:leave");
  multiGame=null;multiSelected.clear();multiTargetIndex=-1;roomData=null;roomIsHost=false;
- show("modeScreen");setModePresence("hidden");
+ $("roomError").textContent="";show("roomEntryScreen");setModePresence("hidden");
 }
+function multiBack(){exitHiddenRoom();}
 if(presenceSocket){
  presenceSocket.on("room:error",d=>roomError(d?.message));
  presenceSocket.on("room:created",d=>renderRoom(d));
@@ -651,10 +652,13 @@ if(presenceSocket){
  presenceSocket.on("room:ended",d=>{multiGame=null;multiSetStatus(d?.message||"対戦は終了しました。");show("roomScreen");});
  presenceSocket.on("game:state",state=>{multiGame=state;multiSelected.clear();multiRender();show("multiScreen");});
 }
-$("createRoomBtn").addEventListener("click",()=>roomCreateOrJoin(false));
-$("joinRoomBtn").addEventListener("click",()=>roomCreateOrJoin(true));
-$("roomBack").addEventListener("click",()=>{if(presenceSocket)presenceSocket.emit("room:leave");roomData=null;show("modeScreen");});
-$("roomLeaveBtn").addEventListener("click",()=>{if(presenceSocket)presenceSocket.emit("room:leave");roomData=null;$("roomLobby").classList.add("hidden");$("roomError").textContent="部屋を退出しました。";});
+$("enterRoomBtn").addEventListener("click",roomCreateOrJoin);
+$("roomEntryBack").addEventListener("click",()=>{show("modeScreen");setModePresence("hidden");});
+$("roomLobbyBack").addEventListener("click",exitHiddenRoom);
+$("roomExitLabel").addEventListener("click",exitHiddenRoom);
+$("roomExitX").addEventListener("click",exitHiddenRoom);
+$("multiExitLabel").addEventListener("click",exitHiddenRoom);
+$("multiExitX").addEventListener("click",exitHiddenRoom);
 $("roomStartBtn").addEventListener("click",multiStart);
 $("multiUseBtn").addEventListener("click",multiUse);
 $("multiPrayBtn").addEventListener("click",multiPray);
