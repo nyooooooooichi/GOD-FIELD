@@ -39,11 +39,11 @@
     <section class="room-screen hidden" id="roomScreen">
       <div class="room-topbar"><button class="mode-back" id="roomBack">←</button><b>隠れ乱闘</b><span>最大9人</span></div>
       <div class="room-content"><div class="room-panel">
-        <h2>部屋を作成 / 参加</h2>
+        <h2>隠れ乱闘</h2>
         <label for="roomCode">ルームコード（自分で決める）</label>
-        <input id="roomCode" maxlength="12" autocomplete="off" placeholder="例：NOVA2026">
+        <input id="roomCode" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ルームコードを入力">
         <div class="room-buttons"><button id="createRoomBtn">このコードで部屋を作る</button><button id="joinRoomBtn">このコードで参加</button></div>
-        <p class="room-hint">半角英数字4〜12文字。部屋を作った人が対戦を開始できます。</p>
+        <p class="room-hint">好きな文字でルームコードを設定できます。</p>
         <div class="room-error" id="roomError" aria-live="polite"></div>
         <div class="room-lobby hidden" id="roomLobby">
           <div class="room-code-display">ROOM <strong id="roomCodeDisplay"></strong></div>
