@@ -2169,3 +2169,16 @@ body{background:#56b99f;color:#087e68}
   letter-spacing:-.3px!important
  }
 }
+
+/* Prevent the hand container from cropping the top edge of square cards. */
+.gf-hand-wrap{
+ overflow:visible!important;
+}
+.gf-hand{
+ overflow:visible!important;
+ padding-top:8px!important;
+}
+@media(max-width:700px){
+ .gf-hand-wrap{overflow:visible!important}
+ .gf-hand{overflow:visible!important;padding-top:6px!important}
+}
