@@ -2271,3 +2271,18 @@ body{background:#56b99f;color:#087e68}
 
 /* Single incantation action fills the room-code panel width */
 .room-buttons{grid-template-columns:1fr}
+
+
+/* Separate room-code entry, room lobby, and battle exit controls */
+.room-entry-screen .room-topbar{justify-content:flex-start}
+.room-entry-screen .room-topbar>b{margin-left:12px}
+.room-inside-topbar,.multi-inside-topbar{display:flex;align-items:center;gap:12px}
+.room-inside-topbar>b,.multi-inside-topbar>b{flex:1;text-align:left;color:#f2e8c9}
+.room-exit-tools{display:flex;align-items:center;gap:8px;margin-left:auto}
+.room-exit-label{min-height:40px;padding:4px 12px;background:#fff1ef!important;border:2px solid #ef7770!important;border-radius:10px;color:#d52e2e!important;font-size:clamp(17px,3vw,22px)!important;font-weight:1000;letter-spacing:.04em;box-shadow:0 2px 0 #d98b83}
+.room-exit-x{width:40px;height:40px;min-width:40px;padding:0;background:#d93636!important;border:2px solid #ffb1a8!important;border-radius:50%;color:#fff!important;font-size:30px!important;line-height:1;font-weight:900;box-shadow:0 2px 0 #9c2424}
+.room-exit-label:active,.room-exit-x:active{transform:translateY(2px);box-shadow:none}
+.room-lobby-panel{margin-top:0}
+.room-lobby-panel .room-code-display{margin:8px 0 18px}
+.room-lobby-panel .room-count{margin:14px 0 18px}
+@media(max-width:700px){.room-inside-topbar,.multi-inside-topbar{gap:7px}.room-exit-tools{gap:5px}.room-exit-label{min-height:36px;padding:3px 8px;font-size:16px!important}.room-exit-x{width:36px;height:36px;min-width:36px;font-size:27px!important}}
