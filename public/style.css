@@ -1547,3 +1547,22 @@ body{background:#56b99f;color:#087e68}
 #battle.gf-starting .gf-hand *{
   pointer-events:none!important;
 }
+
+
+/* Battle sequence: action callouts and impact feedback */
+.gf-battle-cue{
+ position:absolute;z-index:40;left:50%;top:46%;transform:translate(-50%,-42%) scale(.82);
+ opacity:0;pointer-events:none;padding:10px 28px;border:3px double #fff;border-radius:12px;
+ background:rgba(0,112,88,.94);color:#fff;font-weight:900;font-size:clamp(22px,4vw,38px);
+ letter-spacing:.08em;text-shadow:0 2px 5px #004c3b;box-shadow:0 8px 28px #003e3055;
+ transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1);white-space:nowrap;
+}
+.gf-battle-cue.show{opacity:1;transform:translate(-50%,-50%) scale(1.04)}
+.gf-cue-defense{background:rgba(34,103,157,.96)}
+.gf-cue-impact{background:rgba(157,55,43,.96);border-color:#ffe1d5}
+.gf-screen-hit{animation:gfBattleShake .28s ease-in-out}
+.gf-player.gf-hit{animation:gfPanelImpact .38s ease-out}
+@keyframes gfBattleShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
+@keyframes gfPanelImpact{0%{filter:brightness(1)}35%{filter:brightness(1.8) saturate(1.4)}100%{filter:brightness(1)}}
+.gf-impact-number{font-size:clamp(22px,3vw,34px)!important;font-weight:1000!important;text-shadow:0 2px 5px #541d16,0 0 12px #fff!important;animation:gfDamageFloat .9s ease-out both!important}
+@keyframes gfDamageFloat{0%{opacity:0;transform:translate(-50%,8px) scale(.65)}20%{opacity:1;transform:translate(-50%,-8px) scale(1.2)}100%{opacity:0;transform:translate(-50%,-48px) scale(1)}}
