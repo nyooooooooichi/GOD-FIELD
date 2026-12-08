@@ -652,7 +652,7 @@ function multiRender(){
  if(multiGame.over){
   multiSetStatus(multiGame.winner===myIndex?"勝利！":"対戦終了 — "+(multiGame.winner>=0?multiGame.players[multiGame.winner].name+" の勝利":"引き分け"));
  }else if(isMyTurn)multiSetStatus(defending?"攻撃を受けています。CPU戦と同じように防具を選択してください。":"あなたの番です。相手を選び、神器を使ってください。");
- else multiSetStatus(current?current.name+" の番です。");
+ else multiSetStatus(current?current.name+" の番です。":"対戦中");
 }
 function multiAdvance(from){
  const alive=multiAlive();
