@@ -2031,8 +2031,53 @@ body{background:#56b99f;color:#087e68}
 }
 
 
-/* Show the turn action control during incoming attacks, including on desktop. */
-.gf-action-row .gf-use-item.gf-allow-action{display:flex!important;position:absolute!important;left:0!important;right:auto!important;top:auto!important;bottom:0!important;transform:none!important;width:150px!important;height:40px!important;min-height:40px!important;max-height:40px!important;padding:0!important;border:0!important;border-radius:12px!important;background:#008e85!important;color:#fff!important;font-size:22px!important;font-weight:900!important;text-shadow:none!important;opacity:1!important;pointer-events:auto!important;z-index:12!important;box-shadow:none!important;cursor:pointer!important}
-.gf-action-row .gf-use-item.gf-allow-action:hover:not(:disabled){filter:brightness(1.12)}
-.gf-action-row .gf-use-item.gf-allow-action:disabled{opacity:.4!important}
-@media(max-width:700px){.gf-action-row .gf-use-item.gf-allow-action{left:0!important;right:auto!important;width:clamp(88px,29vw,120px)!important;height:36px!important;min-height:36px!important;max-height:36px!important;border-radius:6px!important;font-size:18px!important}}
+/* Keep the allow action in the exact original item-use button slot. */
+.gf-action-row .gf-use-item.gf-allow-action{
+ display:flex!important;
+ position:absolute!important;
+ left:0!important;
+ right:auto!important;
+ top:-60vh!important;
+ bottom:calc(100% + 8px)!important;
+ transform:none!important;
+ width:260px!important;
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:10px!important;
+ background:transparent!important;
+ color:transparent!important;
+ font-size:0!important;
+ text-shadow:none!important;
+ opacity:1!important;
+ pointer-events:auto!important;
+ z-index:12!important;
+ box-shadow:none!important;
+ cursor:pointer!important
+}
+.gf-action-row .gf-use-item.gf-allow-action:hover:not(:disabled),
+.gf-action-row .gf-use-item.gf-allow-action:focus-visible:not(:disabled),
+.gf-action-row .gf-use-item.gf-allow-action:active:not(:disabled){background:rgba(110,110,110,.24)!important;outline:none!important}
+@media(max-width:700px){
+ .gf-action-row .gf-use-item.gf-allow-action{
+  left:50%!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:0!important;
+  transform:translateX(-50%)!important;
+  width:76px!important;
+  height:36px!important;
+  min-height:36px!important;
+  max-height:36px!important;
+  padding:0!important;
+  border:1px solid #087f73!important;
+  border-radius:6px!important;
+  background:#008e85!important;
+  color:#fff!important;
+  font-size:13px!important;
+  font-weight:800!important;
+  text-shadow:none!important
+ }
+}
