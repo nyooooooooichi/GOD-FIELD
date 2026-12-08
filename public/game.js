@@ -489,14 +489,14 @@ function renderRoom(room){
  $("roomStartBtn").classList.toggle("hidden",!roomIsHost);
  $("roomStartBtn").disabled=room.count<2;
 }
-function roomCreateOrJoin(join){
+function roomCreateOrJoin(){
  if(!presenceSocket){roomError("サーバーに接続できません。");return;}
  const code=$("roomCode").value;
  if(!code.length||Array.from(code).length>64){roomError("ルームコードを1〜64文字で入力してください。");return;}
  const name=$("prophetName").value.trim()||"預言者";
  presenceSocket.emit("player:name",name);
  $("roomError").textContent="";
- presenceSocket.emit(join?"room:join":"room:create",{roomId:code,name});
+ presenceSocket.emit("room:enter",{roomId:code,name});
 }
 function multiNewState(room){
  return {turnIndex:0,turnNumber:1,pending:null,over:false,winner:null,
