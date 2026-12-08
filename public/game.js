@@ -333,7 +333,12 @@ function render(){
  $("prayBtn").hidden=game.turn!=="player"||phase!=="action"||selected.size>0;
  $("prayBtn").disabled=p.hand.some(c=>c.kind==="weapon")||p.hand.length>=MAX_HAND;
  renderCombatTotals();
- $("useItemBtn").disabled=game.turn!=="player"||(phase!=="action"&&phase!=="defense");
+ const allowButton=$("useItemBtn");
+ const defending=phase==="defense"&&game.turn==="player"&&incoming?.target==="player";
+ allowButton.classList.toggle("gf-allow-action",defending);
+ allowButton.textContent=defending?(selected.size?"防御する":"許す"):"";
+ allowButton.setAttribute("aria-label",defending?(selected.size?"選択した防具で防御する":"攻撃を許す"):"選択した神器を使用");
+ allowButton.disabled=game.turn!=="player"||(phase!=="action"&&phase!=="defense");
  $("miraclesBtn").disabled=game.turn!=="player";
 }
 function toggle(id){if(!game||game.turn!=="player"||game.over)return;let c=game.player.hand.find(x=>x.uid===id);if(!c)return;
