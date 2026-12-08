@@ -142,7 +142,7 @@ io.on("connection", socket => {
     const tradeIndex = buyer.hand.findIndex(c => c.uid === offer.tradeUid);
     const replacement = payload?.replacementCard;
     if (tradeIndex < 0 || !replacement || typeof replacement !== "object") return;
-    buyer.hand.splice(tradeIndex, 1); buyer.hand.push(replacement);
+    buyer.hand.splice(tradeIndex, 1);
     if (payload?.accept === true && itemIndex >= 0) {
       const item = target.hand[itemIndex], price = Math.max(0, Number(item.price ?? (item.kind === "miracle" ? 0 : 5)));
       if (buyer.money >= price) {
@@ -150,6 +150,7 @@ io.on("connection", socket => {
         target.hand.splice(itemIndex, 1); buyer.hand.push(item);
       }
     }
+    if (buyer.hand.length < 18) buyer.hand.push(replacement);
     room.state.tradeOffer = null;
     let next = offer.buyerIndex;
     for (let n = 1; n <= room.state.players.length; n++) {
