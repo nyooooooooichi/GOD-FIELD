@@ -355,7 +355,7 @@ function act(){if(!game)return;if(phase==="defense"){defend([...selected].map(id
  let chosen=[...selected].map(id=>game.player.hand.find(c=>c.uid===id)).filter(Boolean),main=chosen.find(c=>["weapon","miracle","misc"].includes(c.kind));
  if(!main){log("武器と追加攻撃を組み合わせるか、使用する神器を選択してください。");return;}
  if(main.kind==="weapon"){let weapon=main,used=[weapon,...chosen.filter(c=>c.kind==="plus")],a=buildAttack(used);consume(game.player,used);selected.clear();render();log(main.name+"で攻撃。攻"+a.power);attack(a,"player",used);}
- else if(main.kind==="miracle"){if(game.player.mp<main.mpCost){log("MPが足りません。");return;}game.player.mp-=main.mpCost;learnMiracle(game.player,main.name);let plus=chosen.filter(c=>c.kind==="plus");consume(game.player,plus);draw(game.player,1);selected.clear();render();log(main.name+"を発動。");if(main.heal){recoverStats(game.player,"playerPanel",main.heal,0);endPlayer();}else attack(buildAttack([main,...plus]),"player",[main,...plus]);}
+ else if(main.kind==="miracle"){if(game.player.mp<main.mpCost){log("MPが足りません。");return;}game.player.mp-=main.mpCost;main.usedMiracle=true;learnMiracle(game.player,main.name);let plus=chosen.filter(c=>c.kind==="plus");consume(game.player,plus);draw(game.player,1);selected.clear();render();log(main.name+"を発動。");if(main.heal){recoverStats(game.player,"playerPanel",main.heal,0);endPlayer();}else attack(buildAttack([main,...plus]),"player",[main,...plus]);}
  else{showPlayedCards("player",[main]);consume(game.player,[main]);if(main.heal||main.mp)recoverStats(game.player,"playerPanel",main.heal||0,main.mp||0);if(main.money)game.player.money=Math.min(MAX_STAT,game.player.money+main.money);selected.clear();log(main.name+"を使用。");endPlayer();}}
 function showRecoveryEffect(targetId,hp=0,mp=0){
  const parts=[];
