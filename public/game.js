@@ -41,14 +41,14 @@ function cardInfoText(c){
  const lines=[];
  if(c.attack!==undefined)lines.push((c.kind==="plus"?"追加攻撃力":"攻撃力")+"："+c.attack);
  if(c.defense!==undefined)lines.push("防御力："+c.defense);
- if(c.mpCost!==undefined)lines.push("消費MP："+c.mpCost);
+ if(c.mpCost!==undefined)lines.push("発動コスト：MP "+c.mpCost+"（発動時に消費）");
  if(c.heal)lines.push("効果：HPを"+c.heal+"回復");
  if(c.mp)lines.push("効果：MPを"+c.mp+"回復");
  if(c.money)lines.push("効果：所持金を"+c.money+"増加");
  if(c.kind==="weapon")lines.push("効果：攻撃時に使用する。追加攻撃と組み合わせ可能。");
  if(c.kind==="plus")lines.push("効果：武器と同時に使うと攻撃力を加算。複数枚使用可能。");
  if(c.kind==="armor")lines.push("効果：攻撃を受けた時に使用し、防御力分のダメージを軽減。");
- if(c.kind==="miracle")lines.push("効果：MPを消費して発動。習得後はMPがあれば再使用可能。");
+ if(c.kind==="miracle")lines.push("効果：必要なMPを消費して発動。発動後は習得し、MPがあれば再使用可能。");
  if(c.kind==="misc"&&!c.heal&&!c.mp&&!c.money)lines.push("効果：特殊な効果を持つ神器。");
  if(c.element)lines.push("属性："+(elements[c.element]||c.element));
  return {kind:kinds[c.kind]||"神器",detail:lines.join("\n")};
