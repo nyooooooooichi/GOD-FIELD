@@ -25,18 +25,45 @@ function roomSummary(room) {
 function publishRoom(room) { io.to(room.id).emit("room:lobby", roomSummary(room)); }
 function leaveRoom(socket) {
   for (const [id, room] of rooms) {
-    const before = room.players.length;
+    const oldRoomIndex = room.players.findIndex(p => p.id === socket.id);
+    if (oldRoomIndex < 0) continue;
+    const oldTurnSocket = room.state?.players?.[room.state.turnIndex]?.socketId;
+    const pending = room.state?.pending;
     room.players = room.players.filter(p => p.id !== socket.id);
-    if (room.players.length === before) continue;
     socket.leave(id);
     if (!room.players.length) { rooms.delete(id); continue; }
     if (room.host === socket.id) room.host = room.players[0].id;
     if (room.state) {
-      room.state.players = room.state.players.filter(p => p.socketId !== socket.id);
-      room.state.turnIndex = Math.max(0, Math.min(room.state.turnIndex, room.state.players.length - 1));
-      if (room.state.players.length < 2) room.state = null;
+      const oldPlayers = room.state.players;
+      const removedStateIndex = oldPlayers.findIndex(p => p.socketId === socket.id);
+      room.state.players = oldPlayers.filter(p => p.socketId !== socket.id);
+      if (room.state.players.length < 2) {
+        room.state = null;
+      } else {
+        let turn = room.state.turnIndex;
+        if (removedStateIndex >= 0 && removedStateIndex < turn) turn--;
+        if (oldTurnSocket === socket.id) {
+          if (pending) {
+            const attacker = room.state.players.findIndex(p => p.socketId === oldPlayers[pending.attackerIndex]?.socketId);
+            turn = attacker >= 0 ? attacker : Math.max(0, Math.min(turn, room.state.players.length - 1));
+          }
+          room.state.pending = null;
+          room.state.turnNumber = (room.state.turnNumber || 1) + 1;
+        } else if (pending && oldPlayers[pending.targetIndex]?.socketId === socket.id) {
+          const attacker = room.state.players.findIndex(p => p.socketId === oldPlayers[pending.attackerIndex]?.socketId);
+          turn = attacker >= 0 ? attacker : Math.max(0, Math.min(turn, room.state.players.length - 1));
+          room.state.pending = null;
+        }
+        room.state.turnIndex = Math.max(0, Math.min(turn, room.state.players.length - 1));
+        const alive = room.state.players.map((p, i) => ({ p, i })).filter(x => x.p.alive && x.p.hp > 0);
+        if (alive.length <= 1) {
+          room.state.over = true;
+          room.state.winner = alive.length ? alive[0].i : -1;
+        }
+      }
     }
     publishRoom(room);
+    if (room.state) sendGameState(room);
   }
 }
 function sendGameState(room) {
