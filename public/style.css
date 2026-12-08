@@ -2148,3 +2148,22 @@ body{background:#56b99f;color:#087e68}
  .gf-hand-wrap{overflow:visible!important}
  .gf-hand{overflow:visible!important;padding-top:6px!important}
 }
+
+
+/* Improve readability of attack, defense, and recovery values on hand cards. */
+.gf-hand .gf-card:before{inset:0 0 39px!important}
+.gf-hand .gf-card strong{bottom:20px!important;height:19px!important;line-height:19px!important}
+.gf-hand .gf-card .gf-card-stat{
+ bottom:0!important;height:20px!important;min-height:20px!important;
+ padding:0 2px!important;font-size:clamp(11px,.95vw,13px)!important;
+ line-height:20px!important;letter-spacing:0!important;font-weight:1000!important;
+ text-shadow:0 1px 0 #fff!important
+}
+@media(max-width:700px){
+ .gf-hand .gf-card:before{inset:0 0 29px!important}
+ .gf-hand .gf-card strong{bottom:16px!important;height:13px!important;line-height:13px!important}
+ .gf-hand .gf-card .gf-card-stat{
+  bottom:0!important;height:17px!important;min-height:17px!important;padding:0 1px!important;
+  font-size:clamp(9px,2.5vw,11px)!important;line-height:17px!important;letter-spacing:0!important
+ }
+}
