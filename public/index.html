@@ -42,7 +42,8 @@
       </div>
       <div class="gf-field">
         <div class="gf-player enemy-player" id="enemyPanel"><span class="gf-dot"></span><b id="enemyName">ユニレ</b><span>HP <strong id="enemyHpText">40</strong></span><span>MP <strong id="enemyMpText">10</strong></span><span>￥ <strong id="enemyMoneyText">20</strong></span></div>
-        <div class="gf-action-display" aria-live="polite"><div class="gf-action-column"><div class="gf-action-label" id="playedPlayerLabel">あなたの神器</div><div class="gf-played-side gf-played-self" id="playedPlayer"></div></div><div class="gf-action-column gf-opponent-column"><div class="gf-action-label" id="playedEnemyLabel">相手の神器</div><div class="gf-played-side gf-played-enemy" id="playedEnemy"></div></div></div>
+        <div class="gf-action-display" aria-live="polite"><div class="gf-action-column"><div class="gf-action-label" id="playedPlayerLabel">あなたの神器</div><div class="gf-played-side gf-played-self" id="playedPlayer"></div></div><div class="gf-action-column gf-opponent-column"><div class="gf-action-label" id="playedEnemyLabel">相手の神器</div><div class="gf-played-side gf-played-enemy" id="playedEnemy"></div><div class="gf-combat-total gf-enemy-combat-total" id="enemyCombatTotal" aria-live="polite"></div></div></div>
+        <div class="gf-combat-total gf-player-combat-total" id="playerCombatTotal" aria-live="polite"></div>
         <div class="gf-player self-player" id="playerPanel"><span class="gf-dot"></span><b id="playerNameDisplay">預言者</b><span>HP <strong id="playerHpText">40</strong></span><span>MP <strong id="playerMpText">10</strong></span><span>￥ <strong id="playerMoneyText">20</strong></span></div>
         <div class="gf-action-row"><button class="gf-use-item" id="useItemBtn" type="button" aria-label="選択した神器を使用"></button><button class="gf-pray" id="prayBtn">祈る</button><button class="gf-miracles" id="miraclesBtn">☼ 起こした奇跡</button></div>
         <div class="gf-message" id="battleLog" aria-live="polite">神器を授かりました。</div>
@@ -58,6 +59,6 @@
   <div class="battle-banner" id="battleBanner"></div>
   <div class="modal hidden" id="modal"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><span class="eyebrow">FIELD GUIDE</span><h2 id="modalTitle">基本ルール</h2><div id="modalBody"></div></div></div>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/game.js?v=gf-battle-flow-20261208-1"></script>
+  <script src="/game.js?v=gf-battle-flow-20261208-2"></script>
 </body>
 </html>
