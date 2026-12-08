@@ -213,6 +213,15 @@ function renderActionSides(){
 function combatValue(cards,field){
  return (cards||[]).reduce((sum,c)=>sum+(Number(c[field])||0),0);
 }
+function combatElement(cards,field){
+ const relevant=(cards||[]).filter(c=>c[field]!==undefined&&Number(c[field])!==0);
+ if(!relevant.length)return "none";
+ const elements=relevant.map(c=>c.element&&c.element!=="none"?c.element:"none");
+ // Normal mixed with any element makes the combined value normal.
+ // Different non-normal attributes also have no single attribute color.
+ if(elements.includes("none")||new Set(elements).size!==1)return "none";
+ return elements[0];
+}
 function renderCombatTotals(){
  if(!game)return;
  const chosen=[...selected].map(id=>game.player.hand.find(c=>c.uid===id)).filter(Boolean);
@@ -220,11 +229,28 @@ function renderCombatTotals(){
  const enemyCards=playedCards.enemy;
  const ownAttack=combatValue(ownCards,"attack"),ownDefense=combatValue(ownCards,"defense");
  const enemyAttack=combatValue(enemyCards,"attack"),enemyDefense=combatValue(enemyCards,"defense");
- const format=(a,d)=>[a?("攻"+a):"",d?("守"+d):""].filter(Boolean).join("　");
  const own=$("playerCombatTotal"),enemy=$("enemyCombatTotal");
- if(own){own.textContent=format(ownAttack,ownDefense);own.classList.toggle("visible",!!(ownAttack||ownDefense));}
- if(enemy){enemy.textContent=format(enemyAttack,enemyDefense);enemy.classList.toggle("visible",!!(enemyAttack||enemyDefense));}
- // Preserve both total panels' existing dimensions and horizontal positions;
+ const render=(node,attack,defense,cards)=>{
+  if(!node)return;
+  node.replaceChildren();
+  if(attack){
+   const part=document.createElement("span");
+   part.className="gf-total-stat gf-element-"+combatElement(cards,"attack");
+   part.textContent="攻"+attack;
+   node.append(part);
+  }
+  if(attack&&defense)node.append(document.createTextNode("　"));
+  if(defense){
+   const part=document.createElement("span");
+   part.className="gf-total-stat gf-element-"+combatElement(cards,"defense");
+   part.textContent="守"+defense;
+   node.append(part);
+  }
+  node.classList.toggle("visible",!!(attack||defense));
+ };
+ render(own,ownAttack,ownDefense,ownCards);
+ render(enemy,enemyAttack,enemyDefense,enemyCards);
+ // Preserve both total panels' dimensions and horizontal positions;
  // move only the opponent total vertically to match the player's total.
  if(own&&enemy){
   requestAnimationFrame(()=>{
