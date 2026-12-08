@@ -2093,41 +2093,7 @@ body{background:#56b99f;color:#087e68}
  box-sizing:border-box!important;
  overflow:hidden!important;
 }
-.gf-hand .gf-card.miracle .gf-card-stat{
- top:2px!important;
- right:2px!important;
- left:auto!important;
- bottom:auto!important;
- width:auto!important;
- max-width:calc(100% - 4px)!important;
- min-width:0!important;
- height:auto!important;
- min-height:0!important;
- padding:2px 4px!important;
- overflow:hidden!important;
- text-overflow:clip!important;
- white-space:nowrap!important;
- display:block!important;
- box-sizing:border-box!important;
- border:1px solid #54786b!important;
- border-radius:3px!important;
- background:#ffffffed!important;
- color:#176b4c!important;
- font-size:clamp(7px,.75vw,9px)!important;
- line-height:1.15!important;
- text-align:center!important;
- z-index:8!important
-}
-@media(max-width:700px){
- .gf-hand .gf-card.miracle .gf-card-stat{
-  top:2px!important;
-  right:2px!important;
-  max-width:calc(100% - 4px)!important;
-  padding:1px 3px!important;
-  font-size:clamp(6px,1.7vw,8px)!important;
-  line-height:1.15!important
- }
-}
+/* Attack/defense stay in the bottom stat strip for every card, including miracles. */
 
 /* Miracle cost is a compact, intrinsic-width badge; never squeeze its text. */
 .gf-hand .gf-card.miracle .gf-mp-cost{
