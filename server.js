@@ -118,6 +118,80 @@ io.on("connection", socket => {
     io.to(room.id).emit("room:started", { roomId: room.id });
     sendGameState(room);
   });
+
+  socket.on("game:trade:buy", payload => {
+    const room = [...rooms.values()].find(r => r.players.some(p => p.id === socket.id));
+    if (!room?.state || room.state.pending || room.state.tradeOffer) return;
+    const actorIndex = room.players.findIndex(p => p.id === socket.id);
+    if (room.state.turnIndex !== actorIndex) return;
+    const targetIndex = Number(payload?.targetIndex);
+    if (!Number.isInteger(targetIndex) || targetIndex < 0 || targetIndex >= room.state.players.length || targetIndex === actorIndex) return;
+    const buyer = room.state.players[actorIndex], target = room.state.players[targetIndex];
+    const tradeCard = buyer.hand.find(c => c.uid === payload?.tradeUid && c.id === "tradeBuy");
+    if (!tradeCard || !target.alive || !target.hand.length) return;
+    const offered = target.hand[Math.floor(Math.random() * target.hand.length)];
+    room.state.tradeOffer = { buyerIndex: actorIndex, targetIndex, tradeUid: tradeCard.uid, itemUid: offered.uid };
+    socket.emit("game:trade:offer", { buyerIndex: actorIndex, card: offered, price: Number(offered.price ?? (offered.kind === "miracle" ? 0 : 5)) });
+  });
+  socket.on("game:trade:accept", payload => {
+    const room = [...rooms.values()].find(r => r.players.some(p => p.id === socket.id));
+    const offer = room?.state?.tradeOffer;
+    if (!room?.state || !offer || room.state.players[offer.buyerIndex]?.socketId !== socket.id || room.state.turnIndex !== offer.buyerIndex) return;
+    const buyer = room.state.players[offer.buyerIndex], target = room.state.players[offer.targetIndex];
+    const itemIndex = target?.hand?.findIndex(c => c.uid === offer.itemUid) ?? -1;
+    const tradeIndex = buyer.hand.findIndex(c => c.uid === offer.tradeUid);
+    const replacement = payload?.replacementCard;
+    if (tradeIndex < 0 || !replacement || typeof replacement !== "object") return;
+    buyer.hand.splice(tradeIndex, 1); buyer.hand.push(replacement);
+    if (payload?.accept === true && itemIndex >= 0) {
+      const item = target.hand[itemIndex], price = Math.max(0, Number(item.price ?? (item.kind === "miracle" ? 0 : 5)));
+      if (buyer.money >= price) {
+        buyer.money -= price; target.money = Math.min(99, target.money + price);
+        target.hand.splice(itemIndex, 1); buyer.hand.push(item);
+      }
+    }
+    room.state.tradeOffer = null;
+    let next = offer.buyerIndex;
+    for (let n = 1; n <= room.state.players.length; n++) {
+      const i = (offer.buyerIndex + n) % room.state.players.length;
+      if (room.state.players[i]?.alive && room.state.players[i].hp > 0) { next = i; break; }
+    }
+    room.state.turnIndex = next; room.state.turnNumber = (room.state.turnNumber || 1) + 1;
+    sendGameState(room);
+  });
+  socket.on("game:trade:sell", payload => {
+    const room = [...rooms.values()].find(r => r.players.some(p => p.id === socket.id));
+    if (!room?.state || room.state.pending || room.state.tradeOffer) return;
+    const actorIndex = room.players.findIndex(p => p.id === socket.id);
+    if (room.state.turnIndex !== actorIndex) return;
+    const targetIndex = Number(payload?.targetIndex);
+    if (!Number.isInteger(targetIndex) || targetIndex < 0 || targetIndex >= room.state.players.length || targetIndex === actorIndex) return;
+    const seller = room.state.players[actorIndex], buyer = room.state.players[targetIndex];
+    const tradeIndex = seller.hand.findIndex(c => c.uid === payload?.tradeUid && c.id === "tradeSell");
+    const itemIndex = seller.hand.findIndex(c => c.uid === payload?.itemUid && c.uid !== payload?.tradeUid);
+    const replacement = payload?.replacementCard;
+    if (tradeIndex < 0 || itemIndex < 0 || !replacement || !buyer.alive) return;
+    const item = seller.hand[itemIndex], price = Math.max(0, Number(item.price ?? (item.kind === "miracle" ? 0 : 5)));
+    seller.hand.splice(Math.max(tradeIndex, itemIndex), 1);
+    seller.hand.splice(Math.min(tradeIndex, itemIndex), 1);
+    seller.hand.push(replacement);
+    let left = price;
+    const yen = Math.min(buyer.money, left); buyer.money -= yen; left -= yen;
+    const mp = Math.min(buyer.mp, left); buyer.mp -= mp; left -= mp;
+    if (left > 0) buyer.hp = Math.max(0, buyer.hp - left);
+    if (buyer.hp <= 0) buyer.alive = false;
+    seller.money = Math.min(99, seller.money + price);
+    buyer.hand.push(item);
+    let next = actorIndex;
+    for (let n = 1; n <= room.state.players.length; n++) {
+      const i = (actorIndex + n) % room.state.players.length;
+      if (room.state.players[i]?.alive && room.state.players[i].hp > 0) { next = i; break; }
+    }
+    room.state.turnIndex = next; room.state.turnNumber = (room.state.turnNumber || 1) + 1;
+    const alive = room.state.players.map((p, i) => ({ p, i })).filter(x => x.p.alive && x.p.hp > 0);
+    if (alive.length <= 1) { room.state.over = true; room.state.winner = alive.length ? alive[0].i : -1; }
+    sendGameState(room);
+  });
   socket.on("game:update", incoming => {
     const room = [...rooms.values()].find(r => r.players.some(p => p.id === socket.id));
     if (!room || !room.state || !incoming || !Array.isArray(incoming.players)) return;
