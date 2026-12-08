@@ -173,7 +173,7 @@ function cardStatText(c){
  if(c.attack!==undefined)stats.push((c.kind==="plus"?"＋攻":"攻")+c.attack);
  if(c.defense!==undefined)stats.push("守"+c.defense);
  if(stats.length)return stats.join("　");
- return c.mpCost!==undefined?"MP"+c.mpCost:c.heal?"HP+"+c.heal:c.mp?"MP+"+c.mp:c.money?"￥+"+c.money:"神器";
+ return c.kind!=="miracle"&&c.mpCost!==undefined?"MP"+c.mpCost:c.heal?"HP+"+c.heal:c.mp?"MP+"+c.mp:c.money?"￥+"+c.money:"神器";
 }
 function cardElementClass(c){return "gf-element-"+(c.element&&c.element!=="none"?c.element:"none");}
 function paintCardStack(host,cards,selectedCards=false){
@@ -326,9 +326,11 @@ function render(){
  (handDealing?[...p.hand]:[...p.hand].sort((a,b)=>handOrder(a)-handOrder(b))).forEach(c=>{let b=document.createElement("button");let k=c.kind==="weapon"||c.kind==="plus"?"weapon":c.kind==="armor"?"armor":c.kind==="miracle"?"miracle":"misc";const unusableDuringDefense=phase==="defense"&&(c.kind!=="armor"||(incoming&&!canBlock(incoming.a.element,c.element||"none")));
  b.dataset.cardUid=c.uid;b.className="gf-card "+k+(selected.has(c.uid)?" selected":"")+(unusableDuringDefense?" gf-unusable":"");b.dataset.art=c.art;
  b.disabled=game.turn!=="player"||game.over||unusableDuringDefense||(phase==="action"&&c.kind==="armor");
- let t=document.createElement("strong");t.textContent=c.name;let v=document.createElement("small");v.className="gf-card-stat "+cardElementClass(c)+(c.kind==="miracle"?" gf-mp-cost":"");
+ let t=document.createElement("strong");t.textContent=c.name;let v=document.createElement("small");v.className="gf-card-stat "+cardElementClass(c);
  v.textContent=cardStatText(c);
- b.append(t,v);b.addEventListener("mouseenter",()=>showCardInfo(c));b.addEventListener("mouseleave",hideCardInfo);b.addEventListener("focus",()=>showCardInfo(c));b.addEventListener("blur",hideCardInfo);b.addEventListener("click",()=>toggle(c.uid));$("hand").append(b);});
+ b.append(t,v);
+ if(c.kind==="miracle"&&c.mpCost!==undefined){let mp=document.createElement("small");mp.className="gf-mp-cost";mp.textContent="MP"+c.mpCost;b.append(mp);}
+ b.addEventListener("mouseenter",()=>showCardInfo(c));b.addEventListener("mouseleave",hideCardInfo);b.addEventListener("focus",()=>showCardInfo(c));b.addEventListener("blur",hideCardInfo);b.addEventListener("click",()=>toggle(c.uid));$("hand").append(b);});
  renderSelectedCards();
  $("prayBtn").hidden=game.turn!=="player"||phase!=="action"||selected.size>0;
  $("prayBtn").disabled=p.hand.some(c=>c.kind==="weapon")||p.hand.length>=MAX_HAND;
