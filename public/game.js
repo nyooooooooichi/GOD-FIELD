@@ -180,9 +180,13 @@ function paintCardStack(host,cards,selectedCards=false){
  if(!host)return;host.replaceChildren();
  const list=cards||[],mobile=window.matchMedia("(max-width:700px)").matches;
  const cardHeight=mobile?57:76,defaultStep=mobile?22:29;
- const pray=$("prayBtn"),hostRect=host.getBoundingClientRect(),prayRect=pray?.getBoundingClientRect();
+ const ownStack=host.id==="playedPlayer";
+ const pray=$("prayBtn"),hostRect=host.getBoundingClientRect(),prayRect=ownStack?pray?.getBoundingClientRect():null;
  const measured=prayRect?prayRect.top-hostRect.top-6:0;
- const stackLimit=Math.max(cardHeight,Math.min(host.clientHeight||(mobile?140:200),measured>cardHeight?measured:(mobile?140:200)));
+ const actionDisplay=document.querySelector(".gf-action-display");
+ const opponentLimit=actionDisplay?Math.max(cardHeight,actionDisplay.clientHeight-(mobile?36:44)):(mobile?140:200);
+ const available=ownStack?(measured>cardHeight?measured:(mobile?140:200)):opponentLimit;
+ const stackLimit=Math.max(cardHeight,Math.min(mobile?180:230,available));
  const step=list.length>1?Math.min(defaultStep,(stackLimit-cardHeight)/(list.length-1)):defaultStep;
  host.style.setProperty("--stack-step",Math.max(2,step)+"px");
  list.forEach((c,i)=>{
@@ -198,13 +202,12 @@ function paintCardStack(host,cards,selectedCards=false){
  host.classList.toggle("has-cards",list.length>0);
 }
 function renderActionSides(){
- const leftSide=displayActor,rightSide=displayActor==="player"?"enemy":"player";
- const leftCards=phase==="defense"&&game.turn===rightSide?playedCards[displayActor]:playedCards[displayActor];
- const rightCards=playedCards[rightSide];
- $("playedPlayerLabel").textContent=leftSide==="player"?game.player.name:game.enemy.name;
- $("playedEnemyLabel").textContent=rightSide==="player"?game.player.name:game.enemy.name;
- paintCardStack($("playedPlayer"),leftCards);
- paintCardStack($("playedEnemy"),rightCards);
+ // Keep each side fixed: player on the left, opponent on the right.
+ // The columns must not swap when the CPU starts its turn.
+ $("playedPlayerLabel").textContent=game.player.name;
+ $("playedEnemyLabel").textContent=game.enemy.name;
+ paintCardStack($("playedPlayer"),playedCards.player);
+ paintCardStack($("playedEnemy"),playedCards.enemy);
  renderCombatTotals();
 }
 function combatValue(cards,field){
