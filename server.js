@@ -83,8 +83,8 @@ io.on("connection", socket => {
     publishModeCounts();
   });
   socket.on("room:create", ({ roomId, name }) => {
-    const code = String(roomId || "").trim().toUpperCase();
-    if (!/^[A-Z0-9]{4,12}$/.test(code)) return socket.emit("room:error", { message: "コードは半角英数字4〜12文字で入力してください。" });
+    const code = String(roomId ?? "");
+    if (!code.length || Array.from(code).length > 64) return socket.emit("room:error", { message: "ルームコードは1〜64文字で入力してください。" });
     if (rooms.has(code)) return socket.emit("room:error", { message: "そのコードは既に使われています。別のコードにしてください。" });
     leaveRoom(socket);
     const room = { id: code, name: String(name || "隠れ乱闘").slice(0, 20), host: socket.id,
