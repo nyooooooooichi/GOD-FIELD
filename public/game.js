@@ -464,7 +464,7 @@ function pray(){
 
 function ended(){if(game.player.hp<=0||game.enemy.hp<=0){game.over=true;const won=game.enemy.hp<=0;show("result");$("result").classList.toggle("gf-result-win",won);$("result").classList.toggle("gf-result-lose",!won);$("resultTitle").textContent=won?"勝利！":"敗北…";$("resultText").textContent=won?"相手を昇天させた！":"あなたは昇天した…";$("resultSymbol").textContent=won?"✦":"…";return true;}return false;}
 function miracles(){let a=game?.player.miracles||[];$("modalTitle").textContent="起こした奇跡";$("modalBody").innerHTML=a.length?"<ul>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"<p>まだ奇跡を起こしていません。</p>";$("modal").classList.remove("hidden");}
-function rules(){$("modalTitle").textContent="教典 — 基本ルール";$("modalBody").innerHTML="<p><b>初期状態</b>：HP40・MP10・￥20・手札9枚。手札上限18枚。</p><ul><li>自分の番の開始時に神器を1枚授かります。</li><li>武器は1枚、追加攻撃（＋攻）は複数枚を組み合わせられます。追加攻撃だけでも攻撃できます。</li><li>奇跡はMPを消費しますが、使用しても手札からなくならず、MPがあれば繰り返し使えます。</li><li>攻撃を受けたら防具を複数枚使用できます。防具を使わない場合は許します。</li><li>武器を持っていないときに「祈る」を押すと、神器を1枚授かってターン終了します。</li><li>属性攻撃の防御可否は属性相性で決まります。光属性は通常の防具では防げず、闇属性はダメージが残ると昇天します。</li><li>手札上限は18枚です。</li></ul><p>※現在は1対1 CPU戦の試作版です。全神器・取引・複数人戦などは未実装です。</p>";$("modal").classList.remove("hidden");}
+function rules(){$("modalTitle").textContent="教典 — 基本ルール";$("modalBody").innerHTML="<p><b>初期状態</b>：HP40・MP10・￥20・手札9枚。手札上限18枚。</p><ul><li>自分の番の開始時に神器を1枚授かります。</li><li>武器は1枚、追加攻撃（＋攻）は複数枚を組み合わせられます。追加攻撃だけでも攻撃できます。</li><li>奇跡はMPを消費しますが、使用しても手札からなくならず、MPがあれば繰り返し使えます。</li><li>攻撃を受けたら防具を複数枚使用できます。防具を使わない場合は許します。</li><li>武器を持っていないときに「祈る」を押すと、神器を1枚授かってターン終了します。</li><li>属性攻撃の防御可否は属性相性で決まります。光属性は通常の防具では防げず、闇属性はダメージが残ると昇天します。</li><li>手札上限は18枚です。</li></ul><p>※隠れ乱闘では、ルームコードを決めて最大9人で対戦できます。修行はCPUとの1対1戦です。</p>";$("modal").classList.remove("hidden");}
 
 /* Nine-player hidden brawl: custom room code, lobby, and turn-based battle. */
 let roomIsHost=false, roomData=null, multiGame=null, multiSelected=new Set(), multiTargetIndex=-1;
@@ -556,7 +556,7 @@ function multiRender(){
   const title=document.createElement("b");title.textContent=card.name;
   const stat=document.createElement("small");stat.textContent=cardStatText(card);
   b.append(title,stat);
-  b.disabled=!isMyTurn||(!defending&&card.kind==="armor")||(defending&&card.kind!=="armor");
+  b.disabled=!isMyTurn||(!defending&&card.kind==="armor")||(defending&&card.kind!=="armor")||(defending&&card.kind==="armor"&&!canBlock(multiGame.pending.attack.element,card.element||"none"));
   b.addEventListener("click",()=>{if(multiSelected.has(card.uid))multiSelected.delete(card.uid);else multiSelected.add(card.uid);multiRender();});
   hand.append(b);
  });
