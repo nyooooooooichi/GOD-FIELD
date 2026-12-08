@@ -2286,3 +2286,8 @@ body{background:#56b99f;color:#087e68}
 .room-lobby-panel .room-code-display{margin:8px 0 18px}
 .room-lobby-panel .room-count{margin:14px 0 18px}
 @media(max-width:700px){.room-inside-topbar,.multi-inside-topbar{gap:7px}.room-exit-tools{gap:5px}.room-exit-label{min-height:36px;padding:3px 8px;font-size:16px!important}.room-exit-x{width:36px;height:36px;min-width:36px;font-size:27px!important}}
+
+/* Keep exit controls prominent inside the battle topbar too */
+.room-topbar .room-exit-label,.multi-topbar .room-exit-label{width:auto;height:auto;min-width:0;min-height:40px;background:#fff1ef;border:2px solid #ef7770;color:#d52e2e;font-size:clamp(17px,3vw,22px)}
+.room-topbar .room-exit-x,.multi-topbar .room-exit-x{width:40px;height:40px;min-width:40px;background:#d93636;border:2px solid #ffb1a8;color:#fff;font-size:30px}
+@media(max-width:700px){.room-topbar .room-exit-label,.multi-topbar .room-exit-label{min-height:36px;font-size:16px}.room-topbar .room-exit-x,.multi-topbar .room-exit-x{width:36px;height:36px;min-width:36px;font-size:27px}}
