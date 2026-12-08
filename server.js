@@ -86,6 +86,7 @@ io.on("connection", socket => {
     const code = String(roomId || "").trim().toUpperCase();
     if (!/^[A-Z0-9]{4,12}$/.test(code)) return socket.emit("room:error", { message: "コードは半角英数字4〜12文字で入力してください。" });
     if (rooms.has(code)) return socket.emit("room:error", { message: "そのコードは既に使われています。別のコードにしてください。" });
+    leaveRoom(socket);
     const room = { id: code, name: String(name || "隠れ乱闘").slice(0, 20), host: socket.id,
       players: [{ id: socket.id, name: String(socket.data.playerName || "預言者").slice(0, 16) }], state: null };
     rooms.set(code, room); socket.join(code);
@@ -97,6 +98,7 @@ io.on("connection", socket => {
     if (room.state) return socket.emit("room:error", { message: "この対戦は既に始まっています。" });
     if (room.players.length >= MAX_ROOM_PLAYERS) return socket.emit("room:error", { message: "この部屋は満員です（最大9人）。" });
     if (room.players.some(p => p.id === socket.id)) return;
+    leaveRoom(socket);
     room.players.push({ id: socket.id, name: String(name || "預言者").slice(0, 16) });
     socket.join(code); socket.emit("room:joined", { ...roomSummary(room), isHost: false }); publishRoom(room);
   });
