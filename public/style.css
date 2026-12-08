@@ -2167,3 +2167,78 @@ body{background:#56b99f;color:#087e68}
   font-size:clamp(9px,2.5vw,11px)!important;line-height:17px!important;letter-spacing:0!important
  }
 }
+
+
+/* Custom-code lobby and nine-player hidden-brawl arena */
+.room-screen,.multi-screen{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:18px 10px 28px;animation:screenIn .4s both}
+.room-topbar,.multi-topbar{width:min(760px,100%);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 16px;border-bottom:1px solid #ffffff20}
+.room-topbar>b,.multi-topbar>b{font-size:18px;letter-spacing:.08em;color:#f2e8c9}
+.room-topbar>span,.multi-topbar>span{font-size:11px;color:var(--muted)}
+.room-panel{width:min(560px,100%);margin:auto;padding:clamp(18px,4vw,30px);background:linear-gradient(145deg,#20291f,#131a14);border:2px solid #8f9e75;box-shadow:0 8px 0 #0b100c,0 18px 50px #0006;color:var(--text)}
+.room-panel h2{margin:0 0 20px;text-align:center;color:#e6d5a4;font-size:clamp(18px,3vw,24px)}
+.room-panel label{display:block;margin:0 0 8px;color:#b8c5a8;font-size:12px;font-weight:800}
+.room-panel input{width:100%;height:48px;padding:0 14px;background:#0c120e;border:1px solid #718268;color:#fff;font:700 18px Cinzel,serif;letter-spacing:.14em;outline:none}
+.room-panel input:focus{border-color:#d6c080;box-shadow:0 0 0 2px #d6c08033}
+.room-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.room-buttons button,.room-start,.room-leave{min-height:46px;padding:9px 12px;border:2px solid #9caa81;background:linear-gradient(#f4f0d4,#c9d7a7);color:#314b3e;font-weight:1000;font-size:13px}
+.room-buttons button+button{background:linear-gradient(#e6f0e6,#a8cdb7);border-color:#75a58b}
+.room-hint{margin:12px 0 0;color:#9ca895;font-size:11px;line-height:1.6}
+.room-error{min-height:22px;margin-top:8px;color:#ff9b8d;font-size:12px;font-weight:800}
+.room-lobby{margin-top:16px;padding-top:16px;border-top:1px solid #ffffff24}
+.room-code-display{text-align:center;color:#aebba1;font-size:11px;letter-spacing:.18em}
+.room-code-display strong{display:block;margin-top:4px;color:#ffe9a8;font:900 clamp(26px,7vw,38px) Cinzel,serif;letter-spacing:.2em}
+.room-count{text-align:center;margin:14px 0;color:#d6e6d0;font-size:13px;font-weight:900}
+.room-player-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.room-player{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;padding:9px 10px;background:#ffffff0b;border:1px solid #ffffff20}
+.room-player span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800}
+.room-player small{flex:none;color:#c8b77e;font-size:9px}
+.room-start,.room-leave{width:100%;margin-top:12px}
+.room-start:disabled{opacity:.4}
+.room-leave{min-height:36px;margin-top:8px;background:transparent;border-color:#697767;color:#aab5a4;font-size:11px}
+.multi-screen{padding-top:10px}
+.multi-topbar{width:100%;max-width:1100px;padding-bottom:10px}
+.multi-topbar button{width:38px;height:34px;border:1px solid #8c9b79;background:#202b20;color:#e9e1c8;font-size:18px}
+.multi-arena{width:min(1100px,100%);min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 0}
+.multi-status{text-align:center;min-height:28px;color:#f1dfa5;font-size:14px;font-weight:1000}
+.multi-players{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.multi-player{min-width:0;min-height:76px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:9px 11px;border:2px solid #65765e;background:linear-gradient(145deg,#e8f0d6,#bdcfae);color:#334b3a;text-align:left;box-shadow:0 3px 0 #65785d}
+.multi-player b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:1000}
+.multi-player span{font-size:11px;font-weight:900}
+.multi-player small{font-size:9px;color:#607a62}
+.multi-player.active{border-color:#d4a63e;background:linear-gradient(145deg,#fff0b4,#e5c46e);box-shadow:0 3px 0 #a17b28,0 0 14px #f2d27a55}
+.multi-player.mine{outline:2px solid #7bb7a0;outline-offset:1px}
+.multi-player.target{border-color:#d76b4f;box-shadow:0 3px 0 #a34b38,0 0 12px #d76b4f66}
+.multi-player.defeated{opacity:.38;filter:grayscale(1);text-decoration:line-through}
+.multi-pending{padding:10px;background:#472b24;border:1px solid #bd7660;color:#ffe1c5;text-align:center;font-size:12px;font-weight:900}
+.multi-controls{margin-top:auto;padding:10px;background:linear-gradient(145deg,#20291f,#111811);border:1px solid #596b51}
+.multi-target-label{color:#b8c8ac;font-size:10px;font-weight:900}
+.multi-target{min-height:22px;margin:2px 0 8px;color:#f3d990;font-size:12px;font-weight:900}
+.multi-hand{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-height:25vh;overflow:auto;padding:3px}
+.multi-card{min-width:0;min-height:56px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:6px 4px;border:1px solid #9aa985;background:linear-gradient(145deg,#eff2d8,#c5d4b6);color:#334b3a;text-align:center}
+.multi-card b{font-size:10px;line-height:1.3;overflow-wrap:anywhere}
+.multi-card small{font-size:9px;font-weight:1000}
+.multi-card.selected{border:2px solid #d18b36;background:linear-gradient(#fff0b8,#e7c46e);box-shadow:0 0 10px #e9c46c77}
+.multi-card:disabled{opacity:.42}
+.multi-actions{display:flex;gap:8px;margin-top:9px}
+.multi-actions button{flex:1;min-height:42px;padding:8px 10px;border:2px solid #799b76;background:linear-gradient(#f0f3d9,#b9d3a7);color:#31523e;font-size:12px;font-weight:1000}
+.multi-actions button+button{background:linear-gradient(#fff0c4,#e7c46d);border-color:#b69a50;color:#65501f}
+.multi-actions #multiDefendBtn{background:linear-gradient(#ffe0d2,#d68e75);border-color:#b65e48;color:#542d25}
+@media(max-width:700px){
+ .room-screen,.multi-screen{padding:10px 8px 20px}
+ .room-panel{margin:18px auto;padding:18px 13px}
+ .room-buttons{grid-template-columns:1fr}
+ .room-player-list{grid-template-columns:1fr 1fr}
+ .multi-arena{gap:7px;padding:8px 0}
+ .multi-players{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .multi-player{min-height:65px;padding:6px 5px;gap:3px}
+ .multi-player b{font-size:10px}
+ .multi-player span{font-size:9px}
+ .multi-player small{font-size:8px}
+ .multi-controls{padding:7px 5px}
+ .multi-hand{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-height:24vh;padding:2px}
+ .multi-card{min-height:54px;padding:4px 2px}
+ .multi-card b{font-size:8px}
+ .multi-card small{font-size:8px}
+ .multi-actions{gap:5px}
+ .multi-actions button{min-height:40px;padding:6px 3px;font-size:10px}
+}
