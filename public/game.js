@@ -59,9 +59,12 @@ function alignCardInfoToNameplate(){
  if(box.parentElement!==field)field.append(box);
  const fr=field.getBoundingClientRect(),lr=label.getBoundingClientRect();
  const mobile=window.innerWidth<=700;
- const width=Math.min(mobile?270:380,fr.width*(mobile?.64:.58));
  const labelCenter=lr.left-fr.left+lr.width/2;
- const left=Math.max(6,Math.min(fr.width-width-6,labelCenter-width/2));
+ const desiredWidth=mobile?270:380;
+ // Keep the panel centered on the nameplate and size it to the space actually available on both sides.
+ const availableWidth=Math.max(120,2*Math.min(labelCenter,fr.width-labelCenter)-12);
+ const width=Math.min(desiredWidth,fr.width*(mobile?.64:.58),availableWidth);
+ const left=labelCenter-width/2;
  box.style.position="absolute";
  box.style.setProperty("left",left+"px","important");
  box.style.setProperty("right","auto","important");
