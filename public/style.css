@@ -1902,3 +1902,38 @@ body{background:#56b99f;color:#087e68}
 @media(max-height:650px){
   .gf-player-combat-total{bottom:37%!important}
 }
+
+
+/* Center each used-card stack directly beneath the center of its own nameplate. */
+.gf-action-column > .gf-played-side{
+  box-sizing:border-box!important;
+  width:min(280px,100%)!important;
+  max-width:100%!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  align-items:center!important;
+}
+.gf-opponent-column > .gf-played-side{
+  box-sizing:border-box!important;
+  width:min(280px,100%)!important;
+  max-width:100%!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  align-items:center!important;
+  transform:translateX(-8px)!important;
+}
+@media(max-width:700px){
+  .gf-action-column > .gf-played-side{
+    width:min(160px,100%)!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+    align-items:center!important;
+  }
+  .gf-opponent-column > .gf-played-side{
+    width:min(160px,100%)!important;
+    margin-left:0!important;
+    margin-right:0!important;
+    align-items:center!important;
+    transform:translateX(-12px)!important;
+  }
+}
