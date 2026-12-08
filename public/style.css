@@ -2023,3 +2023,9 @@ body{background:#56b99f;color:#087e68}
 @keyframes gfResultAppear{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
 @keyframes gfResultSymbol{from{opacity:0;transform:scale(.55) rotate(-18deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 @media(max-width:700px){.gf-result-screen{padding:14px}.gf-result-panel{padding:25px 14px 22px;border-width:4px}.gf-result-actions{gap:8px;margin-top:22px}.gf-result-actions button{min-width:0;flex:1;padding:10px 8px;font-size:13px}}
+
+
+/* Opponent combo cards are revealed one by one with a clear tap-tap rhythm. */
+.gf-opponent-column .gf-played-card{
+  animation-delay:calc(var(--stack-index,0) * 220ms)!important;
+}
