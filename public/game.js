@@ -67,6 +67,12 @@ function hideCardInfo(){$("cardInfo")?.classList.remove("visible");}
 function makeCard(t){return {...t,uid:String(Date.now())+Math.random()};}
 function draw(p,n=1){for(let i=0;i<n;i++)if(p.hand.length<MAX_HAND)p.hand.push(makeCard(TYPES[Math.floor(Math.random()*TYPES.length)]));}
 function initialHand(){const weapons=TYPES.filter(c=>c.kind==="weapon"),armors=TYPES.filter(c=>c.kind==="armor");let h=[makeCard(weapons[Math.floor(Math.random()*weapons.length)]),makeCard(armors[Math.floor(Math.random()*armors.length)])];while(h.length<9)h.push(makeCard(TYPES[Math.floor(Math.random()*TYPES.length)]));return h;}
+function randomCpuName(){
+ const hiragana="あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん";
+ const katakana="アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
+ const chars=Array.from({length:3},()=>{const pool=Math.random()<0.5?hiragana:katakana;return pool[Math.floor(Math.random()*pool.length)];});
+ return chars.join("");
+}
 function makePlayer(name){return {name,hp:40,mp:10,money:20,hand:initialHand(),miracles:[]};}
 function show(which){["home","modeScreen","battle","result"].forEach(id=>$(id).classList.toggle("hidden",id!==which));$("homeTopbar").classList.toggle("hidden",which!=="home");}
 function birth(){let name=$("prophetName").value.trim()||"預言者";$("prophetName").value=name;setModePresence(null);show("modeScreen");}
@@ -79,7 +85,7 @@ function startGame(){
  oldBanner.classList.remove("gf-start-show","gf-start-hide");
  oldBanner.classList.add("hidden");
  let name=$("prophetName").value.trim()||"預言者";
- game={player:{name,hp:40,mp:10,money:20,hand:[],miracles:[]},enemy:makePlayer("ユニレ"),turn:"player",turnNumber:1,over:false};
+ game={player:{name,hp:40,mp:10,money:20,hand:[],miracles:[]},enemy:makePlayer(randomCpuName()),turn:"player",turnNumber:1,over:false};
  phase="action";incoming=null;displayActor="player";playedCards={player:[],enemy:[]};selected.clear();
  show("battle");$("battleLog").textContent="";render();
  const battle=$("battle"),banner=$("battleBanner"),pray=$("prayBtn");
