@@ -648,6 +648,7 @@ if(presenceSocket){
  presenceSocket.on("room:joined",d=>renderRoom(d));
  presenceSocket.on("room:lobby",d=>renderRoom(d));
  presenceSocket.on("room:started",()=>{show("multiScreen");multiSetStatus("対戦開始！");});
+ presenceSocket.on("room:ended",d=>{multiGame=null;multiSetStatus(d?.message||"対戦は終了しました。");show("roomScreen");});
  presenceSocket.on("game:state",state=>{multiGame=state;multiSelected.clear();multiRender();show("multiScreen");});
 }
 $("createRoomBtn").addEventListener("click",()=>roomCreateOrJoin(false));
