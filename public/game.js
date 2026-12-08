@@ -545,7 +545,7 @@ function multiRender(){
  if(multiGame.pending){
   pending.classList.remove("hidden");
   const a=multiGame.pending,attacker=multiGame.players[a.attackerIndex],target=multiGame.players[a.targetIndex];
-  pending.textContent=attacker.name+" の攻撃（攻 "+a.attack.power+"）→ "+target.name+"：防具を選ぶか「許す」";
+  pending.textContent=attacker.name+" の攻撃："+(a.cards||[]).map(c=>c.name).join("・")+"（攻 "+a.attack.power+"）→ "+target.name+"：防具を選ぶか「許す」";
  }else pending.classList.add("hidden");
  const hand=$("multiHand");hand.replaceChildren();
  const isMyTurn=!!current&&current.socketId===presenceSocket?.id&&!multiGame.over;
