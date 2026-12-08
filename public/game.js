@@ -326,7 +326,7 @@ function render(){
  (handDealing?[...p.hand]:[...p.hand].sort((a,b)=>handOrder(a)-handOrder(b))).forEach(c=>{let b=document.createElement("button");let k=c.kind==="weapon"||c.kind==="plus"?"weapon":c.kind==="armor"?"armor":c.kind==="miracle"?"miracle":"misc";const unusableDuringDefense=phase==="defense"&&(c.kind!=="armor"||(incoming&&!canBlock(incoming.a.element,c.element||"none")));
  b.dataset.cardUid=c.uid;b.className="gf-card "+k+(selected.has(c.uid)?" selected":"")+(unusableDuringDefense?" gf-unusable":"");b.dataset.art=c.art;
  b.disabled=game.turn!=="player"||game.over||unusableDuringDefense||(phase==="action"&&c.kind==="armor");
- let t=document.createElement("strong");t.textContent=c.name;let v=document.createElement("small");v.className="gf-card-stat "+cardElementClass(c);
+ let t=document.createElement("strong");t.textContent=c.name;let v=document.createElement("small");v.className="gf-card-stat "+cardElementClass(c)+(c.kind==="miracle"?" gf-mp-cost":"");
  v.textContent=cardStatText(c);
  b.append(t,v);b.addEventListener("mouseenter",()=>showCardInfo(c));b.addEventListener("mouseleave",hideCardInfo);b.addEventListener("focus",()=>showCardInfo(c));b.addEventListener("blur",hideCardInfo);b.addEventListener("click",()=>toggle(c.uid));$("hand").append(b);});
  renderSelectedCards();
