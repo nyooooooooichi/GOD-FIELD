@@ -65,7 +65,31 @@ function showCardInfo(c){
 }
 function hideCardInfo(){$("cardInfo")?.classList.remove("visible");}
 function makeCard(t){return {...t,uid:String(Date.now())+Math.random()};}
-function draw(p,n=1){for(let i=0;i<n;i++)if(p.hand.length<MAX_HAND)p.hand.push(makeCard(TYPES[Math.floor(Math.random()*TYPES.length)]));}
+function draw(p,n=1){
+ const handEl=p===game?.player&&!handDealing?$("hand"):null;
+ const before=handEl?new Map([...handEl.querySelectorAll(".gf-card")].map(el=>[el.dataset.cardUid,el.getBoundingClientRect()])):null;
+ const added=[];
+ for(let i=0;i<n;i++)if(p.hand.length<MAX_HAND){const card=makeCard(TYPES[Math.floor(Math.random()*TYPES.length)]);p.hand.push(card);added.push(card);}
+ if(handEl&&added.length){
+  render();
+  const handRect=handEl.getBoundingClientRect(),els=[...handEl.querySelectorAll(".gf-card")];
+  els.forEach(el=>{
+   const now=el.getBoundingClientRect(),old=before.get(el.dataset.cardUid);
+   const dx=old?old.left-now.left:Math.max(handRect.left,handRect.right-now.width)-now.left;
+   const dy=old?old.top-now.top:handRect.bottom-now.height-now.top;
+   if(Math.abs(dx)<1&&Math.abs(dy)<1)return;
+   el.style.transition="none";el.style.transform=`translate(${dx}px,${dy}px)`;
+  });
+  void handEl.offsetWidth;
+  els.forEach(el=>{
+   if(!el.style.transform)return;
+   el.style.transition="transform 520ms cubic-bezier(.2,.8,.2,1)";
+   el.style.transform="translate(0,0)";
+   el.addEventListener("transitionend",()=>{el.style.transition="";el.style.transform="";},{once:true});
+  });
+ }
+ return added;
+}
 function initialHand(){const weapons=TYPES.filter(c=>c.kind==="weapon"),armors=TYPES.filter(c=>c.kind==="armor");let h=[makeCard(weapons[Math.floor(Math.random()*weapons.length)]),makeCard(armors[Math.floor(Math.random()*armors.length)])];while(h.length<9)h.push(makeCard(TYPES[Math.floor(Math.random()*TYPES.length)]));for(let i=h.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[h[i],h[j]]=[h[j],h[i]];}return h;}
 function randomCpuName(){
  const hiragana="あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん";
@@ -292,7 +316,15 @@ function cpuAction(){if(!game||game.over||game.turn!=="enemy")return;displayActo
  if(mir){e.mp-=mir.mpCost;learnMiracle(e,mir.name);draw(e,1);log("ユニレが"+mir.name+"を発動。");if(mir.heal){e.hp+=mir.heal;endEnemy();}else attack(buildAttack([mir]),"enemy",[mir]);return;}
  if(weapon){let plus=e.hand.filter(c=>c.kind==="plus"),used=[weapon,...plus],a=buildAttack(used);consume(e,used);log("ユニレが"+(weapon?weapon.name:"追加武器")+"で攻撃。");attack(a,"enemy",used);return;}
  if(e.hand.length>=MAX_HAND)e.hand.splice(Math.floor(Math.random()*e.hand.length),1);draw(e);log("ユニレは祈った。");endEnemy();}
-function pray(){if($("prayBtn").disabled||!game||game.turn!=="player"||phase!=="action")return;if(game.player.hand.some(c=>c.kind==="weapon"))return;if(game.player.hand.length>=MAX_HAND)return;draw(game.player,1);selected.clear();log("祈りを捧げ、神器を1枚授かりました。ターン終了。");endPlayer();}
+function pray(){
+ if($("prayBtn").disabled||!game||game.turn!=="player"||phase!=="action")return;
+ if(game.player.hand.some(c=>c.kind==="weapon")||game.player.hand.length>=MAX_HAND)return;
+ const received=draw(game.player,1);
+ if(!received.length)return;
+ selected.clear();game.turn="resolving";render();
+ log("祈りを捧げ、神器を1枚授かりました。");
+ setTimeout(()=>{if(game&&!game.over&&game.turn==="resolving")endPlayer();},560);
+}
 
 function ended(){if(game.player.hp<=0||game.enemy.hp<=0){game.over=true;show("result");$("resultTitle").textContent=game.enemy.hp<=0?"勝利":"敗北";$("resultText").textContent=game.enemy.hp<=0?"ユニレを昇天させました。":"あなたは昇天しました。";return true;}return false;}
 function miracles(){let a=game?.player.miracles||[];$("modalTitle").textContent="起こした奇跡";$("modalBody").innerHTML=a.length?"<ul>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"<p>まだ奇跡を起こしていません。</p>";$("modal").classList.remove("hidden");}
