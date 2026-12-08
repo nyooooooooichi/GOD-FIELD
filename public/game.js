@@ -180,15 +180,14 @@ function paintCardStack(host,cards,selectedCards=false){
  if(!host)return;host.replaceChildren();
  const list=cards||[],mobile=window.matchMedia("(max-width:700px)").matches;
  const cardHeight=mobile?57:76,defaultStep=mobile?22:29;
- const ownStack=host.id==="playedPlayer";
- const pray=$("prayBtn"),hostRect=host.getBoundingClientRect(),prayRect=ownStack?pray?.getBoundingClientRect():null;
+ const hostRect=host.getBoundingClientRect();
+ const actionRow=$("prayBtn")?.closest(".gf-action-row");
+ const actionRowRect=actionRow?.getBoundingClientRect();
  const topGap=mobile?10:14;
- const measured=prayRect?prayRect.top-hostRect.top-6-topGap:0;
- const actionDisplay=document.querySelector(".gf-action-display");
- const opponentLimit=actionDisplay?Math.max(cardHeight,actionDisplay.clientHeight-(mobile?46:58)):(mobile?140:200);
- const available=ownStack?(measured>cardHeight?measured:(mobile?140:200)):opponentLimit;
- const stackLimit=Math.max(cardHeight,Math.min(mobile?180:230,available));
- const step=list.length>1?Math.min(defaultStep,(stackLimit-cardHeight)/(list.length-1)):defaultStep;
+ // Keep the normal downward step until the stack actually reaches the action row.
+ // Only compress the step when the final card would otherwise overlap that row.
+ const available=actionRowRect?Math.max(cardHeight,actionRowRect.top-hostRect.top-6-topGap):(mobile?140:200);
+ const step=list.length>1?Math.min(defaultStep,(available-cardHeight)/(list.length-1)):defaultStep;
  host.style.setProperty("--stack-step",Math.max(2,step)+"px");
  list.forEach((c,i)=>{
   const card=document.createElement("div"),kind=c.kind==="weapon"||c.kind==="plus"?"weapon":c.kind==="armor"?"armor":c.kind==="miracle"?"miracle":"misc";
@@ -225,6 +224,15 @@ function renderCombatTotals(){
  const own=$("playerCombatTotal"),enemy=$("enemyCombatTotal");
  if(own){own.textContent=format(ownAttack,ownDefense);own.classList.toggle("visible",!!(ownAttack||ownDefense));}
  if(enemy){enemy.textContent=format(enemyAttack,enemyDefense);enemy.classList.toggle("visible",!!(enemyAttack||enemyDefense));}
+ // Preserve both total panels' existing dimensions and horizontal positions;
+ // move only the opponent total vertically to match the player's total.
+ if(own&&enemy){
+  requestAnimationFrame(()=>{
+   if(!own.classList.contains("visible")||!enemy.classList.contains("visible"))return;
+   const ownRect=own.getBoundingClientRect(),enemyRect=enemy.getBoundingClientRect();
+   enemy.style.transform="translateY("+(ownRect.top-enemyRect.top)+"px)";
+  });
+ }
 }
 function showPlayedCards(side,cards){
  const copy=(cards||[]).map(c=>({...c}));
