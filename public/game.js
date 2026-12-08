@@ -716,7 +716,7 @@ function multiUse(){
   if(!main.heal&&(multiTargetIndex<0||multiTargetIndex===actor||!multiGame.players[multiTargetIndex]?.alive)){multiSetStatus("攻撃対象を選択してください。");return;}
   p.mp-=main.mpCost;main.usedMiracle=true;learnMiracle(p,main.name);
   const plus=chosen.filter(c=>c.kind==="plus");multiRemoveCards(p,plus);multiDraw(p,1);
-  if(main.heal){p.hp=Math.min(MAX_STAT,p.hp+main.heal);multiAdvance(actor);}
+  if(main.heal){recoverStats(p,"multiSelfPanel",main.heal,0);multiAdvance(actor);}
   else{
    const attackInfo=buildAttack([main,...plus]);
    multiGame.pending={attackerIndex:actor,targetIndex:multiTargetIndex,attack:attackInfo,cards:[main,...plus].map(c=>({name:c.name,kind:c.kind,attack:c.attack,element:c.element,art:c.art}))};
@@ -724,8 +724,7 @@ function multiUse(){
   }
  }else{
   multiRemoveCards(p,[main]);
-  if(main.heal)p.hp=Math.min(MAX_STAT,p.hp+main.heal);
-  if(main.mp)p.mp=Math.min(MAX_STAT,p.mp+main.mp);
+  if(main.heal||main.mp)recoverStats(p,"multiSelfPanel",main.heal||0,main.mp||0);
   if(main.money)p.money=Math.min(MAX_STAT,p.money+main.money);
   multiAdvance(actor);
  }
