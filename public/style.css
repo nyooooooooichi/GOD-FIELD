@@ -2325,7 +2325,7 @@ body{background:#56b99f;color:#087e68}
 .multi-roster .multi-player.defeated{opacity:.35;filter:grayscale(1)}
 .multi-field>.enemy-player{top:17%!important}
 .multi-field>.self-player{top:42%!important}
-.multi-action-display{top:24%!important;bottom:auto!important;height:190px!important}
+/* Hidden-brawl action display inherits the CPU battle positioning. */
 .multi-field>.gf-action-row{bottom:35%!important}
 .multi-field>.multi-status{bottom:27%!important;left:3%;right:3%;width:auto;min-height:24px;text-align:center}
 .multi-hand-wrap{bottom:3%!important;height:23%!important;overflow-x:auto!important;overflow-y:hidden!important;align-items:flex-end!important;padding:0 10px!important}
@@ -2342,7 +2342,7 @@ body{background:#56b99f;color:#087e68}
  .multi-roster .multi-player span{font-size:7px}
  .multi-field>.enemy-player{top:15%!important}
  .multi-field>.self-player{top:40%!important}
- .multi-action-display{top:22%!important;height:165px!important}
+ /* Mobile inherits the exact CPU battle action-display position. */
  .multi-field>.gf-action-row{bottom:34%!important}
  .multi-field>.multi-status{bottom:26%!important;font-size:11px}
  .multi-hand-wrap{bottom:2%!important;height:24%!important;padding:0 4px!important}
