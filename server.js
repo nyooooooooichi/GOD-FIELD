@@ -228,7 +228,7 @@ io.on("connection", socket => {
 
     const alive = nextPlayers.map((p, i) => ({ p, i })).filter(x => x.p.alive && x.p.hp > 0);
     const nextAliveAfter = from => {
-      if (alive.length <= 1) return from;
+      if (alive.length <= 1) return actorIndex;
       for (let step = 1; step <= nextPlayers.length; step++) {
         const index = (from + step) % nextPlayers.length;
         if (nextPlayers[index]?.alive && nextPlayers[index].hp > 0) return index;
