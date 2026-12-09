@@ -834,10 +834,16 @@ $("multiDefendBtn").addEventListener("click",multiDefend);
 $("multiMiraclesBtn").addEventListener("click",multiMiracles);
 $("multiHomeBtn").addEventListener("click",multiBack);
 $("multiEnemyPanel").addEventListener("click",()=>{
- const index=Number($("multiEnemyPanel").dataset.targetIndex);
+ const displayed=Number($("multiEnemyPanel").dataset.targetIndex);
  const mine=multiGame?.players?.findIndex(p=>p.socketId===presenceSocket?.id)??-1;
- if(!multiGame||multiGame.over||multiGame.pending||multiGame.turnIndex!==mine||!Number.isInteger(index)||index===mine||!multiGame.players[index]?.alive||multiGame.players[index]?.hp<=0)return;
- multiTargetIndex=index;multiRender();
+ if(!multiGame||multiGame.over||multiGame.pending||multiGame.turnIndex!==mine)return;
+ const aliveTargets=multiGame.players.map((p,i)=>({p,i})).filter(v=>v.i!==mine&&v.p.alive&&v.p.hp>0).map(v=>v.i);
+ if(!aliveTargets.length)return;
+ // 1回目は表示中の相手を選択し、以降は右側ネームプレートを押すたび次の相手へ切り替える。
+ const current=aliveTargets.includes(multiTargetIndex)?multiTargetIndex:displayed;
+ const at=aliveTargets.indexOf(current);
+ multiTargetIndex=multiTargetIndex===current?aliveTargets[(at+1)%aliveTargets.length]:current;
+ multiRender();
 });
 
 $("startBtn").addEventListener("click",birth);$("modeBack").addEventListener("click",()=>{setModePresence(null);show("home");});$("modeRulesBtn").addEventListener("click",rules);$("trainingMode").addEventListener("click",startGame);$("hiddenMode").addEventListener("click",()=>{setModePresence("hidden");enterRoomScreen();});$("duelMode").addEventListener("click",()=>{setModePresence("duel"); $("modalTitle").textContent="真剣タイマン";$("modalBody").textContent="2人個人戦は現在準備中です。";$("modal").classList.remove("hidden");});$("homeBtn").addEventListener("click",home);$("againBtn").addEventListener("click",startGame);$("resultHomeBtn").addEventListener("click",home);
