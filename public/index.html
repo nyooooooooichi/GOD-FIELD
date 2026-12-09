@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=gf-hidden-battle-ui-20261209-05">
+  <link rel="stylesheet" href="/style.css?v=gf-hidden-battle-ui-20261209-06">
 </head>
 <body>
   <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -64,7 +64,7 @@
         <button class="gf-back" id="multiHomeBtn" aria-label="戻る">←</button><b>隠れ乱闘</b><span class="gf-version" id="multiTurn">G.F.1</span>
       </div>
       <div class="gf-field multi-field" id="multiField">
-        <div class="multi-roster" id="multiPlayers" aria-label="対戦参加者"></div>
+        <div class="multi-roster hidden" id="multiPlayers" aria-label="対戦参加者"></div>
         <div class="gf-player enemy-player" id="multiEnemyPanel">
           <span class="gf-dot"></span><b id="multiEnemyName">相手</b>
           <span>HP <strong id="multiEnemyHp">40</strong></span><span>MP <strong id="multiEnemyMp">10</strong></span><span>￥ <strong id="multiEnemyMoney">20</strong></span>
@@ -115,6 +115,6 @@
   <div class="battle-banner" id="battleBanner"></div>
   <div class="modal hidden" id="modal"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><span class="eyebrow">FIELD GUIDE</span><h2 id="modalTitle">基本ルール</h2><div id="modalBody"></div></div></div>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/game.js?v=gf-hidden-battle-ui-20261209-05"></script>
+  <script src="/game.js?v=gf-hidden-battle-ui-20261209-06"></script>
 </body>
 </html>
