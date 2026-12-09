@@ -616,8 +616,7 @@ function multiRender(){
   button.disabled=!p.alive||p.hp<=0||i===myIndex||!!pending||!isMyTurn;
   const name=document.createElement("b");name.textContent=p.name+(i===myIndex?"（あなた）":"");
   const stats=document.createElement("span");stats.textContent="HP "+p.hp+" / MP "+p.mp+" / ￥ "+p.money;
-  const turn=document.createElement("small");turn.textContent=!p.alive||p.hp<=0?"昇天":i===multiGame.turnIndex?"行動中":i===multiTargetIndex?"攻撃対象":"対象に選択";
-  button.append(name,stats,turn);
+  button.append(name,stats);
   button.addEventListener("click",()=>{multiTargetIndex=i;multiRender();});
   roster.append(button);
  });
