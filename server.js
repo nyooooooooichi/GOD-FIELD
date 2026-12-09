@@ -29,6 +29,7 @@ function leaveRoom(socket) {
     if (oldRoomIndex < 0) continue;
     const oldTurnSocket = room.state?.players?.[room.state.turnIndex]?.socketId;
     const pending = room.state?.pending;
+    const tradeOffer = room.state?.tradeOffer;
     room.players = room.players.filter(p => p.id !== socket.id);
     socket.leave(id);
     if (!room.players.length) { rooms.delete(id); continue; }
@@ -37,6 +38,18 @@ function leaveRoom(socket) {
       const oldPlayers = room.state.players;
       const removedStateIndex = oldPlayers.findIndex(p => p.socketId === socket.id);
       room.state.players = oldPlayers.filter(p => p.socketId !== socket.id);
+      if (tradeOffer) {
+        const buyerSocket = oldPlayers[tradeOffer.buyerIndex]?.socketId;
+        const targetSocket = oldPlayers[tradeOffer.targetIndex]?.socketId;
+        if (buyerSocket === socket.id || targetSocket === socket.id) {
+          room.state.tradeOffer = null;
+        } else if (removedStateIndex >= 0) {
+          const adjustedOffer = { ...tradeOffer };
+          if (removedStateIndex < adjustedOffer.buyerIndex) adjustedOffer.buyerIndex--;
+          if (removedStateIndex < adjustedOffer.targetIndex) adjustedOffer.targetIndex--;
+          room.state.tradeOffer = adjustedOffer;
+        }
+      }
       if (room.state.players.length < 2) {
         room.state = null;
         io.to(room.id).emit("room:ended", { message: "参加者が不足したため対戦を終了しました。" });
