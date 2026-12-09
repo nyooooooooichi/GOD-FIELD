@@ -864,7 +864,7 @@ if(presenceSocket){
   },4000));
 });
  presenceSocket.on("room:ended",d=>{multiGame=null;multiSetStatus(d?.message||"対戦は終了しました。");show("roomScreen");});
- presenceSocket.on("game:state",state=>{multiGame=state;multiSelected.clear();multiRender();show("multiScreen");});
+ presenceSocket.on("game:state",state=>{const previousPending=multiGame?.pending||null;const myIndex=state.players.findIndex(p=>p.socketId===presenceSocket?.id);if(state.pending&&!previousPending&&state.pending.attackerIndex!==myIndex)showBattleCue((state.players[state.pending.attackerIndex]?.name||"相手")+"の攻撃！","attack");if(state.pending?.resolving&&!previousPending?.resolving&&state.pending.targetIndex!==myIndex)showBattleCue((state.players[state.pending.targetIndex]?.name||"相手")+"が防御！","defense");multiGame=state;multiSelected.clear();multiRender();show("multiScreen");});
  presenceSocket.on("game:trade:offer",offer=>showMultiTradeOffer(offer));
 }
 $("enterRoomBtn").addEventListener("click",roomCreateOrJoin);
