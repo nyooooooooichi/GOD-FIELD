@@ -336,17 +336,19 @@ function renderSelectedCards(){
   else renderActionSides();
  }else renderActionSides();
 }
-function layoutPlayerPanels(){
- const field=document.querySelector(".gf-field");
+function layoutPlayerPanels(field){
  if(!field)return;
  const mobile=window.matchMedia("(max-width:700px)").matches;
  const enemy=field.querySelector(":scope > .enemy-player");
  const self=field.querySelector(":scope > .self-player");
- // Keep the player's own nameplate fixed; move only the opponent's plate closer.
+ // CPU戦と隠れ乱闘で、上下のネームプレートを同じ位置に配置する。
  if(self)self.style.setProperty("top",mobile?"42%":"39%","important");
  if(enemy)enemy.style.setProperty("top",mobile?"calc(42% - 34px)":"calc(39% - 44px)","important");
 }
-window.addEventListener("resize",layoutPlayerPanels);
+window.addEventListener("resize",()=>{
+ layoutPlayerPanels($("battle")?.querySelector(".gf-field"));
+ layoutPlayerPanels($("multiField"));
+});
 function animateHandSort(){
  if(!game)return;
  const hand=$("hand");if(!hand)return;
@@ -372,7 +374,7 @@ function render(){
  if(!game)return;let p=game.player,e=game.enemy;
  [["playerHpText",p.hp],["playerMpText",p.mp],["playerMoneyText",p.money],["enemyHpText",e.hp],["enemyMpText",e.mp],["enemyMoneyText",e.money]].forEach(x=>$(x[0]).textContent=x[1]);
  $("playerNameDisplay").textContent=p.name;$("enemyName").textContent=e.name;$("turnNumber").textContent="G.F."+game.turnNumber;
- layoutPlayerPanels();
+ layoutPlayerPanels($("battle")?.querySelector(".gf-field"));
  $("hand").replaceChildren();
  const handOrder=c=>{
   const id=String(c.id||"").toLowerCase(),name=String(c.name||"");
@@ -597,6 +599,7 @@ function multiRender(){
  const resolving=!!pending?.resolving;
  const defending=!!pending&&pending.targetIndex===myIndex&&isMyTurn&&!resolving;
  const own=multiGame.players[myIndex];
+ layoutPlayerPanels($("multiField"));
  $("multiTurn").textContent="G.F."+multiGame.turnNumber;
  $("multiSelfName").textContent=(own?.name||"あなた")+"（あなた）";
  $("multiSelfHp").textContent=own?.hp??0;$("multiSelfMp").textContent=own?.mp??0;$("multiSelfMoney").textContent=own?.money??0;
