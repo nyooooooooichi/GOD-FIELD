@@ -706,24 +706,24 @@ function multiStartTrade(card,actor){
   const fields=document.createElement("div");fields.className="gf-trade-fields";const inputs={};
   for(const [key,label,value] of [["hp","HP",p.hp],["mp","MP",p.mp],["money","お金",p.money]]){const wrap=document.createElement("label");wrap.textContent=label+"（現在 "+value+"）";const input=document.createElement("input");input.type="number";input.min="0";input.max="99";input.value=value;wrap.append(input);fields.append(wrap);inputs[key]=input;}
   const note=document.createElement("p");note.textContent="合計値は変わりません。";fields.append(note);body.append(fields);
-  tradeButton(body,"両替する",()=>{const hp=Number(inputs.hp.value),mp=Number(inputs.mp.value),money=Number(inputs.money.value);if([hp,mp,money].some(v=>!Number.isInteger(v)||v<0||v>99)||hp+mp+money!==total){note.textContent="合計を"+total+"に合わせてください。";return;}playExchangeFx($("multiPlayers").children[actor],"両替　HP / MP / ￥");p.hp=hp;p.mp=mp;p.money=money;$("modal").classList.add("hidden");multiRemoveCards(p,[card]);setTimeout(()=>{multiAdvance(actor);multiSelected.clear();multiSend();},850);});
+  tradeButton(body,"両替する",()=>{const hp=Number(inputs.hp.value),mp=Number(inputs.mp.value),money=Number(inputs.money.value);if([hp,mp,money].some(v=>!Number.isInteger(v)||v<0||v>99)||hp+mp+money!==total){note.textContent="合計を"+total+"に合わせてください。";return;}playExchangeFx($("multiSelfPanel"),"両替　HP / MP / ￥");p.hp=hp;p.mp=mp;p.money=money;$("modal").classList.add("hidden");multiRemoveCards(p,[card]);setTimeout(()=>{multiAdvance(actor);multiSelected.clear();multiSend();},850);});
   tradeButton(body,"キャンセル",()=>$("modal").classList.add("hidden"));return;
  }
  const body=tradeModal(card.id==="tradeBuy"?"買う":"売る","取引する相手を選択してください。");
  others.forEach(({x,i})=>tradeButton(body,(i+1)+". "+x.name,()=>{
   if(card.id==="tradeBuy"){presenceSocket.emit("game:trade:buy",{targetIndex:i,tradeUid:card.uid});$("modal").classList.add("hidden");return;}
   const sellBody=tradeModal("売る神器を選択",x.name+"に売る神器を1枚選んでください。");
-  p.hand.filter(c=>c.uid!==card.uid).forEach(item=>tradeButton(sellBody,item.name+"　￥"+cardPrice(item),()=>{playTradeFx(item,$("multiPlayers").children[multiGame.players.findIndex(q=>q.socketId===presenceSocket.id)],$("multiPlayers").children[i],item.name+"を売却　￥"+cardPrice(item)).then(()=>presenceSocket.emit("game:trade:sell",{targetIndex:i,tradeUid:card.uid,itemUid:item.uid,replacementCard:makeCard(TYPES[Math.floor(Math.random()*TYPES.length)])}));$("modal").classList.add("hidden");}));
+  p.hand.filter(c=>c.uid!==card.uid).forEach(item=>tradeButton(sellBody,item.name+"　￥"+cardPrice(item),()=>{playTradeFx(item,$("multiSelfPanel"),$("multiEnemyPanel"),item.name+"を売却　￥"+cardPrice(item)).then(()=>presenceSocket.emit("game:trade:sell",{targetIndex:i,tradeUid:card.uid,itemUid:item.uid,replacementCard:makeCard(TYPES[Math.floor(Math.random()*TYPES.length)])}));$("modal").classList.add("hidden");}));
  }));
  tradeButton(body,"キャンセル",()=>$("modal").classList.add("hidden"));
 }
 function showMultiTradeOffer(offer){
  const my=multiGame?.players?.findIndex(p=>p.socketId===presenceSocket?.id)??offer.buyerIndex;
- playTradeFx(offer.card,$("multiPlayers").children[offer.targetIndex],$("multiPlayers").children[my],"相手の神器を公開");
+ playTradeFx(offer.card,$("multiEnemyPanel"),$("multiSelfPanel"),"相手の神器を公開");
  const body=tradeModal("買う","相手の神器："+offer.card.name+"（￥"+offer.price+"）"),p=multiGame?.players?.[offer.buyerIndex];
  const replacement=()=>makeCard(TYPES[Math.floor(Math.random()*TYPES.length)]);
  if(!p||p.money<offer.price){const note=document.createElement("p");note.textContent="貧乏：お金が足りないため購入できません。";body.append(note);tradeButton(body,"閉じる",()=>{$("modal").classList.add("hidden");presenceSocket.emit("game:trade:accept",{accept:false,replacementCard:replacement()});});return;}
- tradeButton(body,"購入する",()=>{$("modal").classList.add("hidden");playTradeFx(offer.card,$("multiPlayers").children[offer.targetIndex],$("multiPlayers").children[my],offer.card.name+"を購入　￥"+offer.price).then(()=>presenceSocket.emit("game:trade:accept",{accept:true,replacementCard:replacement()}));});
+ tradeButton(body,"購入する",()=>{$("modal").classList.add("hidden");playTradeFx(offer.card,$("multiEnemyPanel"),$("multiSelfPanel"),offer.card.name+"を購入　￥"+offer.price).then(()=>presenceSocket.emit("game:trade:accept",{accept:true,replacementCard:replacement()}));});
  tradeButton(body,"買わない",()=>{$("modal").classList.add("hidden");presenceSocket.emit("game:trade:accept",{accept:false,replacementCard:replacement()});});
 }
 
