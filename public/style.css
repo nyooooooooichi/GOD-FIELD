@@ -2349,3 +2349,6 @@ body{background:#56b99f;color:#087e68}
 
 .multi-field>.multi-status{bottom:29%!important}
 @media(max-width:700px){.multi-field>.multi-status{bottom:28%!important}}
+
+/* Hidden brawl: the own central artifact area is the CPU-style use-action space. */
+.multi-field #multiPlayedMine{pointer-events:auto!important;cursor:pointer}
