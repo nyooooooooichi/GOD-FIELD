@@ -668,14 +668,20 @@ function multiToggleCard(card){
  if(!multiGame||multiGame.over)return;
  const mine=multiGame.players.findIndex(p=>p.socketId===presenceSocket?.id);
  const player=multiGame.players[mine];
- if(!player||multiGame.turnIndex!==mine||multiGame.pending)return;
+ if(!player||multiGame.turnIndex!==mine)return;
+ const pending=multiGame.pending;
+ const defending=!!pending&&pending.targetIndex===mine&&!pending.resolving;
+ if(pending&&!defending)return;
  const current=player.hand.find(c=>c.uid===card.uid);
  if(!current)return;
+ if(defending&&(current.kind!=="armor"||!canBlock(pending.attack.element,current.element||"none")))return;
+ if(!defending&&current.kind==="armor")return;
+ if(current.kind==="miracle"&&player.mp<current.mpCost){multiSetStatus("MPが足りません。");return;}
  if(multiSelected.has(current.uid))multiSelected.delete(current.uid);
- else if(current.kind==="weapon"){
+ else if(!defending&&current.kind==="weapon"){
   const plus=[...multiSelected].filter(uid=>player.hand.some(c=>c.uid===uid&&c.kind==="plus"));
   multiSelected.clear();plus.forEach(uid=>multiSelected.add(uid));multiSelected.add(current.uid);
- }else if(["miracle","misc","trade"].includes(current.kind)){
+ }else if(!defending&&["miracle","misc","trade"].includes(current.kind)){
   multiSelected.clear();multiSelected.add(current.uid);
  }else multiSelected.add(current.uid);
  multiRender();
