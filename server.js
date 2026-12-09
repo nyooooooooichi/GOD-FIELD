@@ -39,18 +39,26 @@ function leaveRoom(socket) {
       room.state.players = oldPlayers.filter(p => p.socketId !== socket.id);
       if (room.state.players.length < 2) {
         room.state = null;
+        io.to(room.id).emit("room:ended", { message: "参加者が不足したため対戦を終了しました。" });
       } else {
         let turn = room.state.turnIndex;
         if (removedStateIndex >= 0 && removedStateIndex < turn) turn--;
+        const attackerSocket = pending ? oldPlayers[pending.attackerIndex]?.socketId : null;
+        const targetSocket = pending ? oldPlayers[pending.targetIndex]?.socketId : null;
         if (oldTurnSocket === socket.id) {
           if (pending) {
-            const attacker = room.state.players.findIndex(p => p.socketId === oldPlayers[pending.attackerIndex]?.socketId);
+            const attacker = room.state.players.findIndex(p => p.socketId === attackerSocket);
             turn = attacker >= 0 ? attacker : Math.max(0, Math.min(turn, room.state.players.length - 1));
           }
           room.state.pending = null;
           room.state.turnNumber = (room.state.turnNumber || 1) + 1;
-        } else if (pending && oldPlayers[pending.targetIndex]?.socketId === socket.id) {
-          const attacker = room.state.players.findIndex(p => p.socketId === oldPlayers[pending.attackerIndex]?.socketId);
+        } else if (pending && attackerSocket === socket.id) {
+          // The attacker left while the target was waiting to defend.
+          // Cancel the attack and let the still-active target continue.
+          room.state.pending = null;
+          room.state.turnNumber = (room.state.turnNumber || 1) + 1;
+        } else if (pending && targetSocket === socket.id) {
+          const attacker = room.state.players.findIndex(p => p.socketId === attackerSocket);
           turn = attacker >= 0 ? attacker : Math.max(0, Math.min(turn, room.state.players.length - 1));
           room.state.pending = null;
         }
@@ -195,20 +203,93 @@ io.on("connection", socket => {
   });
   socket.on("game:update", incoming => {
     const room = [...rooms.values()].find(r => r.players.some(p => p.id === socket.id));
-    if (!room || !room.state || !incoming || !Array.isArray(incoming.players)) return;
+    if (!room?.state || room.state.over || !incoming || !Array.isArray(incoming.players)) return;
     const actorIndex = room.players.findIndex(p => p.id === socket.id);
-    if (room.state.players[room.state.turnIndex]?.socketId !== socket.id) return;
-    if (incoming.players.length !== room.state.players.length) return;
-    const next = JSON.parse(JSON.stringify(incoming));
-    next.players = room.state.players.map((old, i) => {
-      const changed = next.players[i] || {};
-      return { ...old, hp: Number(changed.hp), mp: Number(changed.mp), money: Number(changed.money),
-        alive: changed.alive !== false, miracles: Array.isArray(changed.miracles) ? changed.miracles : old.miracles,
-        hand: i === actorIndex && Array.isArray(changed.hand) ? changed.hand : old.hand };
+    const old = room.state;
+    if (old.players[old.turnIndex]?.socketId !== socket.id || incoming.players.length !== old.players.length) return;
+
+    // A client may only submit changes for its own player. Other players' stats,
+    // cards, names and socket identities always remain server-owned.
+    const nextPlayers = old.players.map((previous, index) => {
+      if (index !== actorIndex) return { ...previous };
+      const changed = incoming.players[index] || {};
+      const number = (value, fallback) => Number.isFinite(Number(value)) ? Math.max(0, Math.min(99, Number(value))) : fallback;
+      const hand = Array.isArray(changed.hand) ? changed.hand.slice(0, 18) : previous.hand;
+      return {
+        ...previous,
+        hp: number(changed.hp, previous.hp),
+        mp: number(changed.mp, previous.mp),
+        money: number(changed.money, previous.money),
+        alive: changed.alive !== false && number(changed.hp, previous.hp) > 0,
+        miracles: Array.isArray(changed.miracles) ? changed.miracles.slice(0, 6) : previous.miracles,
+        hand
+      };
     });
-    next.players.forEach(p => { p.hp = Math.max(0, Math.min(99, Number.isFinite(p.hp) ? p.hp : 0)); p.mp = Math.max(0, Math.min(99, Number.isFinite(p.mp) ? p.mp : 0)); p.money = Math.max(0, Math.min(99, Number.isFinite(p.money) ? p.money : 0)); if (!p.hp) p.alive = false; });
-    next.turnIndex = Math.max(0, Math.min(room.players.length - 1, Number(next.turnIndex) || 0));
-    room.state = next; sendGameState(room);
+
+    const alive = nextPlayers.map((p, i) => ({ p, i })).filter(x => x.p.alive && x.p.hp > 0);
+    const nextAliveAfter = from => {
+      if (alive.length <= 1) return from;
+      for (let step = 1; step <= nextPlayers.length; step++) {
+        const index = (from + step) % nextPlayers.length;
+        if (nextPlayers[index]?.alive && nextPlayers[index].hp > 0) return index;
+      }
+      return from;
+    };
+
+    let nextTurn = old.turnIndex;
+    let nextTurnNumber = old.turnNumber || 1;
+    let nextPending = old.pending;
+    const incomingPending = incoming.pending || null;
+
+    if (!old.pending && incomingPending) {
+      const target = Number(incomingPending.targetIndex);
+      const attack = incomingPending.attack;
+      if (Number(incomingPending.attackerIndex) !== actorIndex ||
+          !Number.isInteger(target) || target < 0 || target >= old.players.length ||
+          target === actorIndex || !old.players[target]?.alive || old.players[target]?.hp <= 0 ||
+          !attack || !Number.isFinite(Number(attack.power)) || Number(attack.power) < 0 ||
+          !["none", "fire", "water", "wood", "earth", "light", "dark"].includes(attack.element) ||
+          Number(incoming.turnIndex) !== target) return;
+      nextPending = {
+        attackerIndex: actorIndex,
+        targetIndex: target,
+        attack: { power: Math.min(999, Number(attack.power)), element: attack.element, source: String(attack.source || "").slice(0, 120) },
+        cards: Array.isArray(incomingPending.cards) ? incomingPending.cards.slice(0, 18) : []
+      };
+      nextTurn = target;
+    } else if (old.pending && !old.pending.resolving && incomingPending?.resolving === true) {
+      if (Number(incomingPending.attackerIndex) !== old.pending.attackerIndex ||
+          Number(incomingPending.targetIndex) !== old.pending.targetIndex ||
+          actorIndex !== old.pending.targetIndex ||
+          Number(incoming.turnIndex) !== actorIndex) return;
+      const validDefense = Array.isArray(incomingPending.defenseCards)
+        ? incomingPending.defenseCards.filter(card => old.players[actorIndex].hand.some(owned => owned.uid === card?.uid && owned.kind === "armor")).slice(0, 18)
+        : [];
+      nextPending = { ...old.pending, defenseCards: validDefense, resolving: true };
+    } else if (old.pending?.resolving && !incomingPending) {
+      if (actorIndex !== old.pending.targetIndex) return;
+      nextPending = null;
+      nextTurn = nextAliveAfter(old.pending.attackerIndex);
+      if (alive.length > 1) nextTurnNumber++;
+    } else if (!old.pending && !incomingPending) {
+      nextTurn = nextAliveAfter(actorIndex);
+      if (alive.length > 1) nextTurnNumber++;
+      if (Number(incoming.turnIndex) !== nextTurn) return;
+    } else {
+      return;
+    }
+
+    const next = {
+      ...old,
+      players: nextPlayers,
+      pending: nextPending,
+      turnIndex: nextTurn,
+      turnNumber: nextTurnNumber,
+      over: alive.length <= 1,
+      winner: alive.length === 1 ? alive[0].i : alive.length === 0 ? -1 : null
+    };
+    room.state = next;
+    sendGameState(room);
   });
   socket.on("disconnect", () => {
     modePresence.delete(socket.id); publishModeCounts(); leaveRoom(socket);
