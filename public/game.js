@@ -557,13 +557,23 @@ function renderRoom(room){
  $("roomStartBtn").disabled=room.count<2;
 }
 function roomCreateOrJoin(){
- if(!presenceSocket){roomError("サーバーに接続できません。");return;}
- const code=$("roomCode").value;
+ if(!presenceSocket){roomError("サーバーに接続できません。ページを再読み込みしてください。");return;}
+ const code=$("roomCode").value.trim();
  if(!code.length||Array.from(code).length>64){roomError("ルームコードを1〜64文字で入力してください。");return;}
  const name=$("prophetName").value.trim()||"預言者";
- presenceSocket.emit("player:name",name);
+ const submit=()=>{
+  if(!presenceSocket.connected){roomError("サーバーに接続できません。接続状態を確認してください。");return;}
+  presenceSocket.emit("player:name",name);
+  $("roomError").textContent="ルームを確認しています…";
+  presenceSocket.emit("room:enter",{roomId:code,name});
+ };
  $("roomError").textContent="";
- presenceSocket.emit("room:enter",{roomId:code,name});
+ if(presenceSocket.connected)submit();
+ else{
+  roomError("サーバーに再接続しています…");
+  presenceSocket.once("connect",submit);
+  presenceSocket.connect();
+ }
 }
 function multiNewState(room){
  return {turnIndex:0,turnNumber:1,pending:null,over:false,winner:null,
@@ -823,6 +833,8 @@ function exitHiddenRoom(){
 function confirmRoomExit(){if(window.confirm("退出しますか？"))exitHiddenRoom();}
 function multiBack(){confirmRoomExit();}
 if(presenceSocket){
+ presenceSocket.on("connect_error",()=>{if(!$("roomEntryScreen").classList.contains("hidden"))roomError("サーバーに接続できません。時間をおいて再度お試しください。");});
+ presenceSocket.on("disconnect",()=>{if(!$("roomEntryScreen").classList.contains("hidden"))roomError("サーバーとの接続が切れました。再接続しています…");});
  presenceSocket.on("room:error",d=>roomError(d?.message));
  presenceSocket.on("room:created",d=>renderRoom(d));
  presenceSocket.on("room:joined",d=>renderRoom(d));
