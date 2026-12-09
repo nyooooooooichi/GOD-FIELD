@@ -651,15 +651,16 @@ function multiRender(){
   button.addEventListener("click",()=>multiToggleCard(card));
   hand.append(button);
  });
- $("multiUseBtn").classList.toggle("hidden",!isMyTurn||defending||resolving);
+ $("multiUseBtn").classList.toggle("hidden",!isMyTurn||resolving);
  $("multiPrayBtn").classList.toggle("hidden",!isMyTurn||defending||resolving);
- $("multiDefendBtn").classList.toggle("hidden",!defending);
+ $("multiDefendBtn").classList.add("hidden");
  const chosen=own?.hand.filter(c=>multiSelected.has(c.uid))||[];
  const needsTarget=chosen.some(c=>!(c.kind==="trade"&&c.id==="tradeExchange"));
- $("multiUseBtn").disabled=!multiSelected.size||(needsTarget&&(multiTargetIndex<0||multiTargetIndex===myIndex));
+ $("multiUseBtn").textContent=defending?(multiSelected.size?"防御する":"許す"):"";
+ $("multiUseBtn").setAttribute("aria-label",defending?(multiSelected.size?"選択した防具で防御する":"攻撃を許す"):"選択した神器を使用");
+ $("multiUseBtn").disabled=defending?false:(!multiSelected.size||(needsTarget&&(multiTargetIndex<0||multiTargetIndex===myIndex)));
  $("multiPrayBtn").disabled=!!own?.hand.some(c=>c.kind==="weapon")||!!own&&own.hand.length>=MAX_HAND;
- $("multiDefendBtn").textContent=multiSelected.size?"選択した防具で防御":"許す";
- $("multiDefendBtn").disabled=!defending;
+ $("multiDefendBtn").disabled=true;
  $("multiMiraclesBtn").disabled=!isMyTurn;
  if(multiGame.over){
   multiSetStatus(multiGame.winner===myIndex?"勝利！":"対戦終了 — "+(multiGame.winner>=0?multiGame.players[multiGame.winner].name+" の勝利":"引き分け"));
@@ -728,7 +729,12 @@ function showMultiTradeOffer(offer){
 }
 
 function multiUse(){
- if(!multiGame||multiGame.over||multiGame.pending)return;
+ if(multiGame?.pending){
+  const targetIndex=multiGame.turnIndex,defender=multiGame.players[targetIndex];
+  if(defender?.socketId===presenceSocket?.id&&multiGame.pending.targetIndex===targetIndex)multiDefend();
+  return;
+ }
+ if(!multiGame||multiGame.over)return;
  const actor=multiGame.turnIndex,p=multiGame.players[actor];
  if(p.socketId!==presenceSocket?.id)return;
  const chosen=p.hand.filter(c=>multiSelected.has(c.uid));
