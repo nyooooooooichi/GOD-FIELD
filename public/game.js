@@ -534,7 +534,7 @@ function miracles(){let a=game?.player.miracles||[];$("modalTitle").textContent=
 function rules(){$("modalTitle").textContent="教典 — 基本ルール";$("modalBody").innerHTML="<p><b>初期状態</b>：HP40・MP10・￥20・手札9枚。手札上限18枚。</p><ul><li>自分の番の開始時に神器を1枚授かります。</li><li>武器は1枚、追加攻撃（＋攻）は複数枚を組み合わせられます。追加攻撃だけでも攻撃できます。</li><li>奇跡はMPを消費しますが、使用しても手札からなくならず、MPがあれば繰り返し使えます。</li><li>攻撃を受けたら防具を複数枚使用できます。防具を使わない場合は許します。</li><li>武器を持っていないときに「祈る」を押すと、神器を1枚授かってターン終了します。</li><li>属性攻撃の防御可否は属性相性で決まります。光属性は通常の防具では防げず、闇属性はダメージが残ると昇天します。</li><li>手札上限は18枚です。</li></ul><p>※隠れ乱闘では、ルームコードを決めて最大9人で対戦できます。修行はCPUとの1対1戦です。</p>";$("modal").classList.remove("hidden");}
 
 /* Nine-player hidden brawl: custom room code, lobby, and turn-based battle. */
-let roomIsHost=false, roomData=null, multiGame=null, multiSelected=new Set(), multiTargetIndex=-1;
+let roomIsHost=false, roomData=null, multiGame=null, multiSelected=new Set(), multiTargetIndex=-1, multiIntroRunning=false, multiIntroDealt=0;
 function enterRoomScreen(){
  const name=$("prophetName").value.trim()||"預言者";
  if(presenceSocket)presenceSocket.emit("player:name",name);
@@ -648,7 +648,7 @@ function multiRender(){
   if(c.kind==="armor")return 2;
   return 3;
  };
- (own?.hand||[]).slice().sort((x,y)=>Number(!!x.usedMiracle)-Number(!!y.usedMiracle)||cardOrder(x)-cardOrder(y)).forEach(card=>{
+ (own?.hand||[]).slice(0,multiIntroRunning?multiIntroDealt:undefined).sort((x,y)=>Number(!!x.usedMiracle)-Number(!!y.usedMiracle)||cardOrder(x)-cardOrder(y)).forEach(card=>{
   const button=document.createElement("button"),kind=card.kind==="weapon"||card.kind==="plus"?"weapon":card.kind==="armor"?"armor":card.kind==="miracle"?"miracle":"misc";
   const unusable=defending?(card.kind!=="armor"||(pending&&!canBlock(pending.attack.element,card.element||"none"))):card.kind==="armor";
   button.type="button";button.dataset.cardUid=card.uid;
@@ -662,21 +662,22 @@ function multiRender(){
   button.addEventListener("click",()=>multiToggleCard(card));
   hand.append(button);
  });
- $("multiUseBtn").classList.toggle("hidden",!isMyTurn||resolving);
- $("multiPrayBtn").classList.toggle("hidden",!isMyTurn||defending||resolving);
+ $("multiUseBtn").classList.toggle("hidden",!isMyTurn||resolving||multiIntroRunning);
+ $("multiPrayBtn").classList.toggle("hidden",!isMyTurn||defending||resolving||multiIntroRunning);
  $("multiDefendBtn").classList.add("hidden");
  const chosen=own?.hand.filter(c=>multiSelected.has(c.uid))||[];
  const needsTarget=chosen.some(c=>!(c.kind==="trade"&&c.id==="tradeExchange"));
- $("multiUseBtn").textContent=defending?(multiSelected.size?"防御する":"許す"):"";
+ $("multiUseBtn").textContent=defending?(multiSelected.size?"防御する":"許す"):"神器を使う";
  $("multiUseBtn").setAttribute("aria-label",defending?(multiSelected.size?"選択した防具で防御する":"攻撃を許す"):"選択した神器を使用");
  const targetValid=Number.isInteger(multiTargetIndex)&&multiTargetIndex!==myIndex&&!!multiGame.players[multiTargetIndex]?.alive&&multiGame.players[multiTargetIndex]?.hp>0;
- $("multiUseBtn").disabled=defending?false:(!multiSelected.size||(needsTarget&&!targetValid));
+ $("multiUseBtn").disabled=multiIntroRunning||(defending?false:(!multiSelected.size||(needsTarget&&!targetValid)));
  $("multiPrayBtn").disabled=!!own?.hand.some(c=>c.kind==="weapon")||!!own&&own.hand.length>=MAX_HAND;
  $("multiDefendBtn").disabled=true;
  $("multiMiraclesBtn").disabled=!isMyTurn;
  if(multiGame.over){
   multiSetStatus(multiGame.winner===myIndex?"勝利！":"対戦終了 — "+(multiGame.winner>=0?multiGame.players[multiGame.winner].name+" の勝利":"引き分け"));
- }else if(isMyTurn)multiSetStatus(defending?"攻撃を受けています。CPU戦と同じように防具を選択してください。":"あなたの番です。相手を選び、神器を使ってください。");
+ }else if(multiIntroRunning)multiSetStatus("神器を配っています…");
+  else if(isMyTurn)multiSetStatus(defending?"攻撃を受けています。防具を選択してください。":"あなたの番です。神器を選び、右側の相手を選択してください。");
  else multiSetStatus(current?current.name+" の番です。":"対戦中");
 }
 function multiToggleCard(card){
@@ -827,7 +828,8 @@ function multiDefend(){
 }
 function exitHiddenRoom(){
  if(presenceSocket)presenceSocket.emit("room:leave");
- multiGame=null;multiSelected.clear();multiTargetIndex=-1;roomData=null;roomIsHost=false;
+ multiGame=null;multiSelected.clear();multiTargetIndex=-1;multiIntroRunning=false;multiIntroDealt=0;clearTimeout(timer);startSequenceTimers.forEach(clearTimeout);startSequenceTimers=[];
+  $("multiField")?.classList.remove("gf-starting");$("multiPrayBtn")?.classList.remove("gf-intro-hidden");const banner=$("battleBanner");banner?.classList.remove("gf-start-show","gf-start-hide");banner?.classList.add("hidden");roomData=null;roomIsHost=false;
  $("roomError").textContent="";show("roomEntryScreen");setModePresence("hidden");
 }
 function confirmRoomExit(){if(window.confirm("退出しますか？"))exitHiddenRoom();}
@@ -839,7 +841,24 @@ if(presenceSocket){
  presenceSocket.on("room:created",d=>renderRoom(d));
  presenceSocket.on("room:joined",d=>renderRoom(d));
  presenceSocket.on("room:lobby",d=>renderRoom(d));
- presenceSocket.on("room:started",()=>{multiTargetIndex=-1;multiSelected.clear();show("multiScreen");multiSetStatus("対戦開始！");});
+ presenceSocket.on("room:started",()=>{
+  multiTargetIndex=-1;multiSelected.clear();multiIntroRunning=true;multiIntroDealt=0;
+  clearTimeout(timer);startSequenceTimers.forEach(clearTimeout);startSequenceTimers=[];
+  show("multiScreen");
+  const field=$("multiField"),banner=$("battleBanner"),pray=$("multiPrayBtn");
+  field.classList.add("gf-starting");pray.classList.add("gf-intro-hidden");
+  banner.textContent="預言者たちの戦いが\n　　　今始まる";
+  banner.classList.remove("hidden","gf-start-show","gf-start-hide");void banner.offsetWidth;banner.classList.add("gf-start-show");
+  multiSetStatus("対戦開始！");
+  for(let index=0;index<9;index++)startSequenceTimers.push(setTimeout(()=>{if(!multiIntroRunning||!multiGame)return;multiIntroDealt=index+1;multiRender();},400*(index+1)));
+  startSequenceTimers.push(setTimeout(()=>{banner.classList.remove("gf-start-show");banner.classList.add("gf-start-hide");},3600));
+  startSequenceTimers.push(setTimeout(()=>{
+    banner.classList.add("hidden");banner.classList.remove("gf-start-hide");
+    field.classList.remove("gf-starting");pray.classList.remove("gf-intro-hidden");
+    multiIntroRunning=false;multiIntroDealt=9;multiRender();
+    const hand=$("multiHand");hand.classList.remove("gf-hand-deal-sort");void hand.offsetWidth;hand.classList.add("gf-hand-deal-sort");
+  },4000));
+});
  presenceSocket.on("room:ended",d=>{multiGame=null;multiSetStatus(d?.message||"対戦は終了しました。");show("roomScreen");});
  presenceSocket.on("game:state",state=>{multiGame=state;multiSelected.clear();multiRender();show("multiScreen");});
  presenceSocket.on("game:trade:offer",offer=>showMultiTradeOffer(offer));
@@ -853,7 +872,7 @@ $("multiPrayBtn").addEventListener("click",multiPray);
 $("multiDefendBtn").addEventListener("click",multiDefend);
 $("multiMiraclesBtn").addEventListener("click",multiMiracles);
 $("multiHomeBtn").addEventListener("click",multiBack);
-$("multiPlayedMine").addEventListener("click",()=>{if(!multiGame||multiGame.over)return;const mine=multiGame.players.findIndex(p=>p.socketId===presenceSocket?.id);if(multiGame.turnIndex!==mine)return;if(multiGame.pending){if(multiGame.pending.targetIndex===mine)multiUse();return;}if(multiSelected.size)multiUse();});
+$("multiPlayedMine").addEventListener("click",()=>{if(!multiGame||multiGame.over||multiIntroRunning)return;const mine=multiGame.players.findIndex(p=>p.socketId===presenceSocket?.id);if(multiGame.turnIndex!==mine)return;if(multiGame.pending){if(multiGame.pending.targetIndex===mine)multiUse();return;}if(multiSelected.size)multiUse();});
 $("multiEnemyPanel").addEventListener("click",()=>{
  const displayed=Number($("multiEnemyPanel").dataset.targetIndex);
  const mine=multiGame?.players?.findIndex(p=>p.socketId===presenceSocket?.id)??-1;
