@@ -841,6 +841,7 @@ $("multiPrayBtn").addEventListener("click",multiPray);
 $("multiDefendBtn").addEventListener("click",multiDefend);
 $("multiMiraclesBtn").addEventListener("click",multiMiracles);
 $("multiHomeBtn").addEventListener("click",multiBack);
+$("multiPlayedMine").addEventListener("click",()=>{if(!multiGame||multiGame.over)return;const mine=multiGame.players.findIndex(p=>p.socketId===presenceSocket?.id);if(multiGame.turnIndex!==mine)return;if(multiGame.pending){if(multiGame.pending.targetIndex===mine)multiUse();return;}if(multiSelected.size)multiUse();});
 $("multiEnemyPanel").addEventListener("click",()=>{
  const displayed=Number($("multiEnemyPanel").dataset.targetIndex);
  const mine=multiGame?.players?.findIndex(p=>p.socketId===presenceSocket?.id)??-1;
