@@ -605,6 +605,7 @@ function multiRender(){
  $("multiSelfHp").textContent=own?.hp??0;$("multiSelfMp").textContent=own?.mp??0;$("multiSelfMoney").textContent=own?.money??0;
  let opponentIndex=pending?(pending.attackerIndex===myIndex?pending.targetIndex:pending.attackerIndex):multiTargetIndex;
  if(opponentIndex<0||opponentIndex===myIndex||!multiGame.players[opponentIndex]?.alive||multiGame.players[opponentIndex]?.hp<=0){
+  if(!pending)multiTargetIndex=-1;
   opponentIndex=multiGame.players.findIndex((p,i)=>i!==myIndex&&p.alive&&p.hp>0);
  }
  if(opponentIndex<0)opponentIndex=myIndex;
@@ -658,7 +659,8 @@ function multiRender(){
  const needsTarget=chosen.some(c=>!(c.kind==="trade"&&c.id==="tradeExchange"));
  $("multiUseBtn").textContent=defending?(multiSelected.size?"防御する":"許す"):"";
  $("multiUseBtn").setAttribute("aria-label",defending?(multiSelected.size?"選択した防具で防御する":"攻撃を許す"):"選択した神器を使用");
- $("multiUseBtn").disabled=defending?false:(!multiSelected.size||(needsTarget&&(multiTargetIndex<0||multiTargetIndex===myIndex)));
+ const targetValid=Number.isInteger(multiTargetIndex)&&multiTargetIndex!==myIndex&&!!multiGame.players[multiTargetIndex]?.alive&&multiGame.players[multiTargetIndex]?.hp>0;
+ $("multiUseBtn").disabled=defending?false:(!multiSelected.size||(needsTarget&&!targetValid));
  $("multiPrayBtn").disabled=!!own?.hand.some(c=>c.kind==="weapon")||!!own&&own.hand.length>=MAX_HAND;
  $("multiDefendBtn").disabled=true;
  $("multiMiraclesBtn").disabled=!isMyTurn;
@@ -742,7 +744,7 @@ function multiUse(){
  if(!main){multiSetStatus("使用する神器を選択してください。");return;}
  if(main.kind==="trade"){multiStartTrade(main,actor);return;}
  if(main.kind==="weapon"){
-  if(multiTargetIndex<0||multiTargetIndex===actor||!multiGame.players[multiTargetIndex]?.alive)return;
+  if(multiTargetIndex<0||multiTargetIndex===actor||!multiGame.players[multiTargetIndex]?.alive||multiGame.players[multiTargetIndex]?.hp<=0)return;
   const used=[main,...chosen.filter(c=>c.kind==="plus")],attackInfo=buildAttack(used);
   multiRemoveCards(p,used);
   multiGame.pending={attackerIndex:actor,targetIndex:multiTargetIndex,attack:attackInfo,cards:used.map(c=>({name:c.name,kind:c.kind,attack:c.attack,element:c.element,art:c.art}))};
@@ -750,7 +752,7 @@ function multiUse(){
  }
  if(main.kind==="miracle"){
   if(p.mp<main.mpCost){multiSetStatus("MPが足りません。");return;}
-  if(!main.heal&&(multiTargetIndex<0||multiTargetIndex===actor||!multiGame.players[multiTargetIndex]?.alive)){multiSetStatus("攻撃対象を選択してください。");return;}
+  if(!main.heal&&(multiTargetIndex<0||multiTargetIndex===actor||!multiGame.players[multiTargetIndex]?.alive||multiGame.players[multiTargetIndex]?.hp<=0)){multiSetStatus("攻撃対象を選択してください。");return;}
   p.mp-=main.mpCost;main.usedMiracle=true;learnMiracle(p,main.name);
   const plus=chosen.filter(c=>c.kind==="plus");multiRemoveCards(p,plus);multiDraw(p,1);
   if(main.heal){recoverStats(p,"multiSelfPanel",main.heal,0);multiAdvance(actor);}
@@ -825,7 +827,7 @@ if(presenceSocket){
  presenceSocket.on("room:created",d=>renderRoom(d));
  presenceSocket.on("room:joined",d=>renderRoom(d));
  presenceSocket.on("room:lobby",d=>renderRoom(d));
- presenceSocket.on("room:started",()=>{show("multiScreen");multiSetStatus("対戦開始！");});
+ presenceSocket.on("room:started",()=>{multiTargetIndex=-1;multiSelected.clear();show("multiScreen");multiSetStatus("対戦開始！");});
  presenceSocket.on("room:ended",d=>{multiGame=null;multiSetStatus(d?.message||"対戦は終了しました。");show("roomScreen");});
  presenceSocket.on("game:state",state=>{multiGame=state;multiSelected.clear();multiRender();show("multiScreen");});
  presenceSocket.on("game:trade:offer",offer=>showMultiTradeOffer(offer));
