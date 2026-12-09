@@ -203,7 +203,7 @@ io.on("connection", socket => {
   });
   socket.on("game:update", incoming => {
     const room = [...rooms.values()].find(r => r.players.some(p => p.id === socket.id));
-    if (!room?.state || room.state.over || !incoming || !Array.isArray(incoming.players)) return;
+    if (!room?.state || room.state.over || room.state.tradeOffer || !incoming || !Array.isArray(incoming.players)) return;
     const actorIndex = room.players.findIndex(p => p.id === socket.id);
     const old = room.state;
     if (old.players[old.turnIndex]?.socketId !== socket.id || incoming.players.length !== old.players.length) return;
