@@ -648,7 +648,7 @@ function multiRender(){
   if(c.kind==="armor")return 2;
   return 3;
  };
- (own?.hand||[]).slice(0,multiIntroRunning?multiIntroDealt:undefined).sort((x,y)=>Number(!!x.usedMiracle)-Number(!!y.usedMiracle)||cardOrder(x)-cardOrder(y)).forEach(card=>{
+ const visibleCards=(own?.hand||[]).slice(0,multiIntroRunning?multiIntroDealt:undefined);if(!multiIntroRunning)visibleCards.sort((x,y)=>Number(!!x.usedMiracle)-Number(!!y.usedMiracle)||cardOrder(x)-cardOrder(y));visibleCards.forEach(card=>{
   const button=document.createElement("button"),kind=card.kind==="weapon"||card.kind==="plus"?"weapon":card.kind==="armor"?"armor":card.kind==="miracle"?"miracle":"misc";
   const unusable=defending?(card.kind!=="armor"||(pending&&!canBlock(pending.attack.element,card.element||"none"))):card.kind==="armor";
   button.type="button";button.dataset.cardUid=card.uid;
@@ -855,8 +855,12 @@ if(presenceSocket){
   startSequenceTimers.push(setTimeout(()=>{
     banner.classList.add("hidden");banner.classList.remove("gf-start-hide");
     field.classList.remove("gf-starting");pray.classList.remove("gf-intro-hidden");
+    const hand=$("multiHand"),before=new Map([...hand.querySelectorAll(".gf-card")].map(el=>[el.dataset.cardUid,el.getBoundingClientRect()]));
     multiIntroRunning=false;multiIntroDealt=9;multiRender();
-    const hand=$("multiHand");hand.classList.remove("gf-hand-deal-sort");void hand.offsetWidth;hand.classList.add("gf-hand-deal-sort");
+    const cards=[...hand.querySelectorAll(".gf-card")];
+    cards.forEach(el=>{const old=before.get(el.dataset.cardUid);if(!old)return;const now=el.getBoundingClientRect(),dx=old.left-now.left,dy=old.top-now.top;if(Math.abs(dx)<1&&Math.abs(dy)<1)return;el.style.transition="none";el.style.transform=`translate(${dx}px,${dy}px)`;});
+    void hand.offsetWidth;
+    cards.forEach(el=>{if(!el.style.transform)return;el.style.transition="transform 520ms cubic-bezier(.2,.8,.2,1)";el.style.transform="translate(0,0)";el.addEventListener("transitionend",()=>{el.style.transition="";el.style.transform="";},{once:true});});
   },4000));
 });
  presenceSocket.on("room:ended",d=>{multiGame=null;multiSetStatus(d?.message||"対戦は終了しました。");show("roomScreen");});
