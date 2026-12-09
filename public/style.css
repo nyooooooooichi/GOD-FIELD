@@ -977,6 +977,9 @@ body{background:#56b99f;color:#087e68}
 
 
 /* During the opening, hide both player panels on the left; keep the central right nameplate visible. */
+.multi-field.gf-starting .enemy-player,
+.multi-field.gf-starting .self-player,
+.multi-field.gf-starting .gf-start-hidden,
 #battle.gf-starting .enemy-player,
 #battle.gf-starting .self-player,
 #battle.gf-starting #prayBtn{
