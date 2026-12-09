@@ -74,6 +74,11 @@ function leaveRoom(socket) {
           const attacker = room.state.players.findIndex(p => p.socketId === attackerSocket);
           turn = attacker >= 0 ? attacker : Math.max(0, Math.min(turn, room.state.players.length - 1));
           room.state.pending = null;
+        } else if (pending && removedStateIndex >= 0) {
+          const adjustedPending = { ...pending };
+          if (removedStateIndex < adjustedPending.attackerIndex) adjustedPending.attackerIndex--;
+          if (removedStateIndex < adjustedPending.targetIndex) adjustedPending.targetIndex--;
+          room.state.pending = adjustedPending;
         }
         room.state.turnIndex = Math.max(0, Math.min(turn, room.state.players.length - 1));
         const alive = room.state.players.map((p, i) => ({ p, i })).filter(x => x.p.alive && x.p.hp > 0);
